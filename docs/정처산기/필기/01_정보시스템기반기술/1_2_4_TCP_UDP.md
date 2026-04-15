@@ -18,6 +18,7 @@ related:
   - 1_2_2_OSI-7_계층.md
   - 1_2_3_인터넷_구성.md
   - 1_2_5_IP_주소_체계.md
+  - 3_1_4_통합테스트.md
 est_read_min: 25
 word_count_target: 8000
 tags: ["정처산기", "필기", "정보시스템기반기술", "전송계층", "TCP", "UDP"]

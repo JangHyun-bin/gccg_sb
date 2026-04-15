@@ -16,6 +16,7 @@ next: 2_4_1_보안_취약성_개념.md
 related:
   - 2_3_1_UI_프레임워크.md
   - 1_2_3_스크립트_언어.md
+  - 1_1_1_데이터_타입.md
 est_read_min: 27
 word_count_target: 9500
 tags: ["정처산기", "필기", "프로그래밍언어활용", "HTML", "CSS", "JavaScript", "웹프론트엔드"]

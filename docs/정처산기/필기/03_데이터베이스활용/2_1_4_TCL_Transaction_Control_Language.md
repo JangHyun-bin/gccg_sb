@@ -17,6 +17,7 @@ related:
   - 2_1_1_DDL_Data_Definition_Language.md
   - 2_1_3_DCL_Data_Control_Language.md
   - 3_3_1_프로시저_이해.md
+  - 3_3_2_프로시저_오류처리_이해.md
 est_read_min: 25
 word_count_target: 8000
 tags: ["정처산기", "필기", "데이터베이스활용", "TCL", "트랜잭션", "ACID", "격리수준"]
