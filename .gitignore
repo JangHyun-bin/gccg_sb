@@ -3,7 +3,8 @@ __pycache__/
 *.pyc
 *.pyo
 .DS_Store
-work/
+work/*
+!work/review/
 .env
 .ruff_cache/
 uv.lock
