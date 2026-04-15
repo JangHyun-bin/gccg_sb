@@ -365,6 +365,24 @@ UDP가 "불안정한데도" 널리 쓰이는 이유는 세 가지다.
 
 동일 경로에서 같은 페이로드를 보낼 때, TCP는 재전송·확인 응답 대기 때문에 초기 왕복이 필연적이다. 반면 UDP는 세그먼트를 쏘자마자 넘어간다. 하지만 네트워크가 손실이 많거나 수신자가 느릴 때는 TCP의 제어가 결과적으로 안정적인 처리율을 제공한다. 즉 **평균 처리율은 TCP가 높을 수 있고, 지연은 UDP가 항상 낮다**고 이해하면 된다.
 
+### 5.7. 혼잡 제어 — AIMD 원칙
+
+TCP 혼잡 제어의 핵심 원리는 **AIMD(Additive Increase, Multiplicative Decrease)** — 혼잡 없음 감지 시 혼잡 윈도우(cwnd)를 **선형 증가**(매 RTT마다 +1 MSS), 혼잡(손실) 감지 시 **곱셈적 감소**(cwnd를 절반 또는 그 이하로). 이 비대칭 조정이 수렴 안정성과 공정성을 동시에 확보한다.
+
+- **Slow Start**: 초기 cwnd = 1 MSS 에서 시작, ACK 수신마다 2배씩 지수 증가 (ssthresh 까지)
+- **Congestion Avoidance**: ssthresh 이후 RTT 당 +1 MSS 선형 증가 (AI 구간)
+- **Fast Retransmit / Fast Recovery**: 3 중복 ACK 감지 시 재전송 + ssthresh = cwnd/2, cwnd = ssthresh (MD 구간)
+
+### 5.8. 성능 최적화 알고리즘
+
+| 알고리즘 | 대상 | 원리 |
+|---|---|---|
+| **Nagle 알고리즘** | 송신 측 작은 패킷 | 미확인 데이터가 있으면 작은 데이터를 버퍼에 모아 한 번에 전송. `TCP_NODELAY` 로 해제 (실시간 게임·Telnet). |
+| **Silly Window Syndrome 방지** | 수신 측 작은 윈도우 | 수신 버퍼가 작을 때 윈도우 광고를 지연시켜 작은 세그먼트 누적 방지. Clark's solution: 버퍼의 절반 또는 MSS 이상 확보 시에만 윈도우 알림. |
+| **Delayed ACK** | 수신 측 ACK 빈도 | 모든 세그먼트마다 ACK 보내지 않고 **최대 200ms 또는 매 2 세그먼트마다** 통합 ACK. 단, Nagle과 겹치면 **ACK-send 지연** 발생(200ms 지연 문제). |
+
+**주의**: Nagle + Delayed ACK 조합은 서로 대기하면서 지연 스파이크를 유발한다 (대표 예: RPC 응답 지연).
+
 ## 6. 실무·시험 관점
 
 ### 6.1. 정처산기 출제 포인트
