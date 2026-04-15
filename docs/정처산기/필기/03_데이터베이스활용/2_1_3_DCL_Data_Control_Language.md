@@ -527,6 +527,90 @@ SELECT * FROM information_schema.role_table_grants
 SHOW GRANTS FOR 'scott'@'localhost';
 ```
 
+### 5.11. 연쇄 회수 (Cascade Revoke)
+
+SQL 의 `GRANT ... WITH GRANT OPTION` 은 권한을 **재부여 가능**하게 만든다. 이 경우 원 수여자가 권한을 회수(`REVOKE`) 할 때 **연쇄적으로** 모든 재부여 수혜자에게서도 회수된다.
+
+**시나리오 — 3단계 권한 위임**:
+
+```sql
+-- DBA 가 A 에게 SELECT 권한과 재부여 옵션 부여
+GRANT SELECT ON 사원 TO A WITH GRANT OPTION;
+
+-- A 가 B 에게 재부여
+GRANT SELECT ON 사원 TO B WITH GRANT OPTION;
+
+-- B 가 C 에게 재부여
+GRANT SELECT ON 사원 TO C;
+```
+
+권한 흐름:
+
+```mermaid
+flowchart LR
+  DBA[DBA] -->|GRANT WITH GRANT OPTION| A
+  A -->|GRANT WITH GRANT OPTION| B
+  B -->|GRANT| C
+```
+
+**회수 시점**:
+
+```sql
+REVOKE SELECT ON 사원 FROM A CASCADE;
+```
+
+이 한 줄로 **A, B, C 모두 권한 상실** 한다. A 가 잃으면 A 에게서 받은 B 도, B 에게서 받은 C 도 권한 근거가 사라지기 때문이다.
+
+**REVOKE 옵션 비교**:
+
+| 옵션 | 동작 |
+|---|---|
+| `REVOKE ... FROM A CASCADE` | A 와 A 가 재부여한 모든 대상자의 권한을 회수 |
+| `REVOKE ... FROM A RESTRICT` | A 가 재부여한 적이 있으면 **에러** 발생 — 수동으로 하위 회수 먼저 필요 |
+| `REVOKE GRANT OPTION FOR ... FROM A` | **재부여 옵션만** 회수, SELECT 권한 자체는 유지 |
+
+**주의점**:
+
+1. **다중 경로 권한**: C 가 B 외에 **다른 경로**로도 권한을 받았다면 CASCADE REVOKE 후에도 C 는 권한 유지. 예: `DBA → C` 와 `B → C` 두 경로에서 받았다면 B→C 만 회수되고 DBA→C 는 유지.
+2. **트리거·프로시저 의존**: 회수 대상 권한에 의존하는 뷰·프로시저가 있으면 **자동으로 비활성**(invalid) 상태가 됨. Oracle 의 경우 `USER_OBJECTS.STATUS = 'INVALID'`.
+3. **객체 소유자 권한**: 객체 소유자는 항상 전체 권한을 가지며 REVOKE 불가.
+
+### 5.12. 사전 정의 롤 (Predefined Role) 경고
+
+DBMS 들은 편의를 위해 **사전 정의된 롤**을 제공한다. 대표적으로 Oracle 의 `CONNECT`, `RESOURCE`, `DBA` 가 있다. 이것들은 **편리하지만 위험** 하다.
+
+**Oracle 사전 정의 롤의 변천**:
+
+| 롤 | 9i 이전 | 10g | 11g+ |
+|---|---|---|---|
+| `CONNECT` | 8가지 권한 (CREATE SESSION, CREATE TABLE, CREATE VIEW, ...) | **CREATE SESSION 만** | CREATE SESSION 만 |
+| `RESOURCE` | 8가지 권한 (CREATE TABLE, CREATE PROCEDURE, ...) + `UNLIMITED TABLESPACE` | 좌동 | 좌동 |
+| `DBA` | 모든 관리 권한 | 좌동 | 좌동 |
+
+**왜 위험한가?**:
+
+1. **버전 간 의미 변경**: Oracle 9i 에서 `CONNECT` 는 CREATE TABLE 을 포함했으나 10g 에서 제거됐다. 같은 SQL 이 버전마다 다른 권한을 부여한다 → 이식·업그레이드 취약
+2. **과잉 권한**: `RESOURCE` 는 `UNLIMITED TABLESPACE` 를 포함해 사용자가 모든 테이블스페이스를 무한정 쓸 수 있게 만든다 — 할당량 관리 무력화
+3. **최소 권한 원칙 위반**: 편의상 CONNECT + RESOURCE 를 주면 세밀한 권한 제어가 불가능, 감사 어려움
+4. **Oracle 공식 비권장**: Oracle 문서에서 **사전 정의 롤 사용을 지양**하고, 필요한 권한만 명시적으로 부여하라고 권고
+
+**권장 대안**:
+
+```sql
+-- 비권장
+GRANT CONNECT, RESOURCE TO 사용자;
+
+-- 권장 — 필요한 최소 권한만 직접 부여
+GRANT CREATE SESSION TO 사용자;
+GRANT CREATE TABLE TO 사용자;
+GRANT CREATE VIEW TO 사용자;
+ALTER USER 사용자 QUOTA 100M ON USERS;
+```
+
+**PostgreSQL 의 경우**: `pg_read_all_data`, `pg_write_all_data`, `pg_monitor` 같은 롤이 있지만 각각 범위가 **문서화되어 있고 변경되지 않는다**. 대체로 안전.
+
+**시험 포인트**: "Oracle 의 CONNECT 롤에는 어떤 권한이 포함되는가?" 는 **버전 의존적** 질문이라 정답이 모호하다. 최신(11g+)에서는 **CREATE SESSION 하나** 만 기억.
+
 ## 6. 실무·시험 관점
 
 ### 6.1. 정처산기 출제 포인트

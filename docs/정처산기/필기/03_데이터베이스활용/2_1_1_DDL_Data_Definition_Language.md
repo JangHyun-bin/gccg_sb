@@ -397,6 +397,66 @@ CREATE USER APP_USER IDENTIFIED BY "P@ssw0rd";
 
 각 객체의 상세 사용법(뷰의 `WITH CHECK OPTION`, 인덱스의 종류, 시퀀스의 `NEXTVAL`·`CURRVAL` 등)은 상위 항목 또는 고급 SQL 항목에서 다시 다룬다. 이 세세항목에서는 "DDL의 한 명령으로 무엇을 만들 수 있는가"만 정리해 두면 충분하다.
 
+### 5.7. SQL 명령어 분류 — MERGE 와 TRUNCATE 의 함정
+
+SQL 명령어는 전통적으로 **DDL/DML/DCL/TCL** 4가지로 분류하지만, 경계가 미묘한 문장들이 있다. 시험에서 함정으로 자주 출제된다.
+
+| 명령어 | 분류 | 설명 |
+|---|---|---|
+| `SELECT`, `INSERT`, `UPDATE`, `DELETE` | **DML** | 기본 데이터 조작 |
+| `CREATE`, `ALTER`, `DROP`, `RENAME` | **DDL** | 스키마 정의 |
+| `GRANT`, `REVOKE` | **DCL** | 권한 제어 |
+| `COMMIT`, `ROLLBACK`, `SAVEPOINT` | **TCL** | 트랜잭션 제어 |
+| **`MERGE`** | **DML** | ANSI/ISO SQL:2003 의 공식 **DML** 문. UPSERT(있으면 UPDATE, 없으면 INSERT). SELECT·INSERT·UPDATE·DELETE 와 함께 DML 5대 문장에 포함된다 |
+| **`TRUNCATE`** | **DDL** | 형식은 DML 같지만 **DDL** — 대부분 DBMS 에서 자동 커밋, 롤백 불가, 개별 행 트리거 미발동, 시스템 카탈로그 재초기화 |
+
+**MERGE 예시 (Oracle · PostgreSQL 15+ · SQL Server)**:
+
+```sql
+MERGE INTO 대상테이블 t
+USING 원본테이블 s ON (t.id = s.id)
+WHEN MATCHED THEN
+    UPDATE SET t.값 = s.값, t.수정일 = SYSDATE
+WHEN NOT MATCHED THEN
+    INSERT (id, 값, 수정일) VALUES (s.id, s.값, SYSDATE);
+```
+
+**시험 포인트**: "다음 중 DDL 에 속하지 않는 것은?" 보기에 `MERGE` 가 등장하면 **MERGE 는 DML** 임을 반드시 기억해야 한다. 반대로 `TRUNCATE` 는 WHERE 절을 못 쓰고 자동 커밋되므로 "DML 이 아닌 것은?"의 답으로 자주 출제된다.
+
+### 5.8. VARCHAR vs VARCHAR2 vs CHAR
+
+문자열 타입의 미묘한 차이를 DBMS 별로 정리한다.
+
+| 타입 | 길이 | 패딩 | DBMS 지원 |
+|---|---|---|---|
+| **`CHAR(n)`** | **고정 길이 n** | 남는 자리 공백 패딩 | 모든 DBMS |
+| **`VARCHAR(n)`** | 가변 길이, 최대 n | 패딩 없음 | 모든 DBMS (SQL 표준) |
+| **`VARCHAR2(n)`** | 가변 길이, 최대 n | 패딩 없음 | **Oracle 전용** |
+| **`NVARCHAR(n)`** | 가변 길이 유니코드 | 패딩 없음 | SQL Server, Oracle |
+| **`TEXT`** | 무제한 가변 | 패딩 없음 | PostgreSQL, MySQL, SQL Server |
+
+**Oracle 의 `VARCHAR` vs `VARCHAR2`**: Oracle 은 역사적 이유로 `VARCHAR` 를 예약해 두고 "언젠가 ANSI SQL 표준과 다른 의미가 될 수 있다" 는 경고와 함께 **`VARCHAR2` 사용을 권장** 한다. 현재는 실질적으로 동일하지만 Oracle 코드에서는 `VARCHAR2` 가 관습이며, 다른 DBMS 에는 `VARCHAR2` 자체가 없다.
+
+**`CHAR` 비교의 함정**:
+
+```sql
+-- CHAR(5) 컬럼에 저장된 'A' 는 실제로 'A    ' (공백 4개 패딩)
+-- SQL 표준: 비교 연산자는 trailing space 무시
+SELECT * FROM t WHERE name = 'A';      -- 매치 (대부분 DBMS)
+
+-- LIKE 는 공백을 문자로 취급
+SELECT * FROM t WHERE name LIKE 'A';   -- 'A' 만 매치 (공백 제외)
+SELECT * FROM t WHERE name LIKE 'A%';  -- 'A    ' 도 매치
+```
+
+**선택 기준**:
+
+- **고정 길이가 확실**: `CHAR` — 국가 코드(`KR`, `US`), 성별(`M`/`F`)처럼 길이가 고정된 코드
+- **가변 길이**: `VARCHAR`/`VARCHAR2` — 이름·이메일·짧은 설명
+- **대용량 텍스트**: `TEXT`, `CLOB` — 본문, JSON 문서
+
+**공간 효율**: VARCHAR 는 저장 시 **길이 접두사**(보통 1~2 바이트)를 추가로 저장하지만, 평균적으로 CHAR 보다 공간 효율적이다. CHAR 는 패딩 공간까지 모두 저장한다.
+
 ## 6. 실무·시험 관점
 
 ### 6.1. 정처산기 출제 포인트
