@@ -185,6 +185,9 @@ def main() -> int:
     for md in sorted(DOCS.rglob("*.md")):
         if md.name == "README.md":
             continue
+        # 메타·설계 문서는 학습 콘텐츠 검사 대상 아님
+        if "superpowers" in md.parts:
+            continue
         total += 1
         issues, kind = check_file(md)
         by_kind[kind] = by_kind.get(kind, 0) + 1
