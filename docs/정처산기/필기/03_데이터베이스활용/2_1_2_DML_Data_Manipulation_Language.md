@@ -92,6 +92,22 @@ flowchart TD
 2. `SELECT` 절의 별칭(alias)은 `ORDER BY`에서만 참조 가능하며, `WHERE`, `GROUP BY`, `HAVING`에서는 사용할 수 없다. 이는 `SELECT`가 `ORDER BY`보다 먼저지만 다른 절보다는 뒤에 실행되기 때문이다. (단, 일부 DBMS는 `GROUP BY`에서 별칭을 허용하는 확장을 제공한다.)
 3. `LIMIT`은 가장 마지막에 적용되므로 `ORDER BY`가 없으면 반환 행의 순서가 보장되지 않는다. 상위 N건을 의미 있게 얻으려면 반드시 `ORDER BY`와 함께 사용해야 한다.
 
+#### 3.1.1. 별칭(alias) 참조 가능 위치 매트릭스
+
+위의 두 번째 결론을 매트릭스로 정리하면 기출 함정 선지를 즉시 걸러낼 수 있다. `SELECT col1 AS alias1, ...` 로 정의한 **컬럼 별칭(alias)** 은 다음 절에서만 유효하다(표준 SQL 기준).
+
+| 절 | 실행 순서 | 별칭 참조 가능? | 비고 |
+|---|:---:|:---:|---|
+| `FROM` / `JOIN` | 1 | ✗ | SELECT 이전 단계 — 별칭 아직 생성 안 됨 |
+| `WHERE` | 2 | **✗** | SELECT 이전 단계 — 원본 컬럼명으로만 |
+| `GROUP BY` | 3 | **✗** (표준) / 일부 DBMS 확장 | PostgreSQL/MySQL 은 별칭·순번 허용, Oracle/SQL Server 는 원본 컬럼명만 |
+| `HAVING` | 4 | **✗** (표준) / 일부 DBMS 확장 | 집계 함수 결과는 가능, SELECT 별칭은 표준상 불가 |
+| `SELECT` | 5 | — (정의 단계) | — |
+| `ORDER BY` | 6 | **✓** | **유일하게 별칭 참조가 항상 가능한 절** |
+| `LIMIT` | 7 | — | 마지막 단계 |
+
+> **함정 선지 패턴**: "`SELECT price * 0.9 AS sale_price FROM products WHERE sale_price < 1000;`" 는 **오류**다. `WHERE` 절은 `SELECT` 보다 먼저 실행되므로 `sale_price` 별칭이 아직 존재하지 않는다. 수정하려면 `WHERE price * 0.9 < 1000` 또는 서브쿼리로 감싼다.
+
 ### 3.2. UPDATE 트랜잭션의 메시지 흐름
 
 ```mermaid
@@ -296,6 +312,26 @@ HAVING AVG(salary) >= 4000000
 ```
 
 주의점은 다음과 같다. `GROUP BY`를 사용하면 `SELECT` 목록에는 **그룹 키 컬럼**과 **집계 함수**만 올 수 있으며, 일반 컬럼을 그대로 쓰면 표준 SQL에서는 오류가 발생한다. (MySQL은 `ONLY_FULL_GROUP_BY` 모드가 꺼져 있으면 허용하지만, 비표준 동작이므로 피해야 한다.)
+
+#### 5.3.1. AVG 와 NULL 의 함정
+
+집계 함수의 NULL 처리는 "NULL 을 제외한다" 는 한 줄로 요약되지만, 이 규칙이 **분모에 영향을 준다는 점** 때문에 `AVG` 는 흔히 오해를 일으킨다. 다음 3행짜리 예시를 보자.
+
+| id | salary |
+|---|---:|
+| 1 | 300 |
+| 2 | NULL |
+| 3 | 600 |
+
+| 식 | 계산 | 결과 |
+|---|---|---:|
+| `SUM(salary)` | `300 + 600` (NULL 제외) | **900** |
+| `COUNT(salary)` | NULL 제외 행 수 | **2** |
+| `COUNT(*)` | 전체 행 수 | **3** |
+| `AVG(salary)` | `SUM(salary) / COUNT(salary)` = `900 / 2` | **450** |
+| `SUM(salary) / COUNT(*)` | `900 / 3` | **300** |
+
+즉 **`AVG(salary)` 는 `SUM(salary) / COUNT(*)` 와 다르다**. `AVG` 는 **NULL 이 아닌 행 수로 나누기** 때문에 전체 행 수가 아닌 유효 행 수를 분모로 쓴다. 시험에서는 "다음 두 식의 결과가 다를 수 있는가?" 라는 형태로 출제되기도 한다. NULL 을 0 으로 취급하고 싶다면 `AVG(COALESCE(salary, 0))` 처럼 명시해야 한다.
 
 ### 5.4. INSERT 문 — 행 삽입
 
@@ -506,6 +542,38 @@ SELECT a / NULLIF(b, 0) AS ratio FROM stats;
 ```
 
 `COALESCE`는 ANSI 표준이며 여러 DBMS에 공통으로 존재하므로 **이식성 있는 NULL 처리**를 원한다면 COALESCE를 사용하는 것이 좋다. NVL은 Oracle 전용이고, IFNULL은 MySQL 전용이다. 시험에서는 "COALESCE와 NVL의 관계", "COUNT(*)와 COUNT(컬럼)의 NULL 처리 차이"가 대표적인 출제 포인트이다.
+
+#### 5.9.1. `NOT IN` 과 NULL 의 함정
+
+SQL 의 **3값 논리**(`TRUE` / `FALSE` / `UNKNOWN`) 때문에 `NOT IN` 절이 서브쿼리 결과에 NULL 을 포함하면 **직관과 반대로 전체 결과가 비어버린다**. 원인은 다음과 같다.
+
+- `x NOT IN (a, b, NULL)` 은 논리적으로 `x <> a AND x <> b AND x <> NULL`
+- 그러나 `x <> NULL` 은 항상 `UNKNOWN` 이므로 전체 `AND` 결과도 `TRUE` 가 되지 못한다
+- 따라서 **어떤 `x` 도 `NOT IN` 조건을 만족할 수 없고 결과가 0 건**
+
+```sql
+-- 퇴사한 부서(= dept 가 이미 해체)의 사원을 찾고 싶다는 가정
+SELECT emp_id, emp_name
+  FROM emp
+ WHERE dept NOT IN (SELECT dept_id FROM active_dept);
+```
+
+만약 `active_dept.dept_id` 에 NULL 이 한 행이라도 있으면 위 쿼리는 **무조건 빈 결과** 를 반환한다. 해결책은 두 가지다.
+
+```sql
+-- 1) NULL 을 명시적으로 걸러내기
+SELECT emp_id, emp_name
+  FROM emp
+ WHERE dept NOT IN (SELECT dept_id FROM active_dept WHERE dept_id IS NOT NULL);
+
+-- 2) NOT EXISTS 로 바꾸기 (권장)
+SELECT e.emp_id, e.emp_name
+  FROM emp e
+ WHERE NOT EXISTS (
+       SELECT 1 FROM active_dept a WHERE a.dept_id = e.dept);
+```
+
+`NOT EXISTS` 는 3값 논리 함정을 일으키지 않고, 옵티마이저가 보통 더 잘 처리한다. 실무 규칙: **"서브쿼리 결과가 NULL 을 포함할 가능성이 있으면 `NOT IN` 대신 `NOT EXISTS` 를 사용한다"**. 자세한 JOIN·서브쿼리 주제는 [관련: 2_2_2 조인·서브쿼리](2_2_2_조인_서브쿼리.md) 참고.
 
 ### 5.10. 확장 주제 개요
 

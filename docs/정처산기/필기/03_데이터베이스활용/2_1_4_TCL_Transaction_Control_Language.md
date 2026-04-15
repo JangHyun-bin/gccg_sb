@@ -162,13 +162,16 @@ DDL 은 대부분의 상용 DBMS(오라클·MySQL)에서 **묵시적 커밋(Impl
 
 ### 4.4. 이상 현상(Anomaly) 용어 정리
 
-| 현상 | 정의 | 발생 시나리오 |
-|---|---|---|
-| 더티 리드(Dirty Read) | 아직 **커밋되지 않은** 다른 트랜잭션의 중간 결과를 읽는 현상 | T1이 값을 쓰고 ROLLBACK 하기 전에 T2가 그 값을 읽음 |
-| 비반복 읽기(Non-Repeatable Read) | 같은 행을 **두 번 읽을 때 값이 달라지는** 현상 | T1이 행을 읽고 다시 읽는 사이에 T2가 그 행을 수정·커밋 |
-| 팬텀 리드(Phantom Read) | 같은 조건의 범위 질의를 반복할 때 **없던 행이 나타나거나 사라지는** 현상 | T1이 `WHERE age > 30` 을 두 번 실행하는 사이 T2가 새 행을 INSERT·커밋 |
+| 현상 | 정의 | 발생 시나리오 | 방지 수단 |
+|---|---|---|---|
+| 더티 리드(Dirty Read) | 아직 **커밋되지 않은** 다른 트랜잭션의 중간 결과를 읽는 현상 | T1이 값을 쓰고 ROLLBACK 하기 전에 T2가 그 값을 읽음 | READ COMMITTED 이상 |
+| 비반복 읽기(Non-Repeatable Read) | 같은 행을 **두 번 읽을 때 값이 달라지는** 현상 | T1이 행을 읽고 다시 읽는 사이에 T2가 그 행을 수정·커밋 | REPEATABLE READ 이상 |
+| 팬텀 리드(Phantom Read) | 같은 조건의 범위 질의를 반복할 때 **없던 행이 나타나거나 사라지는** 현상 | T1이 `WHERE age > 30` 을 두 번 실행하는 사이 T2가 새 행을 INSERT·커밋 | SERIALIZABLE |
+| **갱신 분실(Lost Update)** | 두 트랜잭션이 같은 행을 읽어 각자 수정한 뒤 커밋하면, **나중 커밋이 앞의 변경을 덮어쓰는** 현상 | T1·T2가 `balance=100` 을 동시에 읽고 각각 `-50`, `-30` 을 적용. 마지막 UPDATE 만 남음 | `SELECT ... FOR UPDATE` 잠금, SERIALIZABLE, **낙관적 잠금(버전 필드)** |
 
 비반복 읽기와 팬텀 리드는 "같은 행"과 "범위 질의"의 차이로 구분하는 것이 핵심이다. 전자는 특정 행의 값이 바뀌는 문제, 후자는 결과 집합에 행이 추가·삭제되는 문제이다.
+
+> **Lost Update 에 대한 주의** — ANSI/ISO SQL 표준의 "격리 수준" 정의에는 Lost Update 가 포함되어 있지 **않다**. 그러나 실무와 정처산기 기출에서는 "두 사용자가 같은 레코드를 동시 수정할 때 나중 트랜잭션이 앞의 변경을 덮어쓰는 현상" 을 묻는 문항이 자주 등장한다. Lost Update 는 **SERIALIZABLE 수준에서 원칙적으로 방지** 되며, 그보다 낮은 수준에서는 **`SELECT ... FOR UPDATE`** 로 읽는 즉시 배타 락을 획득(= 비관적 잠금)하거나 **낙관적 잠금** 의 **버전 필드 불일치 검사** 로 해결한다.
 
 ## 5. 상세 설명
 
@@ -325,6 +328,24 @@ DBMS 는 격리성을 구현하기 위해 자원에 **잠금(Lock)** 을 건다.
 
 실무에서는 트랜잭션이 끝날 때까지 락을 잡고 있다가 COMMIT/ROLLBACK 시점에 한꺼번에 해제하는 **엄격한 2PL(Strict 2PL)** 이 주로 사용된다. 이는 복구 용이성까지 확보해준다.
 
+#### 5.5.1. 낙관적 잠금 vs 비관적 잠금
+
+위의 락·2PL 은 모두 **데이터를 읽는 순간 즉시 락을 획득** 하는 방식으로 충돌을 차단한다. 이런 접근을 **비관적 잠금(Pessimistic Locking)** 이라 부르며, "충돌이 자주 일어날 것이라 가정" 하는 전제 위에 서 있다. 반대 접근이 **낙관적 잠금(Optimistic Locking)** 이다.
+
+| 구분 | 낙관적 잠금 (Optimistic) | 비관적 잠금 (Pessimistic) |
+|---|---|---|
+| 전제 | 충돌이 드물게 발생한다 | 충돌이 자주 발생한다 |
+| 읽기 시 락 | **없음** | `SELECT ... FOR UPDATE` 등으로 **배타 락 획득** |
+| 검사 시점 | **커밋 직전** — 버전 필드·타임스탬프가 초기 값과 같은지 확인 | 락 획득 시점부터 이미 독점 |
+| 충돌 처리 | 버전 불일치 → **롤백 후 재시도** | 대기·타임아웃·교착 회피 |
+| 장점 | 대기 없음 → 처리량 높음 | 충돌 확실히 차단, 일관성 강 |
+| 단점 | 충돌이 잦으면 재시도 비용 폭증 | 대기·교착 발생, 처리량 저하 |
+| 전형 사례 | 웹·모바일 폼(같은 레코드 수정 충돌이 드물다) | 은행 계좌이체, 재고 차감(정밀한 일관성 필수) |
+
+**낙관적 잠금 구현 패턴** — 테이블에 `version` 컬럼을 두고, `UPDATE ... SET col = ?, version = version + 1 WHERE id = ? AND version = ?` 로 갱신. 조건에 맞는 행이 0 건이면 "다른 트랜잭션이 먼저 커밋했다" 는 뜻이므로 재시도한다. JPA/Hibernate 의 `@Version` 애너테이션이 같은 원리다.
+
+**MVCC 와의 관계** — 낙관적 잠금과 혼동하기 쉬운 개념이 **MVCC(Multi-Version Concurrency Control)** 이다. MVCC 는 "읽기와 쓰기가 서로를 막지 않도록" DBMS 가 각 트랜잭션에 **일관된 스냅샷**을 제공하는 동시성 제어 기법이다. **Oracle 과 PostgreSQL 의 기본 격리 수준(Read Committed)** 은 MVCC 위에 구축되며, 읽기 트랜잭션은 **락을 획득하지 않고** 스냅샷을 본다. MySQL InnoDB 의 REPEATABLE READ 역시 MVCC 기반이다. 낙관적 잠금은 **응용 수준의 설계 패턴**, MVCC 는 **DBMS 내부의 동시성 구현 메커니즘** 이라는 점에서 층위가 다르다.
+
 ### 5.6. 교착 상태(Deadlock)
 
 여러 트랜잭션이 서로가 가진 락을 기다리며 무한정 멈춰 있는 상태를 **교착 상태(Deadlock)** 라고 한다. 가장 단순한 교착 상태는 다음 시나리오이다.
@@ -342,7 +363,42 @@ DBMS 는 격리성을 구현하기 위해 자원에 **잠금(Lock)** 을 건다.
 
 응용 개발 관점에서는 "같은 자원을 항상 같은 순서로 접근", "트랜잭션을 짧게 유지", "재시도 루프(Retry Loop) 작성" 등이 교착 상태를 줄이는 실전 기법이다.
 
-### 5.7. 자동 커밋 vs 수동 커밋
+### 5.7. 분산 트랜잭션과 2단계 커밋(2PC)
+
+한 트랜잭션이 **여러 DBMS 또는 여러 리소스 매니저(RM)** 에 걸쳐 동작하는 경우(예: 결제는 DB A, 재고는 DB B, 알림은 메시지 큐) 단일 DBMS 의 COMMIT 만으로는 원자성(All-or-Nothing)을 보장할 수 없다. 이때 사용되는 고전적 프로토콜이 **2단계 커밋(Two-Phase Commit, 2PC)** 이다.
+
+```mermaid
+sequenceDiagram
+    participant C as 조정자<br/>(Coordinator)
+    participant P1 as 참여자 1<br/>(RM-1)
+    participant P2 as 참여자 2<br/>(RM-2)
+
+    Note over C,P2: Phase 1 — Prepare
+    C->>P1: prepare
+    C->>P2: prepare
+    P1-->>C: vote-commit (ready)
+    P2-->>C: vote-commit (ready)
+
+    Note over C,P2: Phase 2 — Commit
+    C->>P1: commit
+    C->>P2: commit
+    P1-->>C: ack
+    P2-->>C: ack
+```
+
+**Phase 1 (Prepare / Voting)**
+조정자가 모든 참여자에게 `prepare` 요청을 보낸다. 각 참여자는 로컬 변경을 **영속 로그** 에 기록하고, 완료하면 `vote-commit`, 실패하면 `vote-abort` 를 반환한다. 이 시점 참여자는 "언제든 커밋 또는 롤백 가능" 한 **prepared 상태** 로 대기한다.
+
+**Phase 2 (Commit / Abort)**
+모든 참여자가 `vote-commit` 을 보냈다면 조정자는 전역 커밋을 결정하고 모두에게 `commit` 을 전파한다. 한 명이라도 `vote-abort` 였다면 `abort` 를 전파한다. 참여자는 지시에 따라 커밋/롤백 후 `ack` 를 보낸다.
+
+**인-다우트(In-doubt) 상태**
+Phase 1 이후 Phase 2 메시지가 도달하기 전에 조정자가 장애로 멈추면, 참여자는 **어떻게 마무리해야 할지 모르는 상태** 로 남아 락을 계속 잡고 있게 된다. 이를 인-다우트 트랜잭션이라 하며, 조정자 재시작 후 로그를 읽어 수동 복구하거나 DBA 가 강제 해제한다.
+
+**대안: SAGA 패턴**
+마이크로서비스 환경에서는 2PC 의 "모든 참여자가 상호 대기" 특성이 확장성과 가용성을 떨어뜨리므로, **SAGA** 처럼 각 단계를 개별 로컬 트랜잭션으로 쪼개고 실패 시 **보상 트랜잭션(Compensating Transaction)** 으로 되돌리는 방식이 널리 쓰인다. 2PC 는 강한 일관성, SAGA 는 eventual consistency 를 추구한다는 점에서 트레이드오프가 명확하다.
+
+### 5.8. 자동 커밋 vs 수동 커밋
 
 DBMS 클라이언트의 **자동 커밋(Auto Commit)** 모드는 각 SQL 문을 실행할 때마다 즉시 커밋하는 설정이다. 대화형 SQL 클라이언트의 기본값은 대체로 자동 커밋 ON 이어서, 사용자가 `INSERT` 하나를 치면 곧바로 영구 반영된다. 반면 **수동 커밋(Manual Commit)** 모드에서는 명시적인 `COMMIT` 혹은 `ROLLBACK` 이 있어야만 트랜잭션이 종료된다.
 
@@ -392,6 +448,11 @@ COMMIT;
 - **암기용 두문자어**: ACID 는 그대로 "에이시드(산성)"로 기억하고, 격리 수준 4단계는 머리글자로 **RU·RC·RR·S** (Read Uncommitted → Read Committed → Repeatable Read → Serializable) 순서로 외운다. 매트릭스의 O 개수는 위에서부터 3·2·1·0 으로 감소한다.
 - **공유 락(S) vs 배타 락(X)** 호환 표: S-S 만 공존, 나머지는 모두 충돌. "읽기는 같이, 쓰기는 혼자."
 - **교착 상태 해결의 주력**: 상용 DBMS 의 주력 기법은 탐지 후 희생자 롤백이다. "예방을 한다"를 정답으로 착각하지 않도록 한다.
+- **갱신 분실(Lost Update)** 는 ANSI 격리 수준 정의에 **없지만** 실무·기출에 등장한다. 방지 수단: `SELECT ... FOR UPDATE`(비관적) / 버전 필드(낙관적) / SERIALIZABLE.
+- **낙관적 vs 비관적 잠금**: 낙관적 = **읽을 때 락 없음 + 커밋 시 버전 검사**, 비관적 = **읽는 순간 배타 락**. 웹 앱 = 낙관적, 은행 계좌이체 = 비관적.
+- **MVCC**: 읽기에 락을 걸지 않는 DBMS 내부 동시성 메커니즘. **Oracle·PostgreSQL 기본 = Read Committed + MVCC Snapshot**, MySQL InnoDB REPEATABLE READ 도 MVCC 기반.
+- **2PC 의 두 단계**: Phase 1 = **Prepare(Voting)**, Phase 2 = **Commit/Abort**. 조정자 장애 시 참여자는 **인-다우트(In-doubt)** 상태로 남는다.
+- **2PC vs SAGA**: 2PC 는 강한 일관성·확장성 낮음, SAGA 는 로컬 트랜잭션 + 보상 트랜잭션으로 **eventual consistency** 지향.
 
 ## 8. 연습 문제
 
