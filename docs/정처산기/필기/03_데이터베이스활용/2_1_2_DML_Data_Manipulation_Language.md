@@ -463,6 +463,9 @@ DML에서 자주 사용되는 대표 내장 함수를 정리한다. DBMS마다 �
 | `UPPER(s)` | 대문자 변환 | `UPPER('sql') → 'SQL'` |
 | `LOWER(s)` | 소문자 변환 | `LOWER('SQL') → 'sql'` |
 | `LENGTH(s)` / `CHAR_LENGTH(s)` | 문자 수 | `LENGTH('한글') → 2(Oracle에서는 바이트일 수 있음)` |
+| `LENGTHB(s)` / `OCTET_LENGTH(s)` | 바이트 수 | `LENGTHB('한글') → 6` (UTF-8 기준) |
+
+> **DBMS별 문자·바이트 길이 차이**: 표준 SQL·MySQL·PostgreSQL의 `CHAR_LENGTH(s)`는 항상 **문자 수**를, `OCTET_LENGTH(s)`는 **바이트 수**를 반환한다. MySQL은 `LENGTH(s)`를 바이트 수로 해석한다는 점에 주의한다(문자 수는 `CHAR_LENGTH`). Oracle은 `LENGTH(s)`가 문자 수이고 바이트 수는 `LENGTHB(s)` 로 별도 제공한다. 한글·이모지처럼 1 글자가 여러 바이트로 표현되는 경우, 의도한 단위(문자/바이트)를 확인한 뒤 함수를 선택해야 한다.
 | `SUBSTR(s, p, n)` / `SUBSTRING(s FROM p FOR n)` | 부분 문자열 | `SUBSTR('database', 5, 4) → 'base'` |
 | `TRIM(s)` | 양쪽 공백 제거 | `TRIM('  hello  ') → 'hello'` |
 | `LTRIM(s)`, `RTRIM(s)` | 좌/우 공백 제거 | `LTRIM('  abc') → 'abc'` |

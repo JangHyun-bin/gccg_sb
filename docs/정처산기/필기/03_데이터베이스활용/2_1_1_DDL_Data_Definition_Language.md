@@ -254,6 +254,20 @@ CREATE TABLE EMPLOYEE (
 - **CHECK**: 값의 도메인을 제한하는 조건. 예: `CHECK (GRADE IN ('A','B','C','D'))`.
 - **DEFAULT**: 입력이 생략되었을 때 적용할 기본값. 엄밀히는 "제약"이 아니라 "기본값 절"이지만 정처산기 범위에서는 제약조건과 함께 묶어 출제된다.
 
+**컬럼 수준 vs 테이블 수준 선언 위치 비교**
+
+| 구분 | 컬럼 수준(Column Level) | 테이블 수준(Table Level) |
+| --- | --- | --- |
+| 선언 위치 | 컬럼 정의 줄 끝에 바로 붙임 | 모든 컬럼 선언 뒤, 별도 절로 기술 |
+| 예시 | `student_id CHAR(7) PRIMARY KEY` | `CONSTRAINT pk_student PRIMARY KEY (student_id)` |
+| 단일 컬럼 제약 | 가능 (PK/UK/NOT NULL/CHECK/DEFAULT) | 가능 |
+| 복합 키·복합 UNIQUE | **불가** | **필수** |
+| 복수 컬럼 CHECK | 불가(한 행의 속성 조합은 테이블 수준에서) | 가능 |
+| 제약조건 이름 부여 | 관례상 생략 많음 | `CONSTRAINT 이름` 으로 명시 권장 |
+| 장점 | 간결, 1컬럼 제약에 적합 | 복합 제약·이후 `ALTER ... DROP CONSTRAINT` 관리 용이 |
+
+시험·실무 공통 원칙: 기본 키와 UNIQUE가 **두 컬럼 이상에 걸쳐 있으면** 반드시 테이블 수준으로 선언하고, 가능한 한 `CONSTRAINT 이름` 을 부여해 후속 `ALTER`로 개별 제약을 추가·삭제할 수 있게 한다.
+
 ### 5.2. ALTER: 기존 객체의 변경
 
 `ALTER TABLE`은 테이블의 정의를 수정하는 명령이다. 기억할 기본 패턴은 **컬럼 조작**, **제약조건 조작**, **테이블 이름 변경** 세 가지다.

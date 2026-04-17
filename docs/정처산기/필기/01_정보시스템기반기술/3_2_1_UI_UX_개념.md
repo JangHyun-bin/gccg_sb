@@ -75,7 +75,7 @@ flowchart TD
     UI --> GUI["GUI(그래픽 기반)"]
     UI --> NUI["NUI(자연 동작 기반)"]
     UI --> VUI["VUI(음성 기반)"]
-    UI --> OUI["OUI(유기적·맥락 기반)"]
+    UI --> OUI["OUI(맥락 기반·Organic)"]
 
     CLI --> CLI1["키보드 명령어"]
     GUI --> GUI1["창·아이콘·메뉴·포인터"]

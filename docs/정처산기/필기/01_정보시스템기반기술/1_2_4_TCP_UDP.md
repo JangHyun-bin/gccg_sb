@@ -128,6 +128,8 @@ sequenceDiagram
 
 ### 3.4. TCP 상태 전이 요약
 
+> 3.2·3.3의 시퀀스 다이어그램이 "메시지 교환 순서"를 보여 준다면, 아래 상태 다이어그램은 각 엔드포인트가 **그 메시지에 반응해 거치는 상태 집합**을 나타낸다. 즉, SYN/ACK/FIN의 교환(시퀀스) ↔ CLOSED→LISTEN→SYN_RCVD… 등의 상태 이동(state)이 1:1로 대응한다.
+
 ```mermaid
 stateDiagram-v2
     [*] --> CLOSED
