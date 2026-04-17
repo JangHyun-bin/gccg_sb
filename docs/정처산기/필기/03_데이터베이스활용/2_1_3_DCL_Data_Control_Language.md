@@ -357,8 +357,10 @@ MySQL은 `CREATE USER`가 접속 호스트를 함께 명시한다.
 CREATE USER 'scott'@'localhost' IDENTIFIED BY 'tiger';
 CREATE USER 'scott'@'%' IDENTIFIED BY 'tiger';  -- 모든 호스트에서 접속 허용
 GRANT SELECT, INSERT ON hr.emp TO 'scott'@'localhost';
-FLUSH PRIVILEGES;  -- 권한 테이블 즉시 반영(과거 버전 요구사항)
+FLUSH PRIVILEGES;  -- (구버전 호환용) 현대 MySQL/MariaDB에서는 GRANT/REVOKE가 즉시 반영되므로 불필요
 ```
+
+> **FLUSH PRIVILEGES 주의**: `FLUSH PRIVILEGES`는 MySQL 초창기에 `mysql.user` 시스템 테이블을 `INSERT`/`UPDATE` 로 **직접 수정**했을 때 메모리에 적재된 권한 캐시를 강제로 갱신하기 위해 필요했다. 그러나 **현재는 `CREATE USER`·`GRANT`·`REVOKE`·`RENAME USER`·`DROP USER` 같은 계정 관리 문장을 쓰면 MySQL/MariaDB가 캐시를 자동으로 갱신**하므로 `FLUSH PRIVILEGES`를 따로 실행할 필요가 없다. 과거 교재·블로그 습관이 남아 있을 뿐이며, 필수 요구사항이 아니다.
 
 PostgreSQL은 `CREATE USER`와 `CREATE ROLE`을 사실상 동등하게 취급한다.
 

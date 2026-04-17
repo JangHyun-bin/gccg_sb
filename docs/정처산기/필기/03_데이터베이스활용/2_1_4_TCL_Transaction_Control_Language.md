@@ -182,6 +182,11 @@ DDL 은 대부분의 상용 DBMS(오라클·MySQL)에서 **묵시적 커밋(Impl
 
 ```sql
 -- 트랜잭션 시작
+-- 아래 BEGIN TRANSACTION 은 SQL Server/일부 방언 구문이다.
+--   · MySQL/MariaDB: BEGIN; 또는 START TRANSACTION;
+--   · Oracle       : 명시적 시작 구문 없음. DML 실행 순간 트랜잭션이 자동 시작되며
+--                   COMMIT/ROLLBACK 으로 종료한다.
+--   · PostgreSQL   : BEGIN; 또는 START TRANSACTION; (둘 다 지원)
 BEGIN TRANSACTION;
 
 -- A 계좌에서 10만 원 차감
