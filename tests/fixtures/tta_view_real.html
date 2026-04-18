@@ -1,0 +1,1303 @@
+
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ko">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta http-equiv="Content-Script-Type" content="text/javascript">
+<meta http-equiv="Content-Style-Type" content="text/css">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta http-equiv="imagetoolbar" content="no">
+<meta id="meta_og_title" property="og:title" content="TTA정보통신용어사전">
+<meta property="og:description" content="한국정보통신기술협회(TTA)는 정보통신 기술 발전과 타 분야와의 기술 융합에 따라 무수히 생성되는 정보통신용어를 해설하고 표준화하여, 전문가뿐만 아니라 비전문가들도 올바르게 활용할 수 있도록 정보통신용어사전을 서비스하고 있습니다. PC 또는 스마트폰으로 웹에 직접 접속하시거나 모바일 앱 마켓에서 정보통신용어사전 앱을 내려 받아 이용하실 수 있습니다.">
+<meta property="og:image" content="http://terms.tta.or.kr/webcont/images_old/sub/test_mainimg02.gif">
+<title>TTA정보통신용어사전</title>
+
+<script src="/webcont/js/jquery-1.9.1.js"></script>
+<script src="/webcont/js/jquery-ui-1.10.3.custom.js"></script>
+<script src="/webcont/js/smart_editor/HuskyEZCreator.js" charset="utf-8"></script>
+
+<script type="text/javascript" src="/webcont/js/modal.basic.js"></script>
+<script type="text/javascript" src="/webcont/js/jquery.poshytip.js"></script>
+<script type="text/javascript" src="/webcont/js/jquery.form.min.js"></script>
+<script type="text/javascript" src="/webcont/js/jquery.simplemodal-1.4.4.js"></script>
+<script type="text/javascript" src="/webcont/js/datepicker_kr.js"></script>
+<script type="text/javascript" src="/webcont/js/logTerms.js"></script>
+<script type="text/javascript" src="/webcont/js/cookie.js"></script>
+<!-- 검색 날짜 달력 이미지로 인한 추가 -->
+<link rel="stylesheet" type="text/css" href="/webcont/css/smoothness/jquery-ui-1.10.3.custom.css?v=1">
+<link rel="stylesheet" type="text/css" href="/webcont/css/style.css?v=1" />
+
+</head>
+
+<body>
+	<div id="skipnavi">
+	  <ul>
+	    <li><a href="#header">검색 바로가기 </a></li>
+	    <li><a href="#m_content">본문 바로가기</a></li>
+	  </ul>
+	</div>
+	<div id="wrap">
+		
+
+
+
+
+
+
+
+<!-- Header start -->
+  <div class="header">
+    <div class="top_menu">
+      <h1>
+      <div class="logo">
+      	<a href="http://www.tta.or.kr/index.jsp" target="_blank"><img src="/webcont/images/logo_1.png" alt="TTA 한국정보통신기술협회"></a>
+      	<a href="/"><img src="/webcont/images/logo_2.png" alt="정보통신용어사전"></a>
+      </div>
+      </h1>
+      <ul class="menu">
+        <li><a href="javascript:fn_firstWord('ㄱ')">용어목록</a></li>
+        <li><a href="https://terms.tta.or.kr/suggTermsWrite.do">용어제안</a></li>
+        <li><a href="/noticeList.do">공지사항</a></li>
+        <li><a href="/intro.do">소개</a></li>
+      </ul>
+    </div>
+  </div>
+<!-- Header end -->
+
+<!-- content start -->
+<div class="sub_wrap">
+    <div class="inner">
+    	<!-- 검색바 영역 start -->
+		<div id="searchmenu">
+		
+
+
+
+
+
+
+<!-- 검색영역 start -->
+<script type="text/javascript">
+$(document).ready(function(){
+	$("#searchTerm").focus();
+});
+
+//검색어 입력 시
+function fn_keypress(){
+	if(event.keyCode == 13){
+		fn_searchSubmit();
+	}
+}
+function fn_searchSubmit() {
+	var f = document.frmPageNavigator;
+	if (f.searchTerm.value == "") {
+		alert("검색어를 입력하세요");
+		f.searchTerm.focus();
+		return;
+	}
+	
+	f.firstWord.value = "N";
+	f.action = "/dictionary/searchList.do";
+	f.method = "post";
+	f.submit();
+	return;
+}
+//메뉴클릭
+function fn_menuSubmit(bigCd) {
+	var f = document.frmPageNavigator;
+	f.div_big_cd.value = bigCd;
+	f.firstWord.value = "N";
+	f.action = "/dictionary/searchList.do";
+	f.method = "post";
+	f.submit();
+	return;
+}
+//값적용
+function fn_formADD(str, strVal) {
+	if (str == "listCount") {
+		//페이징수
+		document.getElementById("listCount").value = document.getElementById("listCount_org").value;
+	} else if (str == "order") {
+		//정렬
+		//document.getElementById("orderby").value = document.getElementById("orderby_org").value;
+		document.getElementById("orderby").value = strVal;
+	}
+	
+	fn_searchSubmit();
+}
+//색인
+/*
+function fn_firstSubmit() {
+	$("#firstWordZone").toggle();
+}
+*/
+
+//초성검색
+function fn_firstWord(str) {
+	var f = document.frmPageNavigator;
+	f.firstWord.value = "Y";
+	f.firstWordVal.value = str;
+	f.orderby.value = "kor_subject";
+	f.searchTerm.value = "";		//검색어 초기화
+	f.action = "/dictionary/searchFirstList.do";
+	f.method = "post";
+	f.submit();
+	return;	
+}
+
+$(function(){
+	//색인 show/hide
+	$('.n_btn_index').click(function(){
+		
+		if($(this).hasClass('on')){
+			$("#firstWordZone").hide();
+			$(this).removeClass('on');
+		}else{
+			$("#firstWordZone").show();
+			$(this).addClass('on');
+		};
+		return false;
+		
+	});
+});
+</script>
+
+<!-- search start -->
+<form name="frmPageNavigator" id="frmPageNavigator" method="post">
+<input type="hidden" name="searchContent" id="searchContent" value="conts01"/>
+<input type="hidden" name="searchRange" id="searchRange" value="all"/>
+<input type="hidden" name="listCount" id="listCount" value="10"/>
+<input type="hidden" name="listPage" value="1">
+<input type="hidden" name="orderby" id="orderby" value="WEIGHT"/>
+<input type="hidden" name="reFlag" value="N">
+<input type="hidden" name="orderbyOption" value="TRUE">
+<input type="hidden" name="conts01WhereSet" value="">
+<input type="hidden" name="firstWordVal" id="firstWordVal" value="ㄱ"/>
+<input type="hidden" name="firstWord" id="firstWord" value="N"/>
+<input type="hidden" name="word_seq" id="word_seq" />
+<input type="hidden" name="div_big_cd_in" id="div_big_cd_in" value="51"/>
+
+<div class="n_search_wrap" id="#header">
+	<fieldset><legend><label for="n_input">통합검색</label></legend>
+  	<div class="n_search_area">
+  		<div class="n_search_input">
+		    <select name="div_big_cd" id="div_big_cd" style="width: 114px;">
+				<option value="" selected="selected">통합검색</option>
+				<option value="51" >용어사전</option>
+				<option value="107" >시사상식</option>
+				<option value="50" >TTA표준</option>
+				<option value="202" >기타</option>
+				<option value="urimalsam" >국립국어원</option>
+			</select>
+		    <input type="text" class="n_input" name="searchTerm" id="searchTerm" style="ime-mode:auto;" title="검색어 입력" autocomplete='off' onfocus="return dq_setTextbox('0',event);" onmousedown="dq_setTextbox('1',event);" onkeydown="dq_setTextbox('1',event);" onkeypress="fn_keypress()" value="" />
+		    <!-- 자동완성 start -->
+			<script type="text/javascript" src="/webcont/js/dqAutoCompleteCommon.js"></script>
+			<script type="text/javascript" src="/webcont/js/dqAutoComplete.js"></script>
+			<div class="auto_complete" id="dqAuto" onmouseover="dq_setMouseon();" onmouseout="dq_setMouseoff();" style="display:none; margin-top:32px; margin-left:115px;"></div>
+			<!-- 자동완성 end -->
+		</div>				 
+ 		<a href="javascript:fn_searchSubmit()" class="n_btn_search"><img src="/webcont/images/search_btn.png" alt="검색" /></a>
+ 		
+ 		<div class="n_radio">
+	       <ul>
+	        <li>
+	          <input type="radio" name="searchCate" id="searchCate1" value="field"  />
+	          <label for="searchCate1">완전 일치</label>
+	        </li>
+	        <li> 
+	          <input type="radio" name="searchCate" id="searchCate2" value="bigram" checked="checked" />
+	          <label for="searchCate2">부분 일치</label>
+	        </li>
+	        <li>
+	          <input type="radio" name="searchCate" id="searchCate3" value="preMatch"  />
+	          <label for="searchCate3">시작 단어</label>
+	        </li>
+	        <li>
+	          <input type="radio" name="searchCate" id="searchCate4" value="postMatch"  />
+	          <label for="searchCate4">끝단어</label>
+	        </li>
+	      </ul>
+	      
+	      <a href="#" class="n_btn_index"><span>색인</span></a>
+	      
+	    </div>
+	</div>
+  	</fieldset>
+</div>
+	
+<!--색인페이지 start: 선택됐을때: "on"-->
+<div class="index_box mt_10" id="firstWordZone">
+  <p class="korean" style="margin-bottom: 20px;">
+  	<a href="javascript:fn_firstWord('ㄱ')" class="on">ㄱ</a>
+  	<a href="javascript:fn_firstWord('ㄴ')" >ㄴ</a>
+  	<a href="javascript:fn_firstWord('ㄷ')" >ㄷ</a>
+  	<a href="javascript:fn_firstWord('ㄹ')" >ㄹ</a>
+  	<a href="javascript:fn_firstWord('ㅁ')" >ㅁ</a>
+  	<a href="javascript:fn_firstWord('ㅂ')" >ㅂ</a>
+  	<a href="javascript:fn_firstWord('ㅅ')" >ㅅ</a>
+  	<a href="javascript:fn_firstWord('ㅇ')" >ㅇ</a>
+  	<a href="javascript:fn_firstWord('ㅈ')" >ㅈ</a>
+  	<a href="javascript:fn_firstWord('ㅊ')" >ㅊ</a>
+  	<a href="javascript:fn_firstWord('ㅋ')" >ㅋ</a>
+  	<a href="javascript:fn_firstWord('ㅌ')" >ㅌ</a>
+  	<a href="javascript:fn_firstWord('ㅍ')" >ㅍ</a>
+  	<a href="javascript:fn_firstWord('ㅎ')" >ㅎ</a>
+  	<a href="javascript:fn_firstWord('0')" style="font-size:13px;" >0~9</a>
+  </p>
+  <p class="english">
+  	<a href="javascript:fn_firstWord('A')" >A</a>
+  	<a href="javascript:fn_firstWord('B')" >B</a>
+  	<a href="javascript:fn_firstWord('C')" >C</a>
+  	<a href="javascript:fn_firstWord('D')" >D</a>
+  	<a href="javascript:fn_firstWord('E')" >E</a>
+  	<a href="javascript:fn_firstWord('F')" >F</a>
+  	<a href="javascript:fn_firstWord('G')" >G</a>
+  	<a href="javascript:fn_firstWord('H')" >H</a>
+  	<a href="javascript:fn_firstWord('I')" >I</a>
+  	<a href="javascript:fn_firstWord('J')" >J</a>
+  	<a href="javascript:fn_firstWord('K')" >K</a>
+  	<a href="javascript:fn_firstWord('L')" >L</a>
+  	<a href="javascript:fn_firstWord('M')" >M</a>
+  	<a href="javascript:fn_firstWord('N')" >N</a>
+  	<a href="javascript:fn_firstWord('O')" >O</a>
+  	<a href="javascript:fn_firstWord('P')" >P</a>
+  	<a href="javascript:fn_firstWord('Q')" >Q</a>
+  	<a href="javascript:fn_firstWord('R')" >R</a>
+  	<a href="javascript:fn_firstWord('S')" >S</a>
+  	<a href="javascript:fn_firstWord('T')" >T</a>
+  	<a href="javascript:fn_firstWord('U')" >U</a>
+  	<a href="javascript:fn_firstWord('V')" >V</a>
+  	<a href="javascript:fn_firstWord('W')" >W</a>
+  	<a href="javascript:fn_firstWord('X')" >X</a>
+  	<a href="javascript:fn_firstWord('Y')" >Y</a>
+  	<a href="javascript:fn_firstWord('Z')" >Z</a>
+  </p>
+</div>
+
+
+</form>  
+<!-- 초성검색 end -->
+<!-- search end -->
+		</div>
+		<!-- 검색바 영역 end -->
+		
+
+
+
+
+
+
+
+
+<script type="text/javascript">
+function fn_print() {
+	var cont = document.getElementById("cont").outerHTML;
+	window.open("/dictionary/dictionaryPrint.do","dictionaryPOP","width=750,height=500,left=100,top=100,scrollbars=yes");
+}
+
+function fn_sendEmail(word_seq){
+	var popForm = document.popForm;
+	//var url = "https://"+window.location.host+"/mailWritePop.do";
+	var url = "/mailWritePop.do";
+	var innerHtml = $("#cont").html();
+
+	window.open("" , "popForm", "toolbar=no, width=750, height=600, directories=no, status=no, scrollbars=yes"); 
+	popForm.action =url; 
+	popForm.method="post";
+	popForm.target="popForm";
+	popForm.innerHtml.value = innerHtml;
+	popForm.word_seq.value = word_seq;
+	popForm.submit();
+}
+
+$(function(){
+	//관련뉴스
+	$('.btn_news').click(function(){
+		if($(this).hasClass('view')){
+			$(this).next('.new_list').hide();
+			$(this).removeClass('view');
+		}else{
+			$(this).next('.new_list').show();
+			$(this).addClass('view');
+		};
+		return false;
+		
+	});
+	
+});
+
+function moveNaverNews(keyword){
+	window.open(encodeURI("https://search.naver.com/search.naver?where=news&sm=tab_jum&ie=utf8&query="+keyword),"_blank");
+}
+
+function moveDaumNews(keyword){
+	window.open(encodeURI("http://search.daum.net/search?w=news&nil_search=btn&DA=NTB&enc=utf8&cluster=y&cluster_page=1&q="+keyword),"_blank");
+}	
+
+function fn_sisaSubmit(item) {
+	var f = document.frmSisa;
+	f.listPage.value = "1";
+	f.firstWord.value = "N";
+	f.item.value = item;
+	f.action = "/dictionary/dictionarySisaList.do";
+	f.method = "post";
+	f.submit();
+	return;
+}
+
+$(function(){
+	//제목별 목록보기
+	$('.btn_view_list').click(function(){
+		if($(this).hasClass('view')){
+			$(this).next('.tit_list').hide();
+			$(this).removeClass('view');
+		}else{
+			$(this).next('.tit_list').show();
+			$(this).addClass('view');
+		};
+		return false;
+	});
+	
+});
+
+
+</script>
+
+<!-- main_content start-->
+<div class="main_content">
+	<form name="frmSisa" id="frmSisa" action="/dictionary/dictionarySisaList.do">
+		<input type="hidden" name="listPage" id="listPage" value="1">
+		<input type="hidden" name="firstWord" id="firstWord" value="N">
+		<input type="hidden" name="item" id="item">
+	</form>
+	<div class="result" id="m_content">
+	
+	<div class="index_inner">
+      <!--detail_box:start-->
+      <div class="detail_box" style=" width: 1100px;">
+        <div class="line" style="position:relative;padding-bottom: 0px;">
+		  <span class="header_bigdiv">용어사전</span>
+		  <span class="header_comment">
+			  
+			  
+			  
+			  
+			  
+		  </span>
+		  <span class="header_right">
+		    					  
+			<a href="javascript:fn_print();" class="btn_sorting on">인쇄</a>
+			<a href="javascript:fn_sendEmail('051045-3');" class="btn_sorting on">수정 문의</a>
+				<span class="news_wrap">
+					<a href="#" class="btn_sorting on btn_news">관련뉴스</a>
+					<span class="new_list"><span></span>
+					
+						
+							<a href="javascript:moveNaverNews('운영 체제')"><img src="/webcont/images/icon_naver.png" alt="네이버 뉴스" title="네이버 뉴스" /></a>
+							<a href="javascript:moveDaumNews('운영 체제')"><img src="/webcont/images/icon_daum.png" alt="다음 뉴스" title="다음 뉴스" /></a>
+						
+						
+					
+					</span>
+				</span>
+		  </span>
+		</div>
+        <div id="cont">
+        <dl> 
+          <dt>
+          	
+			
+				운영 체제, 運營體制, Operating System, OS
+			
+			
+			
+          </dt>
+          
+          
+          
+          
+          <dd><div class="no_css">컴퓨터의 기동과 함께 커널(kernel)이 <a href="/dictionary/dictionaryView.do?subject=%EC%A3%BC%EA%B8%B0%EC%96%B5+%EC%9E%A5%EC%B9%98" target="iframe">주기억 장치</a>에 올려져 컴퓨터를 작동시키고 운영을 관리하여 <a href="/dictionary/dictionaryView.do?subject=%EC%9D%91%EC%9A%A9+%ED%94%84%EB%A1%9C%EA%B7%B8%EB%9E%A8" target="iframe">응용 프로그램</a>이 효율적으로 실행될 수 있는 환경을 제공하는 <a href="/dictionary/dictionaryView.do?subject=%EA%B8%B0%EB%B3%B8+%EC%86%8C%ED%94%84%ED%8A%B8%EC%9B%A8%EC%96%B4" target="iframe">기본 소프트웨어</a>.<br><br>운영 체제(<a href="/dictionary/dictionaryView.do?subject=%EC%9A%B4%EC%98%81+%EC%B2%B4%EC%A0%9C" target="iframe">OS</a>)는 <a href="/dictionary/dictionaryView.do?subject=%EC%A4%91%EC%95%99+%EC%B2%98%EB%A6%AC+%EC%9E%A5%EC%B9%98" target="iframe">중앙 처리 장치</a>(<a href="/dictionary/dictionaryView.do?subject=%EC%A4%91%EC%95%99+%EC%B2%98%EB%A6%AC+%EC%9E%A5%EC%B9%98" target="iframe">CPU</a>), <a href="/dictionary/dictionaryView.do?subject=%EC%A3%BC%EA%B8%B0%EC%96%B5+%EC%9E%A5%EC%B9%98" target="iframe">주기억 장치</a>, <a href="/dictionary/dictionaryView.do?subject=%EB%B3%B4%EC%A1%B0+%EA%B8%B0%EC%96%B5+%EC%9E%A5%EC%B9%98" target="iframe">보조 기억 장치</a>, 각종 <a href="/dictionary/dictionaryView.do?subject=%EC%9E%85%EC%B6%9C%EB%A0%A5+%EC%9E%A5%EC%B9%98" target="iframe">입출력 장치</a> 등이 정상적으로 작동하도록 감시하고 제어하며, <a href="/dictionary/dictionaryView.do?subject=%EC%9D%91%EC%9A%A9+%ED%94%84%EB%A1%9C%EA%B7%B8%EB%9E%A8" target="iframe">응용 프로그램</a>이 사용하는 <a href="/dictionary/dictionaryView.do?subject=%EC%A4%91%EC%95%99+%EC%B2%98%EB%A6%AC+%EC%9E%A5%EC%B9%98" target="iframe">CPU</a> 시간, <a href="/dictionary/dictionaryView.do?subject=%EA%B8%B0%EC%96%B5+%EA%B3%B5%EA%B0%84" target="iframe">기억 공간</a>, 입출력 등 하드웨어 자원을 할당하고 배분하는 <a href="/dictionary/dictionaryView.do?subject=%EC%8B%9C%EC%8A%A4%ED%85%9C+%EA%B4%80%EB%A6%AC+%EA%B8%B0%EB%8A%A5" target="iframe">시스템 관리 기능</a>을 기본으로 제공한다. <a href="/dictionary/dictionaryView.do?subject=%EC%8B%9C%EC%8A%A4%ED%85%9C+%EA%B4%80%EB%A6%AC+%EA%B8%B0%EB%8A%A5" target="iframe">시스템 관리 기능</a>은 <a href="/dictionary/dictionaryView.do?subject=%ED%95%98%EB%93%9C+%EB%94%94%EC%8A%A4%ED%81%AC" target="iframe">하드 디스크</a> 등 <a href="/dictionary/dictionaryView.do?subject=%EB%B3%B4%EC%A1%B0+%EA%B8%B0%EC%96%B5+%EC%9E%A5%EC%B9%98" target="iframe">보조 기억 장치</a>를 관리하는 <a href="/dictionary/dictionaryView.do?subject=%ED%8C%8C%EC%9D%BC+%EC%8B%9C%EC%8A%A4%ED%85%9C" target="iframe">파일 시스템</a> 관리, <a href="/dictionary/dictionaryView.do?subject=%EC%9D%91%EC%9A%A9+%ED%94%84%EB%A1%9C%EA%B7%B8%EB%9E%A8" target="iframe">응용 프로그램</a>의 실행 순서, <a href="/dictionary/dictionaryView.do?subject=%EC%9A%B0%EC%84%A0+%EC%88%9C%EC%9C%84" target="iframe">우선 순위</a> 등을 관리하는 태스크(task) 관리와 작업(job) 관리, 사용자의 식별, <a href="/dictionary/dictionaryView.do?subject=%EC%A0%91%EA%B7%BC+%EC%A0%9C%EC%96%B4" target="iframe">접근 제어</a>를 위한 <a href="/dictionary/dictionaryView.do?subject=%EB%B3%B4%EC%95%88+%EA%B4%80%EB%A6%AC" target="iframe">보안 관리</a>, 컴퓨터 간의 <a href="/dictionary/dictionaryView.do?subject=%EC%A0%95%EB%B3%B4%EA%B5%90%ED%99%98" target="iframe">정보 교환</a>을 관리하는 통신 관리 등으로 구성된다. <br><br><a href="/dictionary/dictionaryView.do?subject=%EC%9A%B4%EC%98%81+%EC%B2%B4%EC%A0%9C" target="iframe">OS</a>는 여러 <a href="/dictionary/dictionaryView.do?subject=%EC%9D%91%EC%9A%A9+%ED%94%84%EB%A1%9C%EA%B7%B8%EB%9E%A8" target="iframe">응용 프로그램</a> 사이에 공통으로 이용될 수 있는 처리 기능을 제공한다. <a href="/dictionary/dictionaryView.do?subject=%EB%AC%B8%EC%84%9C+%EC%B2%98%EB%A6%AC" target="iframe">문서 처리</a>, 표 계산 등 <a href="/dictionary/dictionaryView.do?subject=%EC%9D%91%EC%9A%A9+%ED%94%84%EB%A1%9C%EA%B7%B8%EB%9E%A8" target="iframe">응용 프로그램</a>에서 파일의 판독과 기록, 화면상의 <a href="/dictionary/dictionaryView.do?subject=%EB%AC%B8%EC%9E%90+%ED%91%9C%EC%8B%9C" target="iframe">문자 표시</a>, 인쇄 등의 처리를 <a href="/dictionary/dictionaryView.do?subject=%EC%9A%B4%EC%98%81+%EC%B2%B4%EC%A0%9C" target="iframe">OS</a>가 맡도록 하면 <a href="/dictionary/dictionaryView.do?subject=%EC%9D%91%EC%9A%A9+%ED%94%84%EB%A1%9C%EA%B7%B8%EB%9E%A8" target="iframe">응용 프로그램</a>을 간결하게 작성할 수 있다. <a href="/dictionary/dictionaryView.do?subject=%EC%9A%B4%EC%98%81+%EC%B2%B4%EC%A0%9C" target="iframe">OS</a>는 이러한 공통 기능을 <a href="/dictionary/dictionaryView.do?subject=%EC%9D%91%EC%9A%A9+%ED%94%84%EB%A1%9C%EA%B7%B8%EB%9E%A8+%EC%9D%B8%ED%84%B0%ED%8E%98%EC%9D%B4%EC%8A%A4" target="iframe">응용 프로그램 인터페이스</a>(<a href="/dictionary/dictionaryView.do?subject=%EC%9D%91%EC%9A%A9+%ED%94%84%EB%A1%9C%EA%B7%B8%EB%9E%A8+%EC%9D%B8%ED%84%B0%ED%8E%98%EC%9D%B4%EC%8A%A4" target="iframe">API</a>)로 제공한다. <a href="/dictionary/dictionaryView.do?subject=%EC%9A%B4%EC%98%81+%EC%B2%B4%EC%A0%9C" target="iframe">OS</a>는 <a href="/dictionary/dictionaryView.do?subject=%ED%94%84%EB%A1%9C%EA%B7%B8%EB%9E%A8+%ED%8C%8C%EC%9D%BC" target="iframe">프로그램 파일</a>을 실행하거나 파일 목록을 보거나 복사하는 등의 사용자 편의를 위해 셸(shell)이라는 <a href="/dictionary/dictionaryView.do?subject=%EC%82%AC%EC%9A%A9%EC%9E%90+%EC%9D%B8%ED%84%B0%ED%8E%98%EC%9D%B4%EC%8A%A4" target="iframe">사용자 인터페이스</a>를 제공한다. <a href="/dictionary/dictionaryView.do?subject=%EC%82%AC%EC%9A%A9%EC%9E%90+%EC%9D%B8%ED%84%B0%ED%8E%98%EC%9D%B4%EC%8A%A4" target="iframe">사용자 인터페이스</a>는 텍스트 기반의 <a href="/dictionary/dictionaryView.do?subject=%EB%AA%85%EB%A0%B9%EC%96%B4+%EC%9D%B8%ED%84%B0%ED%8E%98%EC%9D%B4%EC%8A%A4" target="iframe">명령어 인터페이스</a>(<a href="/dictionary/dictionaryView.do?subject=%EA%B3%B5%ED%86%B5+%EC%96%B8%EC%96%B4+%EA%B8%B0%EB%B0%98+%EA%B5%AC%EC%A1%B0" target="iframe">CLI</a>: <a href="/dictionary/dictionaryView.do?subject=%EB%AA%85%EB%A0%B9%EC%96%B4+%EC%9D%B8%ED%84%B0%ED%8E%98%EC%9D%B4%EC%8A%A4" target="iframe">Command Line Interface</a>) 방식과 <a href="/dictionary/dictionaryView.do?subject=%EA%B7%B8%EB%9E%98%ED%94%BD+%EC%82%AC%EC%9A%A9%EC%9E%90+%EC%9D%B8%ED%84%B0%ED%8E%98%EC%9D%B4%EC%8A%A4" target="iframe">그래픽 사용자 인터페이스</a>(<a href="/dictionary/dictionaryView.do?subject=%EA%B7%B8%EB%9E%98%ED%94%BD+%EC%82%AC%EC%9A%A9%EC%9E%90+%EC%9D%B8%ED%84%B0%ED%8E%98%EC%9D%B4%EC%8A%A4" target="iframe">GUI</a>: <a href="/dictionary/dictionaryView.do?subject=%EA%B7%B8%EB%9E%98%ED%94%BD+%EC%82%AC%EC%9A%A9%EC%9E%90+%EC%9D%B8%ED%84%B0%ED%8E%98%EC%9D%B4%EC%8A%A4" target="iframe">Graphical User Interface</a>) 방식이 있다.<br><br><a href="/dictionary/dictionaryView.do?subject=%EA%B0%9C%EC%9D%B8%EC%9A%A9+%EC%BB%B4%ED%93%A8%ED%84%B0" target="iframe">개인용 컴퓨터</a>(<a href="/dictionary/dictionaryView.do?subject=%EA%B0%9C%EC%9D%B8%EC%9A%A9+%EC%BB%B4%ED%93%A8%ED%84%B0" target="iframe">PC</a>)에 사용되는 대표적인 <a href="/dictionary/dictionaryView.do?subject=%EC%9A%B4%EC%98%81+%EC%B2%B4%EC%A0%9C" target="iframe">OS</a>로는 Microsoft의 <a href="/dictionary/dictionaryView.do?subject=%EB%A7%88%EC%9D%B4%ED%81%AC%EB%A1%9C%EC%86%8C%ED%94%84%ED%8A%B8+%EB%94%94%EC%8A%A4%ED%81%AC+%EC%9A%B4%EC%98%81+%EC%B2%B4%EA%B3%84" target="iframe">MS-DOS</a>, 윈도, IBM의 OS/2, 애플의 <a href="/dictionary/dictionaryView.do?subject=%EB%A7%A5+OS" target="iframe">맥 OS</a>(<a href="/dictionary/dictionaryView.do?subject=%EB%A7%A4%EC%B2%B4+%EC%A0%91%EA%B7%BC+%EC%A0%9C%EC%96%B4" target="iframe">Mac</a> <a href="/dictionary/dictionaryView.do?subject=%EC%9A%B4%EC%98%81+%EC%B2%B4%EC%A0%9C" target="iframe">OS</a>) 등이 있으며, 서버용으로는 <a href="/dictionary/dictionaryView.do?subject=%EC%A0%81%EC%A0%95+%EA%B8%B0%EC%88%A0" target="iframe">AT</a>&T가 개발한 유닉스(UNIX), 리눅스(Linux) 등이 있고 <a href="/dictionary/dictionaryView.do?subject=%EB%AA%A8%EB%B0%94%EC%9D%BC+%EA%B8%B0%EA%B8%B0" target="iframe">모바일 기기</a>용으로 구글의 안드로이드(Android), 애플의 iOS 등이 있다.</div></dd>
+        </dl>
+        
+        </div>
+        
+
+
+
+
+<style>
+.chartClass {
+	background: url('/webcont/chartimage/back.png') no-repeat center center;
+	height: 600px;
+	width: 100%;
+	margin: 20px auto;
+	text-align: center;
+}
+
+.overlay {
+	fill: none;
+	pointer-events: all;
+}
+
+.node {
+	cursor: pointer;
+}
+
+line.link {
+	fill: none;
+	stroke: #9ecae1;
+	stroke-width: 1.5px;
+}
+
+.node text.text_normal {
+	pointer-events: none;
+	font-family: "NanumGothicBold";
+	font_size: 12px;
+	text-anchor: middle;
+	font-weight: bold;
+}
+
+.color_center {
+	fill: #666;
+}
+
+.color_white {
+	fill: #666;
+}
+
+.color_sameword {
+	fill: #666;
+}
+
+.color_lowword {
+	fill: #666;
+}
+
+.color_assword {
+	fill: #666;
+}
+
+.color_seq {
+	fill: #0E05B1;
+}
+
+.node text.text_over {
+	pointer-events: none;
+	fill: #9e1ae1;
+	font: 15px sans-serif;
+	font-weight: bold;
+	text-anchor: middle;
+}
+</style>
+<SCRIPT src="https://d3js.org/d3.v3.min.js"></SCRIPT>
+
+
+
+<script type="text/javascript">
+	var w = 1098, h = 600, node, link, root, nodes, links, overLinks;
+	var force, svg;
+	$(document).ready(
+	function() {
+		
+		force = d3.layout.force().on("tick", tick).gravity(.1)
+				.friction(0.9).charge(-1000).linkDistance(100)
+				.size([ w, h ]);
+
+		svg = d3.select("#chart").append("svg").attr("id",
+				"svg1").attr("width", w).attr("height", h)
+				.attr("overflow", "hidden").append("g").append(
+						"g");
+	
+		svg.append("rect").attr("class", "overlay").attr(
+				"width", w).attr("height", h);
+		
+		d3.json("/dictionary/dictionaryChart.do?word_seq=051045-3",
+						function(json) {
+			
+							root = json.result;
+							root.fixed = true;
+							root.x = w / 2;
+							root.y = h / 2;
+							if(root.children.length != 0){
+								$("#chart").attr('class','chartClass');
+								init();
+							}else{
+								$("#chart").remove();
+							}
+		});
+	});
+
+	function init() {
+		/* var pos_x = [ root.lowWordSize < 10 ? 250 : 210, root.assWordSize < 8 ?  -210 : -250 ];
+		var pos_y = [ root.lowWordSize < 10 ? 0 : 0, root.assWordSize < 8 ? 0 : 0]; */
+		var pos_x = [ 250 , -250 ];
+		var pos_y = [  0, 0];
+		var pos = 0;
+
+		nodes = flatten(root);
+		if (nodes != null) {
+			for (var i = 0; i < nodes.length; i++) {
+				if (nodes[i].depth == 2 && (nodes[i].group.indexOf("depth2") > -1)) {
+				    nodes[i].x = root.x + pos_x[pos];
+					nodes[i].y = root.y + pos_y[pos];
+					nodes[i].fixed = true;
+					pos++;
+				
+				}
+				if (nodes[i].depth == 4) {
+					if (nodes[i].children) {
+						nodes[i]._children = nodes[i].children;
+						nodes[i].children = null;
+					}
+				}
+			}
+		}
+		update();
+	}
+	
+	function linkDistance(d) {
+	    return d.wordseq!=null ? 70 : 100 ;
+	}
+
+	function update() {
+		
+		nodes = flatten(root), links = d3.layout.tree().links(nodes);
+	
+		force.nodes(nodes).links(links).start();
+
+		link = svg.selectAll("line").data(links, function(d) {
+			return d.target.id;
+		});
+
+		link.enter().insert("line", ".node").attr("id", function(d) {
+			return "link_" + d.source.id + "_" + d.target.id;
+		}).attr("x1", function(d) {
+			return d.source.x;
+		}).attr("y1", function(d) {
+			return d.source.y;
+		}).attr("x2", function(d) {
+			return d.target.x;
+		}).attr("y2", function(d) {
+			return d.target.y;
+		});
+
+		/* if (nodes.length < 10) {
+			force.gravity(.8);
+		} else if (nodes.length >= 10 && nodes.length < 20) {
+			force.gravity(.8);
+		} */
+
+		link.exit().remove();
+
+		svg.selectAll("g.node").remove();
+
+		node = svg.selectAll("g.node").data(nodes, function(d) {
+			return d.id;
+		});
+
+		node.enter().append("g").attr("class", "node").on("click", click).on(
+				"mouseover", mouseOverData).on("mouseout", mouseOutData)
+		//.on("click", nodeMouseClickData)
+		.call(force.drag);
+
+		node.append("a")
+	    .attr("xlink:href", function(d){
+	    	if(d.wordseq==null)//a태그 (모두포함) 2017-04-28 링크없을시 무반응으로 변경  Choi
+	    		return "javascript:void(0)";
+	    	else
+	    		return "dictionaryView.do?subject="+encodeURI(d.name);	
+	    }).append("rect").attr("id", function(d) {//이름정해주기 연관어,동의어등 키워드들
+			return d.group.substring(0, d.group.indexOf("_"));
+		}).attr("x", function(d) {
+			var size = -25;
+			var nameSize;
+			if (d.group.indexOf("depth_etc") > -1) {
+				if (!checkhangul(d.name)) {
+					nameSize = d.name.replace(/ /gi, '').length * -5;
+				} else {
+					nameSize = d.name.replace(/ /gi, '').length * -7;
+				}
+			}
+			if (nameSize > size) {
+				nameSize = size;
+			}
+			return nameSize;
+		}).attr("y", function(d) {
+			var size;
+			if (d.group.indexOf("depth_etc") > -1) {
+				size = -7;
+			}
+			return size;
+		}).attr("width", function(d) {
+			var size = 50;
+			var nameSize;
+			if (d.group.indexOf("depth_etc") > -1) {
+				if (!checkhangul(d.name)) {
+					nameSize = d.name.replace(/ /gi, '').length * 10;
+				} else {
+					nameSize = d.name.replace(/ /gi, '').length * 14;
+				}
+
+			}
+			if (nameSize < size) {
+				nameSize = size;
+			}
+			return nameSize;
+		}).attr("height", function(d) {
+			var size;
+			if (d.group.indexOf("depth_etc") > -1) {
+				size = 22;
+			}
+			return size;
+		}).attr("fill", function(d) {
+		
+			if (d.group.indexOf("sameword") > -1) {
+				return "#fff";
+			} else if (d.group.indexOf("lowword") > -1) {
+				return "#fff";
+			} else if (d.group.indexOf("assword") > -1) {
+				//테두리 안 쪽 색
+				return "#fff";
+			}
+			
+		}).attr("stroke", function(d) {
+			if (d.group.indexOf("sameword") > -1) {
+				return d.wordseq!=null ? "#8789e7": "#e3e3e3";
+			} else if (d.group.indexOf("lowword") > -1) {
+				return d.wordseq!=null ? "#f0be52" :"#e3e3e3";
+			} else if (d.group.indexOf("assword") > -1) {
+				//테두리
+				return d.wordseq!=null ? "#9abb49" : "#e3e3e3";
+			}
+		}).attr("stroke-width", function(d) {
+			return "3px";
+		}).attr('rx', 10).attr('ry', 10);
+
+		node.append("image").attr("id", function(d) {//image 연관어,동의어 Choi
+			return d.group.substring(0, d.group.indexOf("_"));
+		}).attr("group", function(d) {
+			return d.id;
+		}).attr("xlink:href", function(d) {
+			if (d.group.indexOf("depth_etc") < 0) {
+				return "/webcont/chartimage/" + d.group + ".png";
+			}
+		}).attr("x", function(d) {
+			var size;
+			if (d.group.indexOf("depth1") > -1) {
+				size = -42;
+			} else if (d.group.indexOf("depth2") > -1) {
+				size = -30;
+			}
+			return size;
+		}).attr("y", function(d) {
+			var size;
+			if (d.group.indexOf("depth1") > -1) {
+				size = -40;
+			} else if (d.group.indexOf("depth2") > -1) {
+				size = -30;
+			}
+			return size;
+		}).attr("width", function(d) {
+			var size;
+			if (d.group.indexOf("depth1") > -1) {
+				size = 90;
+			} else if (d.group.indexOf("depth2") > -1) {
+				size = 60;
+			}
+			return size;
+		}).attr("height", function(d) {
+			var size;
+			if (d.group.indexOf("depth1") > -1) {
+				size = 90;
+			} else if (d.group.indexOf("depth2") > -1) {
+				size = 60;
+			}
+			return size;
+		});
+
+		node.append("text").attr("id", function(d) {
+			return d.group.substring(0, d.group.indexOf("_"));
+		}).attr(
+				"class",
+				function(d) {
+					if (d.group.indexOf("center") > -1) {
+						return "text_normal color_center";
+					} else if (d.group.indexOf("sameword") > -1) {
+						overLinks = findPath(d);
+						for (var i = 0; i < overLinks.length; i++) {
+							var id = overLinks[i].source.id + "_"
+									+ overLinks[i].target.id;
+							d3.selectAll("line#link_" + id).transition().style(
+									"stroke", "#8789e7").style("stroke-width",
+									"1.5px");
+						}
+						if (d.group.indexOf("depth_etc") > -1) {
+							return d.wordseq!=null ? "text_normal color_seq":"text_normal color_white";
+						} else {
+							return "text_normal color_sameword";
+						}
+					} else if (d.group.indexOf("lowword") > -1) {
+						overLinks = findPath(d);
+						for (var i = 0; i < overLinks.length; i++) {
+							var id = overLinks[i].source.id + "_"
+									+ overLinks[i].target.id;
+							d3.selectAll("line#link_" + id).transition().style(
+									"stroke", "#f0be52").style("stroke-width",
+									"1.5px")
+						}
+						if (d.group.indexOf("depth_etc") > -1) {
+							return d.wordseq!=null ? "text_normal color_seq":"text_normal color_white";
+						} else {
+							return "text_normal color_lowword";
+						}
+					} else if (d.group.indexOf("assword") > -1) {
+						overLinks = findPath(d);
+						for (var i = 0; i < overLinks.length; i++) {
+							var id = overLinks[i].source.id + "_"
+									+ overLinks[i].target.id;
+							d3.selectAll("line#link_" + id).transition().style(
+									"stroke", "#9abb49").style("stroke-width",
+									"1.5px");
+						}
+						if (d.group.indexOf("depth_etc") > -1) {
+							return d.wordseq!=null ? "text_normal color_seq":"text_normal color_white";
+						} else {
+							return "text_normal color_assword";
+						}
+					}
+				}).attr("style", "font-size: 12px;").attr("dx", function(d) {
+			if (d.group.indexOf("center") > -1) {
+				return 3;
+			} else {
+				return 0;
+			}
+		}).attr("dy", function(d) {
+			if (d.group.indexOf("center") > -1) {
+				return 9;
+			} else if (d.group.indexOf("depth_etc") > -1) {
+				return 8;
+			} else {
+				return 25;
+			}
+		}).text(function(d) {
+			if (d.group.indexOf("depth2") > -1) {
+				return "";
+			} else {
+				return d.name;
+			}
+		});
+
+		node.append("title").text(function(d) {
+			return d.name;
+		});
+
+		node.exit().remove();
+	}
+	function checkhangul(str) {
+		hangulcheck = /[ㄱ-ㅎ|ㅏ-ㅣ|가-힣]/;
+		jungcheck=/[\u3400-\u9FBF]/;
+		if (hangulcheck.test(str))
+			return true;
+		else if(jungcheck.test(str))
+			return true;
+		else
+			return false;
+	}
+	function mouseOverData(d) {
+		if (d3.selectAll("text#" + d.group.substring(0, d.group.indexOf("_")))
+				.style("opacity") == "1") {
+			d3.select(this).select("rect").transition().attr("x", function(d) {
+				var size = -35;
+				var nameSize;
+				if (d.group.indexOf("depth_etc") > -1) {
+					if (!checkhangul(d.name)) {
+						nameSize = d.name.replace(/ /gi, '').length * -5.5;
+					} else {
+						nameSize = d.name.replace(/ /gi, '').length * -8;
+					}
+				}
+				if (nameSize > size) {
+					nameSize = size;
+				}
+				return nameSize;
+			}).attr("y", function(d) {
+				var size;
+				if (d.group.indexOf("depth_etc") > -1) {
+					size = -7;
+				}
+				return size;
+			}).attr("width", function(d) {
+				var size = 70;
+				var nameSize;
+				if (d.group.indexOf("depth_etc") > -1) {
+					if (!checkhangul(d.name)) {
+						nameSize = d.name.replace(/ /gi, '').length * 10 + 20;
+					} else {
+
+						nameSize = d.name.replace(/ /gi, '').length * 14 + 20;
+					}
+				}
+				if (nameSize < size) {
+					nameSize = size;
+				}
+				return nameSize;
+			}).attr("height", function(d) {
+				var size;
+				if (d.group.indexOf("depth_etc") > -1) {
+					size = 30;
+				}
+				return size;
+			}).attr('rx', 10).attr('ry', 10);
+
+			d3.select(this).select("image").transition().attr("x", function(d) {
+				var size;
+				if (d.group.indexOf("depth1") > -1) {
+					size = -50;
+				} else if (d.group.indexOf("depth2") > -1) {
+					size = -40;
+				}
+				return size;
+			}).attr("y", function(d) {
+				var size;
+				if (d.group.indexOf("depth1") > -1) {
+					size = -44;
+				} else if (d.group.indexOf("depth2") > -1) {
+					size = -40;
+				}
+				return size;
+			}).attr("width", function(d) {
+				var size;
+				if (d.group.indexOf("depth1") > -1) {
+					size = 105;
+				} else if (d.group.indexOf("depth2") > -1) {
+					size = 75;
+				}
+				return size;
+			}).attr("height", function(d) {
+				var size;
+				if (d.group.indexOf("depth1") > -1) {
+					size = 105;
+				} else if (d.group.indexOf("depth2") > -1) {
+					size = 75;
+				}
+				return size;
+			});
+
+			d3.select(this).select("text").transition().attr(
+					"class",
+					function(d) {
+						if (d.group.indexOf("center") > -1) {
+							return "text_normal color_center";
+						} else if (d.group.indexOf("sameword") > -1) {
+							overLinks = findPath(d);
+							for (var i = 0; i < overLinks.length; i++) {
+								var id = overLinks[i].source.id + "_"
+										+ overLinks[i].target.id;
+								d3.selectAll("line#link_" + id).transition()
+										.style("stroke", "#8789e7").style(
+												"stroke-width", "5px");
+							}
+							if (d.group.indexOf("depth_etc") > -1) {
+								return d.wordseq!=null ? "text_normal color_seq":"text_normal color_white";
+							} else {
+								return "text_normal color_sameword";
+							}
+						} else if (d.group.indexOf("lowword") > -1) {
+							overLinks = findPath(d);
+							for (var i = 0; i < overLinks.length; i++) {
+								var id = overLinks[i].source.id + "_"
+										+ overLinks[i].target.id;
+								d3.selectAll("line#link_" + id).transition()
+										.style("stroke", "#f0be52").style(
+												"stroke-width", "5px");
+							}
+							if (d.group.indexOf("depth_etc") > -1) {
+								return d.wordseq!=null ? "text_normal color_seq":"text_normal color_white";
+							} else {
+								return "text_normal color_lowword";
+							}
+						} else if (d.group.indexOf("assword") > -1) {
+							overLinks = findPath(d);
+							for (var i = 0; i < overLinks.length; i++) {
+								var id = overLinks[i].source.id + "_"
+										+ overLinks[i].target.id;
+								d3.selectAll("line#link_" + id).transition()
+										.style("stroke", "#9abb49").style(
+												"stroke-width", "5px");
+							}
+							if (d.group.indexOf("depth_etc") > -1) {
+								return d.wordseq!=null ? "text_normal color_seq":"text_normal color_white";
+							} else {
+								return "text_normal color_assword";
+							}
+						}
+					}).attr("style", "font-size: 15px;").attr("dx",
+					function(d) {
+						if (d.group.indexOf("center") > -1) {
+							return 4;
+						} else if (d.group.indexOf("depth_etc") > -1) {
+							return 0;
+						} else {
+							return 0;
+						}
+					}).attr("dy", function(d) {
+				if (d.group.indexOf("center") > -1) {
+					return 12;
+				} else if (d.group.indexOf("depth_etc") > -1) {
+					return 13;
+				} else {
+					return 35;
+				}
+			}).text(function(d) {
+				if (d.group.indexOf("depth2") > -1) {
+					return "";
+				} else {
+					return d.name;
+				}
+			});
+
+			d3.selectAll("g.node").sort(function(a) {
+				if (a.id == d.id) {
+					return 1;
+				}
+			});
+		}
+	}
+
+	function findPath(node) {
+		var temp_links = [];
+
+		var p_id = node.id;
+		var p_depth = node.depth;
+		while (p_depth > 1) {
+			for (var i = 0; i < links.length; i++) {
+				if (links[i].target.id == p_id) {
+					temp_links.push(links[i]);
+					p_id = links[i].source.id;
+					p_depth--;
+					break;
+				}
+			}
+		}
+		return temp_links;
+	}
+
+	function mouseOutData(d) {
+		if (d3.selectAll("text#" + d.group.substring(0, d.group.indexOf("_")))
+				.style("opacity") == "1") {
+			d3.select(this).select("rect").transition().attr("x", function(d) {
+				var size = -25;
+				var nameSize;
+				if (d.group.indexOf("depth_etc") > -1) {
+					if (!checkhangul(d.name)) {
+						nameSize = d.name.replace(/ /gi, '').length * -5;
+					} else {
+						nameSize = d.name.replace(/ /gi, '').length * -7;
+					}
+				}
+				if (nameSize > size) {
+					nameSize = size;
+				}
+				return nameSize;
+			}).attr("y", function(d) {
+				var size;
+				if (d.group.indexOf("depth_etc") > -1) {
+					size = -7;
+				}
+				return size;
+			}).attr("width", function(d) {
+				var size = 50;
+				var nameSize;
+				if (d.group.indexOf("depth_etc") > -1) {
+					if (!checkhangul(d.name)) {
+
+						nameSize = d.name.replace(/ /gi, '').length * 10;
+					} else {
+
+						nameSize = d.name.replace(/ /gi, '').length * 14;
+					}
+				}
+				if (nameSize < size) {
+					nameSize = size;
+				}
+				return nameSize;
+			}).attr("height", function(d) {
+				var size;
+				if (d.group.indexOf("depth_etc") > -1) {
+					size = 22;
+				}
+				return size;
+			});
+
+			d3.select(this).select("image").transition().attr("x", function(d) {
+				var size;
+				if (d.group.indexOf("depth1") > -1) {
+					size = -42;
+				} else if (d.group.indexOf("depth2") > -1) {
+					size = -30;
+				}
+				return size;
+			}).attr("y", function(d) {
+				var size;
+				if (d.group.indexOf("depth1") > -1) {
+					size = -40;
+				} else if (d.group.indexOf("depth2") > -1) {
+					size = -30;
+				}
+				return size;
+			}).attr("width", function(d) {
+				var size;
+				if (d.group.indexOf("depth1") > -1) {
+					size = 90;
+				} else if (d.group.indexOf("depth2") > -1) {
+					size = 60;
+				}
+				return size;
+			}).attr("height", function(d) {
+				var size;
+				if (d.group.indexOf("depth1") > -1) {
+					size = 90;
+				} else if (d.group.indexOf("depth2") > -1) {
+					size = 60;
+				}
+				return size;
+			}).attr('rx', 10).attr('ry', 10);
+
+			d3.select(this).select("text").transition().attr(
+					"class",
+					function(d) {
+						if (d.group.indexOf("center") > -1) {
+							return "text_normal color_center";
+						} else if (d.group.indexOf("sameword") > -1) {
+							overLinks = findPath(d);
+							for (var i = 0; i < overLinks.length; i++) {
+								var id = overLinks[i].source.id + "_"
+										+ overLinks[i].target.id;
+								d3.selectAll("line#link_" + id).transition()
+										.style("stroke", "#8789e7").style(
+												"stroke-width", "1.5px");
+							}
+							if (d.group.indexOf("depth_etc") > -1) {
+								return d.wordseq!=null ? "text_normal color_seq":"text_normal color_white";
+							} else {
+								return "text_normal color_sameword";
+							}
+						} else if (d.group.indexOf("lowword") > -1) {
+							overLinks = findPath(d);
+							for (var i = 0; i < overLinks.length; i++) {
+								var id = overLinks[i].source.id + "_"
+										+ overLinks[i].target.id;
+								d3.selectAll("line#link_" + id).transition()
+										.style("stroke", "#f0be52").style(
+												"stroke-width", "1.5px");
+							}
+							if (d.group.indexOf("depth_etc") > -1) {
+								return d.wordseq!=null ? "text_normal color_seq":"text_normal color_white";
+							} else {
+								return "text_normal color_lowword";
+							}
+						} else if (d.group.indexOf("assword") > -1) {
+							overLinks = findPath(d);
+							for (var i = 0; i < overLinks.length; i++) {
+								var id = overLinks[i].source.id + "_"
+										+ overLinks[i].target.id;
+								d3.selectAll("line#link_" + id).transition()
+										.style("stroke", "#9abb49").style(
+												"stroke-width", "1.5px");
+							}
+							if (d.group.indexOf("depth_etc") > -1) {
+								return d.wordseq!=null ? "text_normal color_seq":"text_normal color_white";
+							} else {
+								return "text_normal color_assword";
+							}
+						}
+					}).attr("style", "font-size: 13px;").attr("dx",
+					function(d) {
+						if (d.group.indexOf("center") > -1) {
+							return 3;
+						} else {
+							return 0;
+						}
+					}).attr("dy", function(d) {
+				if (d.group.indexOf("center") > -1) {
+					return 9;
+				} else if (d.group.indexOf("depth_etc") > -1) {
+					return 8;
+				} else {
+					return 25;
+				}
+			}).text(function(d) {
+				if (d.group.indexOf("depth2") > -1) {
+					return "";
+				} else {
+					return d.name;
+				}
+			});
+		}
+	}
+
+	function tick() {
+		link.attr("x1", function(d) {
+			return d.source.x;
+		}).attr("y1", function(d) {
+			return d.source.y;
+		}).attr("x2", function(d) {
+			return d.target.x;
+		}).attr("y2", function(d) {
+			return d.target.y;
+		});
+
+		node.attr("transform", function(d) {
+			return "translate(" + d.x + "," + d.y + ")";
+		});
+	}
+
+	function click(d) {
+		if (d.depth > 2) {
+			if (d.children) {
+				d._children = d.children;
+				d.children = null;
+			} else {
+				d.children = d._children;
+				d._children = null;
+			}
+			update();
+		}
+	}
+
+	function flatten(root) {
+		var nodes = [], i = 0, depth = 1;
+
+		function recurse(node, depth) {
+			if (node.children) {
+				node.size = node.children.reduce(function(p, v) {
+					return p + recurse(v, depth + 1);
+				}, 0);
+			}
+			if (!node.id) {
+				node.id = ++i;
+				node.depth = depth;
+			}
+			nodes.push(node);
+			return node.size;
+		}
+
+		root.size = recurse(root, depth);
+		root.depth = 1;
+		return nodes;
+	}
+
+	function findGroupPath(node, group) {
+		var temp_links = [];
+
+		var p_depth = node.depth;
+		while (p_depth > 1) {
+			for (var i = 0; i < links.length; i++) {
+				d3.selectAll("image#" + group).each(
+						function(l) {
+							if (links[i].source.id == l.id
+									|| links[i].target.id == l.id) {
+								temp_links.push(links[i]);
+								p_id = links[i].source.id;
+								p_depth--;
+							}
+						});
+			}
+		}
+
+		return temp_links;
+	}
+</script>
+<div id="chart"></div>
+
+      </div>
+      <!--detail_box:end-->
+
+		<!-- 버튼 영역 start -->
+		
+			<div class="align_r" style="margin-bottom: 20px;"><a href="#" onClick="javascript:history.back(); return false;" class="btn_gray on" title="목록 보기">이전</a></div>
+		
+		<!-- 버튼 영역 end -->
+	
+    </div>
+
+
+	</div>
+<!--// 본문영역 end -->
+</div>
+
+<form name="popForm">
+    <input type="hidden" name="innerHtml" />
+    <input type="hidden" name="word_seq"/>
+</form>
+	</div>
+	</div><!-- 지우면안됨  header.jsp 열림 -->
+	</div><!-- 지우면안됨 -->
+	
+
+<script type="text/javascript">
+function fn_siteGo(){
+	
+	var value = document.getElementById("site_goto").value;
+	if(value == ""){
+		alert("사이트를 선택하세요");
+		$("#site_goto").focus();
+	}else if(value == '1'){
+		window.open("http://www.tta.or.kr");
+	}else if(value == '2'){
+		window.open("http://www.itu.int/net/ITU-R/index.asp?redirect=true&category=information&rlink=terminology-database");
+	}else if(value == '3'){
+		window.open("http://webapp.etsi.org/Teddi/");
+	}else if(value == '4'){
+		window.open("http://opendict.korean.go.kr/main");
+	}else if(value == '5'){
+		window.open("https://kli.korean.go.kr/term");
+	}
+}
+</script>
+
+<!--footer start-->
+<div class="footer_wrap clear">
+   <div class="footer"> 
+   		<span class="s_logo"><!-- img src="/webcont/images/logo_small.gif" alt="한국정보통신기술협회"-->
+   			<img src="/webcont/images/logo_small2.jpg" alt="한국정보통신기술협회">
+   			<ul style="list-style-type:none;width:100%; margin-top:10%; padding-right:5px;">
+				<li style="display:inline;"><a href="https://www.twitter.com/withtta" target="_blank"><img src="/webcont/images_mobile/icon_twitter.gif" alt="트위터" /></a></li>
+				<li style="display:inline;"><a href="https://www.facebook.com/withtta" target="_blank"><img src="/webcont/images_mobile/icon_facebook.gif" alt="페이스북" /></a></li>
+			</ul>
+   		</span>
+   		<span class="copyright">
+   			<ul class="clear2">
+
+
+   				<li class="li_last"><a href="/searchSource.do">검색창 달기</a></li>
+   			</ul>
+   			(우)13591 경기도 성남시 분당구 분당로 47&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;용어사전 문의 : <a href="mailto:terms@tta.or.kr" class="t_blue1">terms@tta.or.kr</a><br /> 
+   			Copyright ⓒ TTA All Rights Reserved.
+   		</span>
+   		<div style="float:right;">
+	   		<span class="foot_app">
+	   			<ul>
+	   				<li><a href="https://play.google.com/store/apps/details?id=com.trizcorp.kccword&hl=ko" target="_blank"><img src="/webcont/images/icon_google.gif" alt="다운로드 하기 Google Play" /></a></li>
+	   				<li><a href="https://itunes.apple.com/kr/app/jeongbotongsin-yong-eo/id369677895?mt=8" target="_blank"><img src="/webcont/images/icon_apple.gif" alt="App Store에서 다운로드 하기" /></a></li>
+	   			</ul>
+	   		</span>
+	   		
+	     	<span class="foot_link">
+	     		<select name="site_goto" id="site_goto" class="sel_gray" style="margin-left:20px;">
+			       <!-- option value="">참고 사이트</option-->
+			       <option value="1">한국정보통신기술협회</option>
+			       <option value="2">ITU Terms and Definitions</option>
+			       <option value="3">ETSI TEDDI</option>
+			       <option value="4">우리말샘</option>
+			       <option value="5">언어정보나눔터 온용어</option>
+			     </select>
+	        	<a href="#" class="btn_goto" onclick="fn_siteGo();" title="새창으로 이동">이동</a>
+			</span>
+		</div>
+   </div>
+</div>
+<!--footer end-->
+</body>
+</html>

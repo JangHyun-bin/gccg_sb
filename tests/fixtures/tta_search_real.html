@@ -1,0 +1,782 @@
+
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ko">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta http-equiv="Content-Script-Type" content="text/javascript">
+<meta http-equiv="Content-Style-Type" content="text/css">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta http-equiv="imagetoolbar" content="no">
+<meta id="meta_og_title" property="og:title" content="TTA정보통신용어사전">
+<meta property="og:description" content="한국정보통신기술협회(TTA)는 정보통신 기술 발전과 타 분야와의 기술 융합에 따라 무수히 생성되는 정보통신용어를 해설하고 표준화하여, 전문가뿐만 아니라 비전문가들도 올바르게 활용할 수 있도록 정보통신용어사전을 서비스하고 있습니다. PC 또는 스마트폰으로 웹에 직접 접속하시거나 모바일 앱 마켓에서 정보통신용어사전 앱을 내려 받아 이용하실 수 있습니다.">
+<meta property="og:image" content="http://terms.tta.or.kr/webcont/images_old/sub/test_mainimg02.gif">
+<title>TTA정보통신용어사전</title>
+
+<script src="/webcont/js/jquery-1.9.1.js"></script>
+<script src="/webcont/js/jquery-ui-1.10.3.custom.js"></script>
+<script src="/webcont/js/smart_editor/HuskyEZCreator.js" charset="utf-8"></script>
+
+<script type="text/javascript" src="/webcont/js/modal.basic.js"></script>
+<script type="text/javascript" src="/webcont/js/jquery.poshytip.js"></script>
+<script type="text/javascript" src="/webcont/js/jquery.form.min.js"></script>
+<script type="text/javascript" src="/webcont/js/jquery.simplemodal-1.4.4.js"></script>
+<script type="text/javascript" src="/webcont/js/datepicker_kr.js"></script>
+<script type="text/javascript" src="/webcont/js/logTerms.js"></script>
+<script type="text/javascript" src="/webcont/js/cookie.js"></script>
+<!-- 검색 날짜 달력 이미지로 인한 추가 -->
+<link rel="stylesheet" type="text/css" href="/webcont/css/smoothness/jquery-ui-1.10.3.custom.css?v=1">
+<link rel="stylesheet" type="text/css" href="/webcont/css/style.css?v=1" />
+
+</head>
+
+<body>
+	<div id="skipnavi">
+	  <ul>
+	    <li><a href="#header">검색 바로가기 </a></li>
+	    <li><a href="#m_content">본문 바로가기</a></li>
+	  </ul>
+	</div>
+	<div id="wrap">
+		
+
+
+
+
+
+
+
+<!-- Header start -->
+  <div class="header">
+    <div class="top_menu">
+      <h1>
+      <div class="logo">
+      	<a href="http://www.tta.or.kr/index.jsp" target="_blank"><img src="/webcont/images/logo_1.png" alt="TTA 한국정보통신기술협회"></a>
+      	<a href="/"><img src="/webcont/images/logo_2.png" alt="정보통신용어사전"></a>
+      </div>
+      </h1>
+      <ul class="menu">
+        <li><a href="javascript:fn_firstWord('ㄱ')">용어목록</a></li>
+        <li><a href="https://terms.tta.or.kr/suggTermsWrite.do">용어제안</a></li>
+        <li><a href="/noticeList.do">공지사항</a></li>
+        <li><a href="/intro.do">소개</a></li>
+      </ul>
+    </div>
+  </div>
+<!-- Header end -->
+
+<!-- content start -->
+<div class="sub_wrap">
+    <div class="inner">
+    	<!-- 검색바 영역 start -->
+		<div id="searchmenu">
+		
+
+
+
+
+
+
+<!-- 검색영역 start -->
+<script type="text/javascript">
+$(document).ready(function(){
+	$("#searchTerm").focus();
+});
+
+//검색어 입력 시
+function fn_keypress(){
+	if(event.keyCode == 13){
+		fn_searchSubmit();
+	}
+}
+function fn_searchSubmit() {
+	var f = document.frmPageNavigator;
+	if (f.searchTerm.value == "") {
+		alert("검색어를 입력하세요");
+		f.searchTerm.focus();
+		return;
+	}
+	
+	f.firstWord.value = "N";
+	f.action = "/dictionary/searchList.do";
+	f.method = "post";
+	f.submit();
+	return;
+}
+//메뉴클릭
+function fn_menuSubmit(bigCd) {
+	var f = document.frmPageNavigator;
+	f.div_big_cd.value = bigCd;
+	f.firstWord.value = "N";
+	f.action = "/dictionary/searchList.do";
+	f.method = "post";
+	f.submit();
+	return;
+}
+//값적용
+function fn_formADD(str, strVal) {
+	if (str == "listCount") {
+		//페이징수
+		document.getElementById("listCount").value = document.getElementById("listCount_org").value;
+	} else if (str == "order") {
+		//정렬
+		//document.getElementById("orderby").value = document.getElementById("orderby_org").value;
+		document.getElementById("orderby").value = strVal;
+	}
+	
+	fn_searchSubmit();
+}
+//색인
+/*
+function fn_firstSubmit() {
+	$("#firstWordZone").toggle();
+}
+*/
+
+//초성검색
+function fn_firstWord(str) {
+	var f = document.frmPageNavigator;
+	f.firstWord.value = "Y";
+	f.firstWordVal.value = str;
+	f.orderby.value = "kor_subject";
+	f.searchTerm.value = "";		//검색어 초기화
+	f.action = "/dictionary/searchFirstList.do";
+	f.method = "post";
+	f.submit();
+	return;	
+}
+
+$(function(){
+	//색인 show/hide
+	$('.n_btn_index').click(function(){
+		
+		if($(this).hasClass('on')){
+			$("#firstWordZone").hide();
+			$(this).removeClass('on');
+		}else{
+			$("#firstWordZone").show();
+			$(this).addClass('on');
+		};
+		return false;
+		
+	});
+});
+</script>
+
+<!-- search start -->
+<form name="frmPageNavigator" id="frmPageNavigator" method="post">
+<input type="hidden" name="searchContent" id="searchContent" value="conts01"/>
+<input type="hidden" name="searchRange" id="searchRange" value="all"/>
+<input type="hidden" name="listCount" id="listCount" value="10"/>
+<input type="hidden" name="listPage" value="1">
+<input type="hidden" name="orderby" id="orderby" value="WEIGHT"/>
+<input type="hidden" name="reFlag" value="N">
+<input type="hidden" name="orderbyOption" value="TRUE">
+<input type="hidden" name="conts01WhereSet" value="">
+<input type="hidden" name="firstWordVal" id="firstWordVal" value="ㄱ"/>
+<input type="hidden" name="firstWord" id="firstWord" value="N"/>
+<input type="hidden" name="word_seq" id="word_seq" />
+<input type="hidden" name="div_big_cd_in" id="div_big_cd_in" value="51"/>
+
+<div class="n_search_wrap" id="#header">
+	<fieldset><legend><label for="n_input">통합검색</label></legend>
+  	<div class="n_search_area">
+  		<div class="n_search_input">
+		    <select name="div_big_cd" id="div_big_cd" style="width: 114px;">
+				<option value="" >통합검색</option>
+				<option value="51" selected="selected">용어사전</option>
+				<option value="107" >시사상식</option>
+				<option value="50" >TTA표준</option>
+				<option value="202" >기타</option>
+				<option value="urimalsam" >국립국어원</option>
+			</select>
+		    <input type="text" class="n_input" name="searchTerm" id="searchTerm" style="ime-mode:auto;" title="검색어 입력" autocomplete='off' onfocus="return dq_setTextbox('0',event);" onmousedown="dq_setTextbox('1',event);" onkeydown="dq_setTextbox('1',event);" onkeypress="fn_keypress()" value="운영체제" />
+		    <!-- 자동완성 start -->
+			<script type="text/javascript" src="/webcont/js/dqAutoCompleteCommon.js"></script>
+			<script type="text/javascript" src="/webcont/js/dqAutoComplete.js"></script>
+			<div class="auto_complete" id="dqAuto" onmouseover="dq_setMouseon();" onmouseout="dq_setMouseoff();" style="display:none; margin-top:32px; margin-left:115px;"></div>
+			<!-- 자동완성 end -->
+		</div>				 
+ 		<a href="javascript:fn_searchSubmit()" class="n_btn_search"><img src="/webcont/images/search_btn.png" alt="검색" /></a>
+ 		
+ 		<div class="n_radio">
+	       <ul>
+	        <li>
+	          <input type="radio" name="searchCate" id="searchCate1" value="field"  />
+	          <label for="searchCate1">완전 일치</label>
+	        </li>
+	        <li> 
+	          <input type="radio" name="searchCate" id="searchCate2" value="bigram" checked="checked" />
+	          <label for="searchCate2">부분 일치</label>
+	        </li>
+	        <li>
+	          <input type="radio" name="searchCate" id="searchCate3" value="preMatch"  />
+	          <label for="searchCate3">시작 단어</label>
+	        </li>
+	        <li>
+	          <input type="radio" name="searchCate" id="searchCate4" value="postMatch"  />
+	          <label for="searchCate4">끝단어</label>
+	        </li>
+	      </ul>
+	      
+	      <a href="#" class="n_btn_index"><span>색인</span></a>
+	      
+	    </div>
+	</div>
+  	</fieldset>
+</div>
+	
+<!--색인페이지 start: 선택됐을때: "on"-->
+<div class="index_box mt_10" id="firstWordZone">
+  <p class="korean" style="margin-bottom: 20px;">
+  	<a href="javascript:fn_firstWord('ㄱ')" class="on">ㄱ</a>
+  	<a href="javascript:fn_firstWord('ㄴ')" >ㄴ</a>
+  	<a href="javascript:fn_firstWord('ㄷ')" >ㄷ</a>
+  	<a href="javascript:fn_firstWord('ㄹ')" >ㄹ</a>
+  	<a href="javascript:fn_firstWord('ㅁ')" >ㅁ</a>
+  	<a href="javascript:fn_firstWord('ㅂ')" >ㅂ</a>
+  	<a href="javascript:fn_firstWord('ㅅ')" >ㅅ</a>
+  	<a href="javascript:fn_firstWord('ㅇ')" >ㅇ</a>
+  	<a href="javascript:fn_firstWord('ㅈ')" >ㅈ</a>
+  	<a href="javascript:fn_firstWord('ㅊ')" >ㅊ</a>
+  	<a href="javascript:fn_firstWord('ㅋ')" >ㅋ</a>
+  	<a href="javascript:fn_firstWord('ㅌ')" >ㅌ</a>
+  	<a href="javascript:fn_firstWord('ㅍ')" >ㅍ</a>
+  	<a href="javascript:fn_firstWord('ㅎ')" >ㅎ</a>
+  	<a href="javascript:fn_firstWord('0')" style="font-size:13px;" >0~9</a>
+  </p>
+  <p class="english">
+  	<a href="javascript:fn_firstWord('A')" >A</a>
+  	<a href="javascript:fn_firstWord('B')" >B</a>
+  	<a href="javascript:fn_firstWord('C')" >C</a>
+  	<a href="javascript:fn_firstWord('D')" >D</a>
+  	<a href="javascript:fn_firstWord('E')" >E</a>
+  	<a href="javascript:fn_firstWord('F')" >F</a>
+  	<a href="javascript:fn_firstWord('G')" >G</a>
+  	<a href="javascript:fn_firstWord('H')" >H</a>
+  	<a href="javascript:fn_firstWord('I')" >I</a>
+  	<a href="javascript:fn_firstWord('J')" >J</a>
+  	<a href="javascript:fn_firstWord('K')" >K</a>
+  	<a href="javascript:fn_firstWord('L')" >L</a>
+  	<a href="javascript:fn_firstWord('M')" >M</a>
+  	<a href="javascript:fn_firstWord('N')" >N</a>
+  	<a href="javascript:fn_firstWord('O')" >O</a>
+  	<a href="javascript:fn_firstWord('P')" >P</a>
+  	<a href="javascript:fn_firstWord('Q')" >Q</a>
+  	<a href="javascript:fn_firstWord('R')" >R</a>
+  	<a href="javascript:fn_firstWord('S')" >S</a>
+  	<a href="javascript:fn_firstWord('T')" >T</a>
+  	<a href="javascript:fn_firstWord('U')" >U</a>
+  	<a href="javascript:fn_firstWord('V')" >V</a>
+  	<a href="javascript:fn_firstWord('W')" >W</a>
+  	<a href="javascript:fn_firstWord('X')" >X</a>
+  	<a href="javascript:fn_firstWord('Y')" >Y</a>
+  	<a href="javascript:fn_firstWord('Z')" >Z</a>
+  </p>
+</div>
+
+
+</form>  
+<!-- 초성검색 end -->
+<!-- search end -->
+		</div>
+		<!-- 검색바 영역 end -->
+		
+
+
+
+
+
+
+<script src="/webcont/js/jsrender.min.js"></script>
+<script type="text/javascript">
+function fn_dictionaryView(wordSeq) {
+	location.href = "/dictionary/dictionaryView.do?word_seq="+wordSeq;
+	return;
+}
+
+function fnUrimalsam(searchTerm, searchCate, orderby, listPage, listCount) {
+	var params = {
+		"div_big_cd": "urimalsam"
+		, "searchTerm": searchTerm
+		, "searchCate": searchCate
+		, "orderby": orderby
+		, "listPage": listPage
+		, "listCount": listCount
+	};
+
+	$.ajax({
+		url: "/dictionary/searchOtherList.do"
+		, type: "POST"
+		, data: params
+		, success: function(data){
+			if (data.urimalsam == null || data.urimalsam.totalSize == null || data.urimalsam.totalSize == 0) {
+				return;
+			}
+			data.urimalsam.totalSize = data.urimalsam.totalSize.toLocaleString();
+			var template = $.templates("#tmplUrimalsam");
+			var htmlOutput = template.render(data.urimalsam);
+			$("#m_content").append(htmlOutput);
+		}
+	});
+}
+
+function fn_sisaSubmit(item) {
+	var f = document.frmSisa;
+	f.listPage.value = "1";
+	f.firstWord.value = "N";
+	f.item.value = item;
+	f.action = "/dictionary/dictionarySisaList.do";
+	f.method = "post";
+	f.submit();
+	return;
+}
+
+$(document).ready(function() {
+	
+	
+
+	select = document.getElementsByClassName('mb_30');
+
+});
+
+$(function(){
+	//제목별 목록보기
+	$('.btn_view_list').click(function(){
+		if($(this).hasClass('view')){
+			$(this).next('.tit_list').hide();
+			$(this).removeClass('view');
+		}else{
+			$(this).next('.tit_list').show();
+			$(this).addClass('view');
+		};
+		return false;
+	});
+	
+});
+
+</script>
+
+<script id="tmplUrimalsam" type="text/x-jsrender">
+<div class="tit_line">
+	<span class="tit_b">국립국어원</span>
+	<span class="tit_comment"> 우리말샘 사전 용어입니다.</span>
+	<span class="tit_n">({{:totalSize}}건)</span>
+	{{if 3 < totalSize}}
+	<a href="javascript:fn_menuSubmit('urimalsam')" class="btn_sorting on float_r" title="국립국어원 더보기">더 보기</a>
+	{{/if}}
+</div>
+<ul class="mb_30">
+	{{for result.item}}
+		<li>
+			<dl>
+				<dt><a target="_blank" href="{{:firstSense.link}}"><b>{{:firstSense.word}}</b></a></dt>
+				<dd>{{:firstSense.definition}}</dd>
+				<dd style="color:#8f8f8f;">출처 : 국립국어원</dd>
+			</dl>
+		</li>
+	{{/for}}
+</ul>
+</script>
+
+
+<!-- main_content start--> 
+<div class="main_content">
+	<form name="frmSisa" id="frmSisa" action="/dictionary/dictionarySisaList.do">
+		<input type="hidden" name="listPage" id="listPage" value="">
+		<input type="hidden" name="firstWord" id="firstWord" value="N">
+		<input type="hidden" name="item" id="item">
+	</form>
+	<!-- tap start-->
+	
+<!-- tap start-->
+<div class="tap">
+  <ul class="clear2">	
+    <li><a href="javascript:fn_menuSubmit('')"  >통합검색<span></span></a></li>
+    <li><a href="javascript:fn_menuSubmit('51')" class="on">용어사전<span></span></a></li>
+    <li><a href="javascript:fn_menuSubmit('107')" >시사상식<span></span></a></li>
+    <li><a href="javascript:fn_menuSubmit('50')" >TTA표준<span></span></a></li>
+    <li><a href="javascript:fn_menuSubmit('202')" >기타 참고<span></span></a></li>
+    <li><a href="javascript:fn_menuSubmit('urimalsam')" >국립국어원<span></span></a></li>
+  </ul>
+</div>
+<!-- tap start-->
+	<!-- tap start-->
+	<!--search result start-->
+ 	<div class="result" id="m_content">
+ 		
+   		<p class="search_title">
+	   		<span class="tit_black">“운영체제”</span>으로 총 
+	   		<span class="tit_orange">
+	   			
+	   			628건
+	   		</span> 검색
+   		</p>
+   		<!-- 통합검색 start -->
+   		
+  		<!-- 통합검색 end -->
+  		
+  		<!-- 용어,시사,TTA표준 검색 더보기 목록 start -->   
+  		
+
+			
+				<!-- 목록 : 검색결과 start -->
+				<div class="tit_line"> 
+					<span class="tit_b">
+					용어사전
+					
+					
+					
+					
+					</span> 
+					<span class="tit_n">(628건)</span>
+					<span class="tit_comment">
+					
+					
+					
+					
+					</span>
+					
+	            	<div class="btn_set">
+	            		
+		                <fieldset>
+		                
+		                <legend>검색결과 정렬방법:정확도순, 최신순, 정렬개수</legend>
+		                
+		                <select name="listCount_org" id="listCount_org" class="sel_gray2" title="정렬개수 설정">
+							<option value="10" selected>10</option>
+							<option value="20" >20</option>
+							<option value="30" >30</option>
+							<option value="40" >40</option>
+							<option value="50" >50</option>
+							<option value="100" >100</option>
+						</select>				
+						<a href="javascript:fn_formADD('listCount','')" class="btn_apply" id="btnCount">적용</a>
+						
+						<a href="javascript:fn_formADD('order','WEIGHT')" class="btn_sorting on">정확도순</a> 
+						<a href="javascript:fn_formADD('order','KOR_SUBJECT')" class="btn_sorting">가나다순</a>
+		                </fieldset>
+	            	</div>
+	            </div>			
+	
+				<ul class="mb_35">
+					
+					
+					
+					
+						
+							<li>
+								<dl>
+									<dt><a href="javascript:fn_dictionaryView('051045-3')"><b>
+
+	
+		<font color="#ff3300">운영</font> <font color="#ff3300">체제</font>, 運營體制, Operating System, OS
+	
+	
+</b></a></dt>
+									<dd>주기억 장치에 올려져 컴퓨터를 작동시키고 <font color="#ff3300">운영</font>을 관리하여 응용 프로그램이 효율적으로 실행될 수 있는 환경을 제공하는 기본 소프트웨어. <font color="#ff3300">운영</font> <font color="#ff3300">체제</font>(OS)는 중앙 처리 장치(CPU), 주기억 장치, 보조 기억 장치, 각종 입출력 장치 등이 정상적으로 작동하도록 감시하고 제어하며, 응용 프로그램이 사용하는...</dd>
+									
+								</dl>
+							</li>
+						
+							<li>
+								<dl>
+									<dt><a href="javascript:fn_dictionaryView('076376-7')"><b>
+
+	
+		구글 웨어 <font color="#ff3300">운영</font> <font color="#ff3300">체제</font>, -運營體制, Wear OS by Google, Wear OS
+	
+	
+</b></a></dt>
+									<dd>기기)에서 동작되도록 개발된 구글(Google)사의 안드로이드(Android) <font color="#ff3300">운영</font> <font color="#ff3300">체제</font>.  웨어 OS(Wear OS)가 탑재된 기기는 스마트폰과 블루투스(Bluetooth) 또는 와이파이(Wi-Fi) 방식으로 연결된다.&nbsp;스마트폰 대신 웨어 OS가 탑재된 스마트워치나 착용 컴퓨터상에서 시간, 통화 목록, 메시지, 음악 감상, 길...</dd>
+									
+								</dl>
+							</li>
+						
+							<li>
+								<dl>
+									<dt><a href="javascript:fn_dictionaryView('060042-3')"><b>
+
+	
+		웹 <font color="#ff3300">운영</font> <font color="#ff3300">체제</font>, -運營體制, Web Operating System, Web OS, WOS
+	
+	
+</b></a></dt>
+									<dd>개발 인터페이스를 제공하는 <font color="#ff3300">운영</font> <font color="#ff3300">체제</font>.  표준을 따르므로 소프트웨어의 상호 호환성이 우수하고, 기기의 제조사별 특성이나 기술 사양에 영향 받지 않는다. PC, 스마트폰, 태블릿PC 등의 컴퓨팅 기기와 웹 서비스만을 위한 클라우드 단말, 스마트 TV, 냉장고 등의 스마트 가전제품에 사용된다. 대표적인 웹...</dd>
+									
+								</dl>
+							</li>
+						
+							<li>
+								<dl>
+									<dt><a href="javascript:fn_dictionaryView('059687-2')"><b>
+
+	
+		VMS <font color="#ff3300">운영</font> <font color="#ff3300">체제</font>, -運營體制, Virtual Memory System, VMS
+	
+	
+</b></a></dt>
+									<dd>DEC(Digital Equiment Corporation)사의 VAX 및 Alpha 컴퓨터에서 운용되는 다자용 운용 <font color="#ff3300">체제</font>. 가상 기억 장치 개념을 이용한 32 비트 <font color="#ff3300">운영</font> 체계로, 분산 컴퓨팅 지원 및 멀티태스킹 기능이 있으며, 알파 프로세서를 위해 재개발되면서 OpenVMS라고 개칭되었다.</dd>
+									
+								</dl>
+							</li>
+						
+							<li>
+								<dl>
+									<dt><a href="javascript:fn_dictionaryView('056047-3')"><b>
+
+	
+		모바일 <font color="#ff3300">운영</font> <font color="#ff3300">체제</font>, -運營體制, mobile Operating System, mobile OS
+	
+	
+</b></a></dt>
+									<dd>위해서 탑재되는 <font color="#ff3300">운영</font> <font color="#ff3300">체제</font>(OS).  일반적인 개인용 컴퓨터의 <font color="#ff3300">운영</font> <font color="#ff3300">체제</font> 기능 외에 터치 스크린, 무선 통신 장치, GPS, 카메라, 음성 인식, MP3 플레이어, 애플리케이션 등 이동통신 편의 기능을 활용할 수 있는 기능을 제공한다. 대표적인 <font color="#ff3300">운영</font> <font color="#ff3300">체제</font>로는 구글의 안드로이드(Android), 애플의 아이오에스(iOS),...</dd>
+									
+								</dl>
+							</li>
+						
+							<li>
+								<dl>
+									<dt><a href="javascript:fn_dictionaryView('050564-1')"><b>
+
+	
+	
+		
+		<font color="#ff3300">운영</font> <font color="#ff3300">체제</font> 핵, 運營體制核, nucleus of the operation system
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+	
+</b></a></dt>
+									<dd><font color="#ff3300">운영</font> <font color="#ff3300">체제</font>(OS)에서 가장 집중적으로 이용되는 코어 또는 커널 부분. 프로세스에 대한 대부분의 작업은 주기억 장치에 저장되어 있는 <font color="#ff3300">운영</font> <font color="#ff3300">체제</font>의 핵에서 제어된다. <font color="#ff3300">운영</font> <font color="#ff3300">체제</font>의 핵은 일반적으로 끼어들기의 처리, 프로세스의 생성과 파괴, 프로세스 상태의 변환, 디스패칭(dispatching), 프로세스의 중단과...</dd>
+									
+								</dl>
+							</li>
+						
+							<li>
+								<dl>
+									<dt><a href="javascript:fn_dictionaryView('049521-3')"><b>
+
+	
+		MSX 디스크 <font color="#ff3300">운영</font> <font color="#ff3300">체제</font>, -運營體制, MSX Disk Operating System, MSX-DOS
+	
+	
+</b></a></dt>
+									<dd>MSX 컴퓨터용 디스크 <font color="#ff3300">운영</font> <font color="#ff3300">체제</font>(DOS). 64kB 이상의 임의 접근 기억 장치(RAM, 램)을 가지는 모든 MSX 컴퓨터에서 사용할 수 있다.</dd>
+									
+								</dl>
+							</li>
+						
+							<li>
+								<dl>
+									<dt><a href="javascript:fn_dictionaryView('042524-1')"><b>
+
+	
+	
+		
+		임베디드 <font color="#ff3300">운영</font> <font color="#ff3300">체제</font>, -運營體制, Embedded Operating System
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+	
+</b></a></dt>
+									<dd>임베디드 시스템을 구동하는 <font color="#ff3300">운영</font> <font color="#ff3300">체제</font>. 개인 휴대용 단말기(PDA), 스마트 폰, MP3 플레이어, 셋톱 박스 등의 정보 가전 기기를 비롯한 로봇, 텔레메틱스, 공장 자동화, 군사 기기와 센서 노드에 이르는 디지털 기기에 컴퓨터가 내장된 것을 임베디드 시스템이라 하고, 이러한 임베디드 시스템을 안정적으로...</dd>
+									
+								</dl>
+							</li>
+						
+							<li>
+								<dl>
+									<dt><a href="javascript:fn_dictionaryView('035774-1')"><b>
+
+	
+	
+		
+		대안 <font color="#ff3300">운영</font> <font color="#ff3300">체제</font>, 代案運營體制, Alternative OS
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+	
+</b></a></dt>
+									<dd>윈도 <font color="#ff3300">운영</font> <font color="#ff3300">체제</font>의 대안으로 제시되는 <font color="#ff3300">운영</font> <font color="#ff3300">체제</font>를 총칭하는 용어. 대안 <font color="#ff3300">운영</font> <font color="#ff3300">체제</font>는 유닉스, 리눅스, BeOS, 아미가 등 윈도 일색인 <font color="#ff3300">운영체제</font> 시장에서 나름대로의 영역을 구축하여 특정 분야에서 윈도를 능가하는 성능을 보이고 있다. 이들 대안 <font color="#ff3300">운영</font> <font color="#ff3300">체제</font>는 윈도를 사용하던 사용자가 익숙해지기 어렵다는 점과...</dd>
+									
+								</dl>
+							</li>
+						
+							<li>
+								<dl>
+									<dt><a href="javascript:fn_dictionaryView('060768-3')"><b>
+
+	
+	
+		
+		DASH 분산 <font color="#ff3300">운영</font> <font color="#ff3300">체제</font>, -分散運營體制, DASH distributed operating system
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+	
+</b></a></dt>
+									<dd>미국 캘리포니아 주립 대학 버클리 분교(UC Berkeley)에서 개발한 대규모 분산 처리 시스템을 위한 분산 <font color="#ff3300">운영</font> 체계. 1988년에 연구 보고서가 발표되었고 시제품이 완성되었다. 복수의 프로그램 협조 동작에 의한 응용 프로그램의 실행에 필수적인 통신 수단으로는 RMS(Real-time Message Stream)가 채용되었다.</dd>
+									
+								</dl>
+							</li>
+						
+					
+	            
+		            <!-- 페이징 start : 해당 페이지 span에 class="on" 삽입 -->
+					<div class="paging">
+						<script>function fnNavigate(param){document.frmPageNavigator.listPage.value=param;document.frmPageNavigator.submit();}</script>
+&nbsp;<div class="paging">
+<span class="first"><a href="javascript:fnNavigate(1) "></a></span>
+<span class="prev"><a href="#"></a></span>
+<span class="on">1</span>
+<span><a href="javascript:fnNavigate(2);" >2</a></span>
+<span><a href="javascript:fnNavigate(3);" >3</a></span>
+<span><a href="javascript:fnNavigate(4);" >4</a></span>
+<span><a href="javascript:fnNavigate(5);" >5</a></span>
+<span><a href="javascript:fnNavigate(6);" >6</a></span>
+<span><a href="javascript:fnNavigate(7);" >7</a></span>
+<span><a href="javascript:fnNavigate(8);" >8</a></span>
+<span><a href="javascript:fnNavigate(9);" >9</a></span>
+<span><a href="javascript:fnNavigate(10);" >10</a></span>
+<span class="next"><a href="javascript:fnNavigate(11) "></a></span>
+<span class="last"><a href="javascript:fnNavigate(63) "></a></span>
+</div>
+					</div>
+					<!--// 페이징 end -->
+				</ul>
+
+			
+
+			<!-- 페이지 공지 start -->
+			
+			
+			<!--// 페이지 공지 end -->			
+		
+  		<!-- 용어,시사,TTA표준 검색 end -->
+ 	</div>
+  <!--search result end-->
+</div>
+<!-- main_content end-->
+	</div>
+	</div><!-- 지우면안됨  header.jsp 열림 -->
+	</div><!-- 지우면안됨 -->
+	
+
+<script type="text/javascript">
+function fn_siteGo(){
+	
+	var value = document.getElementById("site_goto").value;
+	if(value == ""){
+		alert("사이트를 선택하세요");
+		$("#site_goto").focus();
+	}else if(value == '1'){
+		window.open("http://www.tta.or.kr");
+	}else if(value == '2'){
+		window.open("http://www.itu.int/net/ITU-R/index.asp?redirect=true&category=information&rlink=terminology-database");
+	}else if(value == '3'){
+		window.open("http://webapp.etsi.org/Teddi/");
+	}else if(value == '4'){
+		window.open("http://opendict.korean.go.kr/main");
+	}else if(value == '5'){
+		window.open("https://kli.korean.go.kr/term");
+	}
+}
+</script>
+
+<!--footer start-->
+<div class="footer_wrap clear">
+   <div class="footer"> 
+   		<span class="s_logo"><!-- img src="/webcont/images/logo_small.gif" alt="한국정보통신기술협회"-->
+   			<img src="/webcont/images/logo_small2.jpg" alt="한국정보통신기술협회">
+   			<ul style="list-style-type:none;width:100%; margin-top:10%; padding-right:5px;">
+				<li style="display:inline;"><a href="https://www.twitter.com/withtta" target="_blank"><img src="/webcont/images_mobile/icon_twitter.gif" alt="트위터" /></a></li>
+				<li style="display:inline;"><a href="https://www.facebook.com/withtta" target="_blank"><img src="/webcont/images_mobile/icon_facebook.gif" alt="페이스북" /></a></li>
+			</ul>
+   		</span>
+   		<span class="copyright">
+   			<ul class="clear2">
+
+
+   				<li class="li_last"><a href="/searchSource.do">검색창 달기</a></li>
+   			</ul>
+   			(우)13591 경기도 성남시 분당구 분당로 47&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;용어사전 문의 : <a href="mailto:terms@tta.or.kr" class="t_blue1">terms@tta.or.kr</a><br /> 
+   			Copyright ⓒ TTA All Rights Reserved.
+   		</span>
+   		<div style="float:right;">
+	   		<span class="foot_app">
+	   			<ul>
+	   				<li><a href="https://play.google.com/store/apps/details?id=com.trizcorp.kccword&hl=ko" target="_blank"><img src="/webcont/images/icon_google.gif" alt="다운로드 하기 Google Play" /></a></li>
+	   				<li><a href="https://itunes.apple.com/kr/app/jeongbotongsin-yong-eo/id369677895?mt=8" target="_blank"><img src="/webcont/images/icon_apple.gif" alt="App Store에서 다운로드 하기" /></a></li>
+	   			</ul>
+	   		</span>
+	   		
+	     	<span class="foot_link">
+	     		<select name="site_goto" id="site_goto" class="sel_gray" style="margin-left:20px;">
+			       <!-- option value="">참고 사이트</option-->
+			       <option value="1">한국정보통신기술협회</option>
+			       <option value="2">ITU Terms and Definitions</option>
+			       <option value="3">ETSI TEDDI</option>
+			       <option value="4">우리말샘</option>
+			       <option value="5">언어정보나눔터 온용어</option>
+			     </select>
+	        	<a href="#" class="btn_goto" onclick="fn_siteGo();" title="새창으로 이동">이동</a>
+			</span>
+		</div>
+   </div>
+</div>
+<!--footer end-->
+</body>
+</html>
