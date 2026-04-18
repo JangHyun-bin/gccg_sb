@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Test Doc</title>
+  <script>console.log('hi');</script>
+  <style>body { color: red; }</style>
+</head>
+<body>
+  <nav>Top Nav | Home | Docs</nav>
+  <header>Header noise</header>
+  <main>
+    <article>
+      <h1>Index Only Scan</h1>
+      <p>An <em>index-only scan</em> is a query plan that satisfies a query
+      using only the index, without visiting the heap. This is possible when
+      every column required by the query is included in the index.</p>
+      <pre>CREATE INDEX idx ON t(a) INCLUDE (b);</pre>
+    </article>
+  </main>
+  <aside>Side panel</aside>
+  <footer>(c) 2026</footer>
+</body>
+</html>
