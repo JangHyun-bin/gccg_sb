@@ -14,28 +14,44 @@ def _parse_pages(spec: str | None) -> list[int] | None:
     """'1-14' / '5,7,9-12' / '5' / None → page index 리스트.
 
     None: 전체 페이지 의미 (caller에서 별도 처리).
+    카탈로그 typo를 즉시 잡기 위해 검증을 엄격하게 한다.
     """
     if spec is None:
         return None
     pages: list[int] = []
-    for part in spec.split(","):
-        part = part.strip()
+    for raw in spec.split(","):
+        part = raw.strip()
+        if not part:
+            raise ValueError(f"빈 페이지 항목: {spec!r}")
         if "-" in part:
-            lo, hi = part.split("-", 1)
-            pages.extend(range(int(lo), int(hi) + 1))
+            lo_s, hi_s = part.split("-", 1)
+            lo, hi = int(lo_s), int(hi_s)
+            if lo < 1 or hi < lo:
+                raise ValueError(f"잘못된 페이지 범위: {part!r} (lo={lo}, hi={hi})")
+            pages.extend(range(lo, hi + 1))
         else:
-            pages.append(int(part))
+            n = int(part)
+            if n < 1:
+                raise ValueError(f"페이지 번호는 1 이상: {part!r}")
+            pages.append(n)
     return pages
 
 
 def _extract(pdf_path: Path, pages: list[int] | None) -> str:
     out: list[str] = []
     with pdfplumber.open(str(pdf_path)) as doc:
+        total = len(doc.pages)
         if pages is None:
-            page_iter = enumerate(doc.pages, start=1)
+            indexed = list(enumerate(doc.pages, start=1))
         else:
-            page_iter = ((n, doc.pages[n - 1]) for n in pages if 1 <= n <= len(doc.pages))
-        for n, page in page_iter:
+            indexed = []
+            for n in pages:
+                if not (1 <= n <= total):
+                    raise IndexError(
+                        f"페이지 {n} 범위 초과: PDF 총 {total}쪽 ({pdf_path.name})"
+                    )
+                indexed.append((n, doc.pages[n - 1]))
+        for n, page in indexed:
             txt = page.extract_text() or ""
             out.append(f"\n[--- page {n} ---]\n{txt}")
     return "\n".join(out).strip() + "\n"

@@ -42,3 +42,30 @@ def test_parse_raises_when_neither_ref_nor_url(root: Path):
     entry = SourceEntry(id="x", type="pdf")
     with pytest.raises(ValueError, match="ref|url"):
         pdf_parser.parse(entry, root=root)
+
+
+def test_parse_pages_rejects_empty_part():
+    with pytest.raises(ValueError, match="빈 페이지 항목"):
+        pdf_parser._parse_pages("5,")
+
+
+def test_parse_pages_rejects_reversed_range():
+    with pytest.raises(ValueError, match="잘못된 페이지 범위"):
+        pdf_parser._parse_pages("5-3")
+
+
+def test_parse_pages_rejects_zero():
+    with pytest.raises(ValueError, match="1 이상"):
+        pdf_parser._parse_pages("0")
+
+
+def test_parse_out_of_range_raises_indexerror(root: Path):
+    """존재하지 않는 페이지를 지정하면 IndexError 발생."""
+    entry = SourceEntry(
+        id="bad_page",
+        type="pdf",
+        ref="ref/1-20260414202530682.pdf",
+        pages="9999",
+    )
+    with pytest.raises(IndexError, match="범위 초과"):
+        pdf_parser.parse(entry, root=root)
