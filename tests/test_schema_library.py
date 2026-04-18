@@ -103,3 +103,45 @@ def test_resolve_catalog_unknown_ref_raises():
     )
     with pytest.raises(KeyError, match="nonexistent"):
         resolve_catalog(topic, library)
+
+
+def test_topic_catalog_loads_string_refs_from_yaml(tmp_path: Path):
+    """C1 회귀: YAML 안 bare-string use 항목이 load_catalog 경로에서 작동."""
+    from schema import load_catalog
+
+    p = tmp_path / "cat.yaml"
+    p.write_text(
+        "topic_x:\n"
+        "  meta: {primary_focus: 'x'}\n"
+        "  use:\n"
+        "    - ostep_intro\n"
+        "    - {ref: tta_template, term: '커널'}\n",
+        encoding="utf-8",
+    )
+    cat = load_catalog(p)
+    refs = cat.topics["topic_x"].use
+    assert refs[0].ref == "ostep_intro"
+    assert refs[0].term is None
+    assert refs[1].ref == "tta_template"
+    assert refs[1].term == "커널"
+
+
+def test_topic_catalog_rejects_both_sources_and_use():
+    """I2: sources와 use 동시 populated → ValidationError."""
+    with pytest.raises(ValidationError, match="동시 사용 금지"):
+        TopicCatalog(
+            meta=TopicMeta(primary_focus="x"),
+            sources=[SourceEntry(id="a", type="pdf", url="https://x")],
+            use=[CatalogSourceRef(ref="b")],
+        )
+
+
+def test_load_library_rejects_id_in_body(tmp_path: Path):
+    """I1: yaml body 에 id 필드 있으면 명시적 ValueError."""
+    p = tmp_path / "lib.yaml"
+    p.write_text(
+        "foo:\n  id: foo\n  type: pdf\n  url: https://x\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="'id' 필드 사용 금지"):
+        load_library(p)
