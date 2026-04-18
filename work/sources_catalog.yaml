@@ -1,34 +1,979 @@
-# 정처산기 필기 L3 심화 카탈로그
-# POC: 1_1_1_운영체제_개념 만 포함. Spec B에서 69개 bulk 추가.
+# 정처산기 필기 L3 심화 카탈로그 — 70 topic
+# Spec B Task 4: catalog_key 형식 's<subject>/<slug>' (slug 자체는 과목 안에서만 unique).
+# 모든 topic은 work/sources_library.yaml 의 37 sources를 use[] 로 참조.
+#
+# 도메인 분포:
+#   system      4 (s1/1_1_*)
+#   network     5 (s1/1_2_*)
+#   database   21 (s3/*)
+#   development 40 (s2/*, s1/1_3_*, s1/2_*, s1/3_*)
+# 총 70
 
-1_1_1_운영체제_개념:
+# ============================================================================
+# 과목 1 — 정보시스템기반기술 (28 topics)
+# ============================================================================
+
+# --- system (s1/1_1_*) — 4 topics ---
+
+s1/1_1_1_운영체제_개념:
   meta:
     depth_tier: L3
+    domain: system
     primary_focus: "OS 정의·역할·발달사·커널 구조·시스템 콜·프로세스 모델"
-  sources:
-    - id: ostep_intro
-      type: pdf
-      url: https://pages.cs.wisc.edu/~remzi/OSTEP/intro.pdf
-      pages: "1-14"
-    - id: ostep_processes
-      type: pdf
-      url: https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-intro.pdf
-      pages: "1-12"
-    - id: linux_man_standards
-      type: html_static
-      url: https://man7.org/linux/man-pages/man7/standards.7.html
-    - id: linux_man_credentials
-      type: html_static
-      url: https://man7.org/linux/man-pages/man7/credentials.7.html
-    - id: tta_운영체제
-      type: tta
-      term: 운영체제
-    - id: gfg_os_intro
-      type: gfg
-      url: https://www.geeksforgeeks.org/introduction-of-operating-system-set-1/
-    - id: gfg_kernel
-      type: gfg
-      url: https://www.geeksforgeeks.org/kernel-in-operating-system/
-    - id: posix_intro
-      type: html_static
-      url: https://pubs.opengroup.org/onlinepubs/9699919799/functions/V2_chap01.html
+  use:
+    - ostep_intro
+    - ostep_processes
+    - linux_man_standards
+    - linux_man_credentials
+    - posix_intro
+    - gfg_os_intro
+    - gfg_kernel
+    - { ref: tta_template, term: 운영체제 }
+
+s1/1_1_2_운영체제_종류_및_특징:
+  meta:
+    depth_tier: L3
+    domain: system
+    primary_focus: "RTOS·일괄/시분할/분산/모바일/임베디드 분류와 특징"
+  use:
+    - ostep_intro
+    - { ref: gfg_os_intro, sections_hint: ["Types of Operating System"] }
+    - linux_man_standards
+    - posix_intro
+    - gfg_kernel
+    - { ref: tta_template, term: 실시간운영체제 }
+
+s1/1_1_3_운영체제_기본명령어:
+  meta:
+    depth_tier: L3
+    domain: system
+    primary_focus: "리눅스/윈도우 기본 명령어·파일/프로세스/권한 관리"
+  use:
+    - linux_man_standards
+    - linux_man_credentials
+    - linux_man_capabilities
+    - linux_man_signal
+    - posix_intro
+    - gfg_os_intro
+    - { ref: tta_template, term: 명령어해석기 }
+
+s1/1_1_4_쉘_스크립트_Shell_Script:
+  meta:
+    depth_tier: L3
+    domain: system
+    primary_focus: "Bash/POSIX 쉘 문법·변수·제어구조·파이프"
+  use:
+    - posix_intro
+    - linux_man_standards
+    - linux_man_pipe
+    - linux_man_signal
+    - gfg_os_intro
+    - { ref: tta_template, term: 쉘스크립트 }
+
+# --- network (s1/1_2_*) — 5 topics ---
+
+s1/1_2_1_프로토콜:
+  meta:
+    depth_tier: L3
+    domain: network
+    primary_focus: "프로토콜 정의·요소(구문/의미/타이밍)·계층화 원리"
+  use:
+    - rfc_791_ipv4
+    - rfc_793_tcp
+    - rfc_768_udp
+    - rfc_7230_http
+    - gfg_tcp_ip
+    - { ref: tta_template, term: 프로토콜 }
+
+s1/1_2_2_OSI-7_계층:
+  meta:
+    depth_tier: L3
+    domain: network
+    primary_focus: "OSI 7계층 / TCP-IP 4계층 매핑·각 계층 역할·캡슐화"
+  use:
+    - rfc_791_ipv4
+    - rfc_793_tcp
+    - rfc_7230_http
+    - rfc_8200_ipv6
+    - gfg_tcp_ip
+    - { ref: tta_template, term: OSI참조모델 }
+
+s1/1_2_3_인터넷_구성:
+  meta:
+    depth_tier: L3
+    domain: network
+    primary_focus: "라우팅·DNS·게이트웨이·서브넷·NAT 구성요소"
+  use:
+    - rfc_791_ipv4
+    - rfc_8200_ipv6
+    - rfc_7230_http
+    - gfg_tcp_ip
+    - linux_man_standards
+    - { ref: tta_template, term: 인터넷 }
+
+s1/1_2_4_TCP_UDP:
+  meta:
+    depth_tier: L3
+    domain: network
+    primary_focus: "TCP 신뢰성/흐름제어 vs UDP 비연결·헤더 구조 비교"
+  use:
+    - rfc_793_tcp
+    - rfc_768_udp
+    - rfc_7230_http
+    - gfg_tcp_ip
+    - linux_man_pipe
+    - { ref: tta_template, term: TCP }
+
+s1/1_2_5_IP_주소_체계:
+  meta:
+    depth_tier: L3
+    domain: network
+    primary_focus: "IPv4 클래스·CIDR·서브넷마스크·IPv6 표기·주소 할당"
+  use:
+    - rfc_791_ipv4
+    - rfc_8200_ipv6
+    - rfc_793_tcp
+    - gfg_tcp_ip
+    - linux_man_standards
+    - { ref: tta_template, term: IP주소 }
+
+# --- development: 개발환경 (s1/1_3_*) — 4 topics ---
+
+s1/1_3_1_개발자_개발환경_구축:
+  meta:
+    depth_tier: L3
+    domain: development
+    primary_focus: "OS·IDE·런타임·SDK·환경변수 구성"
+  use:
+    - linux_man_standards
+    - posix_intro
+    - git_book
+    - gfg_os_intro
+    - mdn_js
+    - { ref: tta_template, term: 개발환경 }
+
+s1/1_3_2_개발도구_설치:
+  meta:
+    depth_tier: L3
+    domain: development
+    primary_focus: "컴파일러·빌드·테스트 도구 설치/설정"
+  use:
+    - linux_man_standards
+    - posix_intro
+    - git_book
+    - gfg_os_intro
+    - refactoring_guru_patterns
+    - { ref: tta_template, term: 통합개발환경 }
+
+s1/1_3_3_라이브러리_패키지_설치:
+  meta:
+    depth_tier: L3
+    domain: development
+    primary_focus: "패키지 매니저·의존성 관리·버전 lock"
+  use:
+    - linux_man_standards
+    - git_book
+    - mdn_js
+    - gfg_os_intro
+    - posix_intro
+    - { ref: tta_template, term: 라이브러리 }
+
+s1/1_3_4_소프트웨어_버전관리_도구_설치:
+  meta:
+    depth_tier: L3
+    domain: development
+    primary_focus: "Git/SVN 버전관리·중앙집중/분산 모델·브랜치 전략"
+  use:
+    - git_book
+    - linux_man_standards
+    - posix_intro
+    - gfg_os_intro
+    - refactoring_guru_patterns
+    - { ref: tta_template, term: 형상관리 }
+
+# --- development: 설계 (s1/2_1_*) — 2 topics ---
+
+s1/2_1_1_설계_모델링_개념:
+  meta:
+    depth_tier: L3
+    domain: development
+    primary_focus: "UML·구조/행위 모델·요구사항-설계 추적"
+  use:
+    - refactoring_guru_patterns
+    - gfg_oop
+    - gfg_design_patterns
+    - mdn_js
+    - git_book
+    - { ref: tta_template, term: 모델링 }
+
+s1/2_1_2_소프트웨어_아키텍처_개념:
+  meta:
+    depth_tier: L3
+    domain: development
+    primary_focus: "계층/MVC/마이크로서비스·품질속성·아키텍처 패턴"
+  use:
+    - refactoring_guru_patterns
+    - gfg_design_patterns
+    - gfg_oop
+    - mdn_js
+    - owasp_top10
+    - { ref: tta_template, term: 소프트웨어아키텍처 }
+
+# --- development: OOP/패턴 (s1/2_2_*) — 2 topics ---
+
+s1/2_2_1_객체지향_OOP_이해:
+  meta:
+    depth_tier: L3
+    domain: development
+    primary_focus: "캡슐화·상속·다형성·추상화·클래스/객체"
+  use:
+    - gfg_oop
+    - refactoring_guru_patterns
+    - gfg_design_patterns
+    - mdn_js
+    - posix_threads
+    - { ref: tta_template, term: 객체지향 }
+
+s1/2_2_2_디자인패턴_개념:
+  meta:
+    depth_tier: L3
+    domain: development
+    primary_focus: "GoF 패턴·생성/구조/행위 분류·SOLID 원칙"
+  use:
+    - refactoring_guru_patterns
+    - gfg_design_patterns
+    - gfg_oop
+    - mdn_js
+    - posix_threads
+    - { ref: tta_template, term: 디자인패턴 }
+
+# --- development: 테스트/IDE (s1/3_1_*) — 5 topics ---
+
+s1/3_1_1_통합개발환경_IDE_도구_활용:
+  meta:
+    depth_tier: L3
+    domain: development
+    primary_focus: "IDE 기능·코드 편집/디버깅/리팩토링·플러그인"
+  use:
+    - git_book
+    - refactoring_guru_patterns
+    - linux_man_standards
+    - mdn_js
+    - gfg_os_intro
+    - { ref: tta_template, term: 통합개발환경 }
+
+s1/3_1_2_프로그램_디버깅:
+  meta:
+    depth_tier: L3
+    domain: development
+    primary_focus: "디버거 기법·중단점·스택트레이스·로깅"
+  use:
+    - linux_man_signal
+    - posix_threads
+    - mdn_js
+    - gfg_os_intro
+    - refactoring_guru_patterns
+    - { ref: tta_template, term: 디버깅 }
+
+s1/3_1_3_단위테스트:
+  meta:
+    depth_tier: L3
+    domain: development
+    primary_focus: "단위테스트 원칙·TDD·mock·xUnit 프레임워크"
+  use:
+    - refactoring_guru_patterns
+    - gfg_oop
+    - gfg_design_patterns
+    - mdn_js
+    - git_book
+    - { ref: tta_template, term: 단위시험 }
+
+s1/3_1_4_통합테스트:
+  meta:
+    depth_tier: L3
+    domain: development
+    primary_focus: "빅뱅/하향식/상향식 통합·드라이버/스텁"
+  use:
+    - refactoring_guru_patterns
+    - gfg_oop
+    - gfg_design_patterns
+    - mdn_js
+    - git_book
+    - { ref: tta_template, term: 통합시험 }
+
+s1/3_1_5_애플리케이션_결함_관리:
+  meta:
+    depth_tier: L3
+    domain: development
+    primary_focus: "결함 분류·우선순위·이슈 트래킹·재현"
+  use:
+    - git_book
+    - refactoring_guru_patterns
+    - owasp_top10
+    - linux_man_signal
+    - gfg_os_intro
+    - { ref: tta_template, term: 결함관리 }
+
+# --- development: UI/UX (s1/3_2_*) — 2 topics ---
+
+s1/3_2_1_UI_UX_개념:
+  meta:
+    depth_tier: L3
+    domain: development
+    primary_focus: "UI vs UX·사용성 원칙·인터랙션 디자인"
+  use:
+    - mdn_html
+    - mdn_css
+    - mdn_js
+    - refactoring_guru_patterns
+    - gfg_design_patterns
+    - { ref: tta_template, term: 사용자경험 }
+
+s1/3_2_2_UI_테스트_기법:
+  meta:
+    depth_tier: L3
+    domain: development
+    primary_focus: "UI 자동화 테스트·E2E·시나리오 검증"
+  use:
+    - mdn_html
+    - mdn_css
+    - mdn_js
+    - refactoring_guru_patterns
+    - gfg_design_patterns
+    - { ref: tta_template, term: 사용자인터페이스 }
+
+# --- development: 형상/빌드/배포 (s1/3_3_*) — 4 topics ---
+
+s1/3_3_1_소스코드_검증_기법:
+  meta:
+    depth_tier: L3
+    domain: development
+    primary_focus: "정적 분석·코드 리뷰·SAST·린트"
+  use:
+    - owasp_top10
+    - refactoring_guru_patterns
+    - git_book
+    - gfg_design_patterns
+    - mdn_js
+    - { ref: tta_template, term: 정적분석 }
+
+s1/3_3_2_형상관리:
+  meta:
+    depth_tier: L3
+    domain: development
+    primary_focus: "버전관리·베이스라인·변경관리·릴리스 관리"
+  use:
+    - git_book
+    - linux_man_standards
+    - refactoring_guru_patterns
+    - gfg_design_patterns
+    - posix_intro
+    - { ref: tta_template, term: 형상관리 }
+
+s1/3_3_3_애플리케이션_빌드:
+  meta:
+    depth_tier: L3
+    domain: development
+    primary_focus: "빌드 자동화·CI/CD·아티팩트 관리"
+  use:
+    - git_book
+    - linux_man_standards
+    - posix_intro
+    - refactoring_guru_patterns
+    - gfg_os_intro
+    - { ref: tta_template, term: 빌드 }
+
+s1/3_3_4_애플리케이션_배포_도구:
+  meta:
+    depth_tier: L3
+    domain: development
+    primary_focus: "배포 자동화·블루-그린/카나리·롤백 전략"
+  use:
+    - git_book
+    - linux_man_standards
+    - posix_intro
+    - refactoring_guru_patterns
+    - owasp_top10
+    - { ref: tta_template, term: 배포 }
+
+# ============================================================================
+# 과목 2 — 프로그래밍언어활용 (21 topics)
+# ============================================================================
+
+# --- 데이터 타입/변수/연산 (s2/1_1_*) — 3 topics ---
+
+s2/1_1_1_데이터_타입:
+  meta:
+    depth_tier: L3
+    domain: development
+    primary_focus: "기본/사용자정의 타입·정적 vs 동적·타입 추론"
+  use:
+    - mdn_js
+    - gfg_oop
+    - posix_intro
+    - refactoring_guru_patterns
+    - gfg_design_patterns
+    - { ref: tta_template, term: 데이터타입 }
+
+s2/1_1_2_변수:
+  meta:
+    depth_tier: L3
+    domain: development
+    primary_focus: "변수 선언·스코프·생명주기·상수"
+  use:
+    - mdn_js
+    - gfg_oop
+    - posix_intro
+    - refactoring_guru_patterns
+    - linux_man_standards
+    - { ref: tta_template, term: 변수 }
+
+s2/1_1_3_연산자_및_명령문:
+  meta:
+    depth_tier: L3
+    domain: development
+    primary_focus: "산술/논리/비트 연산자·연산자 우선순위·제어문"
+  use:
+    - mdn_js
+    - gfg_oop
+    - posix_intro
+    - refactoring_guru_patterns
+    - linux_man_standards
+    - { ref: tta_template, term: 연산자 }
+
+# --- 언어 패러다임 (s2/1_2_*) — 3 topics ---
+
+s2/1_2_1_절차적_프로그래밍_언어:
+  meta:
+    depth_tier: L3
+    domain: development
+    primary_focus: "C/Fortran 절차지향·함수 호출·구조적 프로그래밍"
+  use:
+    - posix_intro
+    - linux_man_standards
+    - gfg_oop
+    - mdn_js
+    - refactoring_guru_patterns
+    - { ref: tta_template, term: 절차지향 }
+
+s2/1_2_2_객체지향_프로그래밍_언어:
+  meta:
+    depth_tier: L3
+    domain: development
+    primary_focus: "Java/C++/Python OOP·클래스 계층·다형성"
+  use:
+    - gfg_oop
+    - refactoring_guru_patterns
+    - gfg_design_patterns
+    - mdn_js
+    - posix_threads
+    - { ref: tta_template, term: 객체지향언어 }
+
+s2/1_2_3_스크립트_언어:
+  meta:
+    depth_tier: L3
+    domain: development
+    primary_focus: "Python/JS/Ruby 인터프리터·동적 타이핑·shell"
+  use:
+    - mdn_js
+    - posix_intro
+    - linux_man_standards
+    - gfg_oop
+    - refactoring_guru_patterns
+    - { ref: tta_template, term: 스크립트언어 }
+
+# --- 입출력/예외 (s2/1_3_*) — 4 topics ---
+
+s2/1_3_1_데이터_입출력:
+  meta:
+    depth_tier: L3
+    domain: development
+    primary_focus: "표준 입출력·스트림·버퍼링"
+  use:
+    - posix_intro
+    - linux_man_standards
+    - linux_man_pipe
+    - mdn_js
+    - gfg_os_intro
+    - { ref: tta_template, term: 입출력 }
+
+s2/1_3_2_파일_입출력:
+  meta:
+    depth_tier: L3
+    domain: development
+    primary_focus: "파일 디스크립터·열기/읽기/쓰기/닫기·텍스트/바이너리"
+  use:
+    - posix_intro
+    - linux_man_standards
+    - linux_man_pipe
+    - linux_man_capabilities
+    - gfg_os_intro
+    - { ref: tta_template, term: 파일입출력 }
+
+s2/1_3_3_예외_처리:
+  meta:
+    depth_tier: L3
+    domain: development
+    primary_focus: "try-catch·예외 계층·자원 정리·throw"
+  use:
+    - linux_man_signal
+    - posix_threads
+    - gfg_oop
+    - mdn_js
+    - refactoring_guru_patterns
+    - { ref: tta_template, term: 예외처리 }
+
+s2/1_3_4_프로토타입:
+  meta:
+    depth_tier: L3
+    domain: development
+    primary_focus: "JS 프로토타입 체인·프로토타입 기반 상속"
+  use:
+    - mdn_js
+    - gfg_oop
+    - refactoring_guru_patterns
+    - gfg_design_patterns
+    - posix_intro
+    - { ref: tta_template, term: 프로토타입 }
+
+# --- 개발환경/서버 (s2/2_1_*) — 2 topics ---
+
+s2/2_1_1_개발환경_구축:
+  meta:
+    depth_tier: L3
+    domain: development
+    primary_focus: "언어 런타임·IDE·빌드 도구 구성"
+  use:
+    - linux_man_standards
+    - posix_intro
+    - git_book
+    - mdn_js
+    - gfg_os_intro
+    - { ref: tta_template, term: 개발환경 }
+
+s2/2_1_2_서버_프레임워크_이해:
+  meta:
+    depth_tier: L3
+    domain: development
+    primary_focus: "Spring/Express/Django 서버 프레임워크·MVC·라우팅"
+  use:
+    - rfc_7230_http
+    - mdn_js
+    - mdn_html
+    - refactoring_guru_patterns
+    - gfg_design_patterns
+    - { ref: tta_template, term: 프레임워크 }
+
+# --- 모듈/결합/응집 (s2/2_2_*) — 4 topics ---
+
+s2/2_2_1_재사용:
+  meta:
+    depth_tier: L3
+    domain: development
+    primary_focus: "라이브러리·컴포넌트·재사용 패턴·DRY"
+  use:
+    - gfg_oop
+    - refactoring_guru_patterns
+    - gfg_design_patterns
+    - mdn_js
+    - git_book
+    - { ref: tta_template, term: 재사용 }
+
+s2/2_2_2_모듈화_기법:
+  meta:
+    depth_tier: L3
+    domain: development
+    primary_focus: "모듈 분할·인터페이스·정보 은닉·계층화"
+  use:
+    - gfg_oop
+    - refactoring_guru_patterns
+    - gfg_design_patterns
+    - mdn_js
+    - posix_intro
+    - { ref: tta_template, term: 모듈화 }
+
+s2/2_2_3_결합도:
+  meta:
+    depth_tier: L3
+    domain: development
+    primary_focus: "내용/공통/외부/제어/스탬프/자료 결합도 등급"
+  use:
+    - refactoring_guru_patterns
+    - gfg_oop
+    - gfg_design_patterns
+    - mdn_js
+    - posix_intro
+    - { ref: tta_template, term: 결합도 }
+
+s2/2_2_4_응집도:
+  meta:
+    depth_tier: L3
+    domain: development
+    primary_focus: "기능/순차/통신/절차/시간/논리/우연적 응집도"
+  use:
+    - refactoring_guru_patterns
+    - gfg_oop
+    - gfg_design_patterns
+    - mdn_js
+    - posix_intro
+    - { ref: tta_template, term: 응집도 }
+
+# --- UI/웹 (s2/2_3_*) — 2 topics ---
+
+s2/2_3_1_UI_프레임워크:
+  meta:
+    depth_tier: L3
+    domain: development
+    primary_focus: "React/Vue/Angular SPA·컴포넌트 구조"
+  use:
+    - mdn_html
+    - mdn_css
+    - mdn_js
+    - refactoring_guru_patterns
+    - gfg_design_patterns
+    - { ref: tta_template, term: 사용자인터페이스 }
+
+s2/2_3_2_HTML_CSS_JAVASCRIPT:
+  meta:
+    depth_tier: L3
+    domain: development
+    primary_focus: "HTML 시맨틱·CSS 박스 모델·JS DOM 조작"
+  use:
+    - mdn_html
+    - mdn_css
+    - mdn_js
+    - rfc_7230_http
+    - refactoring_guru_patterns
+    - { ref: tta_template, term: 마크업언어 }
+
+# --- 보안/API (s2/2_4_*) — 3 topics ---
+
+s2/2_4_1_보안_취약성_개념:
+  meta:
+    depth_tier: L3
+    domain: development
+    primary_focus: "OWASP Top10·XSS·SQLi·인증/세션 취약점"
+  use:
+    - owasp_top10
+    - mdn_js
+    - rfc_7230_http
+    - linux_man_capabilities
+    - linux_man_credentials
+    - { ref: tta_template, term: 보안취약점 }
+
+s2/2_4_2_API:
+  meta:
+    depth_tier: L3
+    domain: development
+    primary_focus: "REST/GraphQL API 설계·HTTP 메소드·상태코드"
+  use:
+    - rfc_7230_http
+    - mdn_js
+    - mdn_html
+    - owasp_top10
+    - refactoring_guru_patterns
+    - { ref: tta_template, term: API }
+
+s2/2_4_3_인터페이스_이해:
+  meta:
+    depth_tier: L3
+    domain: development
+    primary_focus: "내부/외부 인터페이스·EAI·미들웨어 연계"
+  use:
+    - rfc_7230_http
+    - mdn_js
+    - refactoring_guru_patterns
+    - gfg_design_patterns
+    - owasp_top10
+    - { ref: tta_template, term: 인터페이스 }
+
+# ============================================================================
+# 과목 3 — 데이터베이스활용 (21 topics)
+# ============================================================================
+
+# --- DB 개념·무결성·엔티티 (s3/1_1_*) — 4 topics ---
+
+s3/1_1_1_데이터베이스_개념:
+  meta:
+    depth_tier: L3
+    domain: database
+    primary_focus: "DB 정의·DBMS 역할·데이터 독립성·스키마 3계층"
+  use:
+    - postgres_normal_forms
+    - postgres_transactions
+    - gfg_db_intro
+    - gfg_sql_intro
+    - postgres_explain
+    - { ref: tta_template, term: 데이터베이스 }
+
+s3/1_1_2_데이터베이스_유형_및_특징:
+  meta:
+    depth_tier: L3
+    domain: database
+    primary_focus: "관계형/NoSQL/객체/그래프 DB 유형·특징 비교"
+  use:
+    - postgres_normal_forms
+    - postgres_transactions
+    - postgres_indexes
+    - gfg_db_intro
+    - gfg_sql_intro
+    - { ref: tta_template, term: 관계형데이터베이스 }
+
+s3/1_1_3_데이터_무결성:
+  meta:
+    depth_tier: L3
+    domain: database
+    primary_focus: "개체/참조/도메인 무결성·제약조건·트리거"
+  use:
+    - postgres_normal_forms
+    - postgres_transactions
+    - postgres_plpgsql
+    - gfg_db_intro
+    - gfg_normalization
+    - { ref: tta_template, term: 무결성 }
+
+s3/1_1_4_엔티티_및_릴레이션:
+  meta:
+    depth_tier: L3
+    domain: database
+    primary_focus: "엔티티/속성/관계·릴레이션 차수·튜플"
+  use:
+    - postgres_normal_forms
+    - gfg_db_intro
+    - gfg_normalization
+    - postgres_indexes
+    - postgres_explain
+    - { ref: tta_template, term: 엔티티 }
+
+# --- 자료구조·E-R·정규화 (s3/1_2_*) — 5 topics ---
+
+s3/1_2_1_자료구조의_이해:
+  meta:
+    depth_tier: L3
+    domain: database
+    primary_focus: "배열/연결리스트/스택/큐/트리/그래프·시간복잡도"
+  use:
+    - postgres_indexes
+    - postgres_explain
+    - gfg_indexing
+    - gfg_db_intro
+    - gfg_sql_intro
+    - { ref: tta_template, term: 자료구조 }
+
+s3/1_2_2_E-R_모델링_이해:
+  meta:
+    depth_tier: L3
+    domain: database
+    primary_focus: "E-R 다이어그램·엔티티/관계/속성 표기·카디널리티"
+  use:
+    - postgres_normal_forms
+    - gfg_db_intro
+    - gfg_normalization
+    - postgres_indexes
+    - gfg_sql_intro
+    - { ref: tta_template, term: ER모델 }
+
+s3/1_2_3_정규화_이해:
+  meta:
+    depth_tier: L3
+    domain: database
+    primary_focus: "1NF~BCNF 정규형·이상현상·함수 종속"
+  use:
+    - gfg_normalization
+    - postgres_normal_forms
+    - gfg_db_intro
+    - gfg_sql_intro
+    - postgres_indexes
+    - { ref: tta_template, term: 정규화 }
+
+s3/1_2_4_데이터_간_관계:
+  meta:
+    depth_tier: L3
+    domain: database
+    primary_focus: "1:1/1:N/N:M 관계·외래키·연결 엔티티"
+  use:
+    - postgres_normal_forms
+    - postgres_transactions
+    - gfg_db_intro
+    - gfg_normalization
+    - postgres_indexes
+    - { ref: tta_template, term: 관계 }
+
+s3/1_2_5_데이터_간_제약조건:
+  meta:
+    depth_tier: L3
+    domain: database
+    primary_focus: "PK/FK/UNIQUE/CHECK/NOT NULL 제약조건"
+  use:
+    - postgres_normal_forms
+    - postgres_transactions
+    - postgres_plpgsql
+    - gfg_db_intro
+    - gfg_sql_intro
+    - { ref: tta_template, term: 제약조건 }
+
+# --- 물리 저장소 (s3/1_3_*) — 1 topic ---
+
+s3/1_3_1_물리_데이터저장소:
+  meta:
+    depth_tier: L3
+    domain: database
+    primary_focus: "테이블스페이스·블록·페이지·파일 구조·저장 매체"
+  use:
+    - postgres_indexes
+    - postgres_explain
+    - gfg_indexing
+    - gfg_db_intro
+    - postgres_normal_forms
+    - { ref: tta_template, term: 데이터저장소 }
+
+# --- SQL DDL/DML/DCL/TCL (s3/2_1_*) — 4 topics ---
+
+s3/2_1_1_DDL_Data_Definition_Language:
+  meta:
+    depth_tier: L3
+    domain: database
+    primary_focus: "CREATE/ALTER/DROP·테이블/뷰/인덱스 정의"
+  use:
+    - postgres_normal_forms
+    - postgres_indexes
+    - gfg_sql_intro
+    - gfg_db_intro
+    - postgres_plpgsql
+    - { ref: tta_template, term: DDL }
+
+s3/2_1_2_DML_Data_Manipulation_Language:
+  meta:
+    depth_tier: L3
+    domain: database
+    primary_focus: "SELECT/INSERT/UPDATE/DELETE·WHERE/JOIN"
+  use:
+    - postgres_explain
+    - postgres_indexes
+    - gfg_sql_intro
+    - gfg_db_intro
+    - postgres_normal_forms
+    - { ref: tta_template, term: DML }
+
+s3/2_1_3_DCL_Data_Control_Language:
+  meta:
+    depth_tier: L3
+    domain: database
+    primary_focus: "GRANT/REVOKE·권한 관리·역할 기반 보안"
+  use:
+    - postgres_transactions
+    - postgres_plpgsql
+    - gfg_sql_intro
+    - gfg_db_intro
+    - owasp_top10
+    - { ref: tta_template, term: DCL }
+
+s3/2_1_4_TCL_Transaction_Control_Language:
+  meta:
+    depth_tier: L3
+    domain: database
+    primary_focus: "COMMIT/ROLLBACK/SAVEPOINT·ACID·격리수준"
+  use:
+    - postgres_transactions
+    - postgres_plpgsql
+    - postgres_explain
+    - gfg_sql_intro
+    - gfg_db_intro
+    - { ref: tta_template, term: 트랜잭션 }
+
+# --- 집합/조인/뷰/인덱스 (s3/2_2_*) — 4 topics ---
+
+s3/2_2_1_집합연산자:
+  meta:
+    depth_tier: L3
+    domain: database
+    primary_focus: "UNION/INTERSECT/EXCEPT·중복 처리·정렬"
+  use:
+    - postgres_explain
+    - postgres_indexes
+    - gfg_sql_intro
+    - gfg_db_intro
+    - postgres_normal_forms
+    - { ref: tta_template, term: 집합연산 }
+
+s3/2_2_2_조인_서브쿼리:
+  meta:
+    depth_tier: L3
+    domain: database
+    primary_focus: "INNER/OUTER/CROSS JOIN·서브쿼리·EXISTS"
+  use:
+    - postgres_explain
+    - postgres_indexes
+    - gfg_sql_intro
+    - gfg_db_intro
+    - postgres_normal_forms
+    - { ref: tta_template, term: 조인 }
+
+s3/2_2_3_뷰:
+  meta:
+    depth_tier: L3
+    domain: database
+    primary_focus: "뷰 정의·갱신 가능성·Materialized View"
+  use:
+    - postgres_normal_forms
+    - postgres_explain
+    - postgres_indexes
+    - gfg_sql_intro
+    - gfg_db_intro
+    - { ref: tta_template, term: 뷰 }
+
+s3/2_2_4_인덱스:
+  meta:
+    depth_tier: L3
+    domain: database
+    primary_focus: "B-Tree/Hash/Bitmap 인덱스·복합 인덱스·튜닝"
+  use:
+    - postgres_indexes
+    - postgres_explain
+    - gfg_indexing
+    - gfg_sql_intro
+    - gfg_db_intro
+    - { ref: tta_template, term: 인덱스 }
+
+# --- 프로시저 (s3/3_3_*) — 2 topics ---
+
+s3/3_3_1_프로시저_이해:
+  meta:
+    depth_tier: L3
+    domain: database
+    primary_focus: "저장 프로시저·함수·트리거·PL/pgSQL"
+  use:
+    - postgres_plpgsql
+    - postgres_transactions
+    - postgres_explain
+    - gfg_sql_intro
+    - gfg_db_intro
+    - { ref: tta_template, term: 저장프로시저 }
+
+s3/3_3_2_프로시저_오류처리_이해:
+  meta:
+    depth_tier: L3
+    domain: database
+    primary_focus: "EXCEPTION 블록·예외 핸들러·롤백 처리"
+  use:
+    - postgres_plpgsql
+    - postgres_transactions
+    - postgres_explain
+    - gfg_sql_intro
+    - gfg_db_intro
+    - { ref: tta_template, term: 예외처리 }
+
+# --- 쿼리 성능 (s3/3_4_*) — 1 topic ---
+
+s3/3_4_1_쿼리_성능_측정_도구:
+  meta:
+    depth_tier: L3
+    domain: database
+    primary_focus: "EXPLAIN/ANALYZE 실행계획·옵티마이저·통계"
+  use:
+    - postgres_explain
+    - postgres_indexes
+    - postgres_plpgsql
+    - gfg_indexing
+    - gfg_sql_intro
+    - { ref: tta_template, term: 실행계획 }

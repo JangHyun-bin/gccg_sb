@@ -30,6 +30,7 @@ class TopicMeta(BaseModel):
 
     depth_tier: Literal["L1", "L2", "L3"] = "L3"
     primary_focus: str
+    domain: Literal["system", "network", "development", "database"] | None = None
 
 
 class CatalogSourceRef(BaseModel):
