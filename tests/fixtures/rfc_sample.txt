@@ -1,0 +1,30 @@
+Internet Engineering Task Force (IETF)               R. Fielding, Ed.
+Request for Comments: 7230                                       Adobe
+                                                          June 2014
+
+
+   Hypertext Transfer Protocol (HTTP/1.1): Message Syntax and Routing
+
+
+1.  Introduction
+
+   The Hypertext Transfer Protocol (HTTP) is a stateless application-
+   level request/response protocol that uses extensible semantics and
+   self-descriptive message payloads.
+
+2.  Architecture
+
+   HTTP was created for the World Wide Web (WWW) architecture and has
+   evolved over time to support the scalability needs of a worldwide
+   hypertext system.
+
+2.1.  Client/Server Messaging
+
+   HTTP is a stateless request/response protocol that operates by
+   exchanging messages across a reliable transport- or session-layer
+   "connection".
+
+3.  Message Format
+
+   All HTTP/1.1 messages consist of a start-line followed by a sequence
+   of octets in a format similar to the Internet Message Format.
