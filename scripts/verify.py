@@ -6,7 +6,7 @@ docs/ 의 모든 .md 파일을 검증한다.
 - 헤딩 깊이 ≤ 4
 - YAML 파싱 에러 없음
 - fenced code block 짝 맞음
-- 파일 크기 상한: 80 KB (모바일 친화)
+- 파일 크기: soft warn at 500 KB (POC L3 심화 콘텐츠 수용)
 - $...$ / $$...$$ KaTeX 수식 닫힘 (단순 카운트 검사)
 
 세세항목 detail .md (Phase 2 생성물) 추가 규칙:
