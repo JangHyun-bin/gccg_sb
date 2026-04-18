@@ -1,0 +1,169 @@
+# Spec B — Source Library
+# 70 정처산기 필기 주제에서 공유하는 외부 권위자료 36 sources.
+# 각 source는 catalog의 use[] 에서 ref 로 참조.
+
+# === Tier 1: OS·시스템 (OSTEP) ===
+
+ostep_intro:
+  type: pdf
+  url: https://pages.cs.wisc.edu/~remzi/OSTEP/intro.pdf
+  pages: "1-14"
+
+ostep_processes:
+  type: pdf
+  url: https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-intro.pdf
+  pages: "1-12"
+
+ostep_memory:
+  type: pdf
+  url: https://pages.cs.wisc.edu/~remzi/OSTEP/vm-intro.pdf
+  pages: "1-15"
+
+ostep_threads:
+  type: pdf
+  url: https://pages.cs.wisc.edu/~remzi/OSTEP/threads-intro.pdf
+  pages: "1-14"
+
+# === Tier 2: 표준 / RFC / POSIX ===
+
+posix_intro:
+  type: html_static
+  url: https://pubs.opengroup.org/onlinepubs/9699919799/functions/V2_chap01.html
+
+posix_threads:
+  type: html_static
+  url: https://pubs.opengroup.org/onlinepubs/9699919799/functions/V2_chap02_09.html
+
+rfc_791_ipv4:
+  type: rfc
+  url: https://www.rfc-editor.org/rfc/rfc791.txt
+
+rfc_793_tcp:
+  type: rfc
+  url: https://www.rfc-editor.org/rfc/rfc793.txt
+
+rfc_768_udp:
+  type: rfc
+  url: https://www.rfc-editor.org/rfc/rfc768.txt
+
+rfc_7230_http:
+  type: rfc
+  url: https://www.rfc-editor.org/rfc/rfc7230.txt
+
+rfc_8200_ipv6:
+  type: rfc
+  url: https://www.rfc-editor.org/rfc/rfc8200.txt
+
+# === Tier 3: Linux man pages ===
+
+linux_man_standards:
+  type: html_static
+  url: https://man7.org/linux/man-pages/man7/standards.7.html
+
+linux_man_credentials:
+  type: html_static
+  url: https://man7.org/linux/man-pages/man7/credentials.7.html
+
+linux_man_capabilities:
+  type: html_static
+  url: https://man7.org/linux/man-pages/man7/capabilities.7.html
+
+linux_man_signal:
+  type: html_static
+  url: https://man7.org/linux/man-pages/man7/signal.7.html
+
+linux_man_pipe:
+  type: html_static
+  url: https://man7.org/linux/man-pages/man7/pipe.7.html
+
+# === Tier 3: vendor docs (DB) ===
+
+postgres_indexes:
+  type: html_static
+  url: https://www.postgresql.org/docs/current/indexes-types.html
+
+postgres_explain:
+  type: html_static
+  url: https://www.postgresql.org/docs/current/using-explain.html
+
+postgres_plpgsql:
+  type: html_static
+  url: https://www.postgresql.org/docs/current/plpgsql.html
+
+postgres_transactions:
+  type: html_static
+  url: https://www.postgresql.org/docs/current/tutorial-transactions.html
+
+postgres_normal_forms:
+  type: html_static
+  url: https://www.postgresql.org/docs/current/ddl-basics.html
+
+# === Tier 3: 보안·웹·도구 ===
+
+owasp_top10:
+  type: html_static
+  url: https://owasp.org/Top10/
+
+mdn_html:
+  type: html_static
+  url: https://developer.mozilla.org/en-US/docs/Web/HTML
+
+mdn_css:
+  type: html_static
+  url: https://developer.mozilla.org/en-US/docs/Web/CSS
+
+mdn_js:
+  type: html_static
+  url: https://developer.mozilla.org/en-US/docs/Web/JavaScript
+
+git_book:
+  type: html_static
+  url: https://git-scm.com/book/en/v2/Getting-Started-About-Version-Control
+
+refactoring_guru_patterns:
+  type: html_static
+  url: https://refactoring.guru/design-patterns
+
+# === Tier 4: GfG ===
+
+gfg_os_intro:
+  type: gfg
+  url: https://www.geeksforgeeks.org/introduction-of-operating-system-set-1/
+
+gfg_kernel:
+  type: gfg
+  url: https://www.geeksforgeeks.org/kernel-in-operating-system/
+
+gfg_db_intro:
+  type: gfg
+  url: https://www.geeksforgeeks.org/introduction-of-dbms-database-management-system-set-1/
+
+gfg_sql_intro:
+  type: gfg
+  url: https://www.geeksforgeeks.org/sql-tutorial/
+
+gfg_normalization:
+  type: gfg
+  url: https://www.geeksforgeeks.org/introduction-of-database-normalization/
+
+gfg_indexing:
+  type: gfg
+  url: https://www.geeksforgeeks.org/indexing-in-databases-set-1/
+
+gfg_oop:
+  type: gfg
+  url: https://www.geeksforgeeks.org/introduction-of-object-oriented-programming/
+
+gfg_design_patterns:
+  type: gfg
+  url: https://www.geeksforgeeks.org/software-design-patterns/
+
+gfg_tcp_ip:
+  type: gfg
+  url: https://www.geeksforgeeks.org/tcp-ip-model/
+
+# === Tier 4: TTA template ===
+# term은 catalog 안에서 주제마다 override
+
+tta_template:
+  type: tta
