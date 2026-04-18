@@ -36,7 +36,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
 console = Console()
 
-MAX_SIZE = 80 * 1024
+WARN_SIZE = 500 * 1024  # soft warn (POC: 80KB 하드캡 폐기)
 MIN_DETAIL_CHARS = 6000
 TARGET_DETAIL_MIN = 8000
 
@@ -109,11 +109,6 @@ def _check_common(fm: dict, body: str, path: Path, kind: str) -> list[str]:
     if stripped.count("$$") % 2 != 0:
         issues.append("$$ (display math) 짝이 맞지 않음")
 
-    # 파일 크기
-    size = path.stat().st_size
-    if size > MAX_SIZE:
-        issues.append(f"파일 크기 {size} bytes > 상한 {MAX_SIZE}")
-
     return issues
 
 
@@ -158,8 +153,11 @@ def _check_detail(fm: dict, body: str) -> list[str]:
     return issues
 
 
-def check_file(path: Path) -> tuple[list[str], str]:
-    """파일 검증. (issues, kind) 반환. kind ∈ {'outline','detail','other'}"""
+def check_file(path: Path) -> tuple[list[str], str, list[str]]:
+    """파일 검증. (issues, kind, warnings) 반환. kind ∈ {'outline','detail','other'}.
+
+    issues = 빌드 실패 사유 / warnings = soft warn (실패 아님).
+    """
     raw = path.read_text(encoding="utf-8")
     fm, body, fm_issues = _parse_frontmatter(raw)
 
@@ -175,7 +173,12 @@ def check_file(path: Path) -> tuple[list[str], str]:
     if kind == "detail":
         issues += _check_detail(fm, body)
 
-    return issues, kind
+    warnings: list[str] = []
+    size = path.stat().st_size
+    if size > WARN_SIZE:
+        warnings.append(f"파일 크기 {size} bytes > 권장 {WARN_SIZE} (soft warn)")
+
+    return issues, kind, warnings
 
 
 def main() -> int:
@@ -189,7 +192,7 @@ def main() -> int:
         if "superpowers" in md.parts:
             continue
         total += 1
-        issues, kind = check_file(md)
+        issues, kind, warnings = check_file(md)
         by_kind[kind] = by_kind.get(kind, 0) + 1
         rel = md.relative_to(ROOT).as_posix()
         if issues:
@@ -199,6 +202,8 @@ def main() -> int:
                 console.print(f"    · {i}")
         else:
             console.print(f"[green]✓[/] [{kind}] {rel}")
+        for w in warnings:
+            console.print(f"    [yellow]⚠[/] {w}")
 
     console.print(
         f"\n총 {total} 파일 (outline {by_kind.get('outline', 0)}"
