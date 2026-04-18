@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Literal
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 SourceType = Literal["pdf", "rfc", "html_static", "tta", "gfg"]
 
@@ -35,7 +35,8 @@ class TopicMeta(BaseModel):
 class CatalogSourceRef(BaseModel):
     """Catalog 의 source 참조: 단순 ref 문자열 또는 ref + override (pages/term/sections_hint).
 
-    Validator가 string과 dict 두 형태 모두 허용.
+    YAML 파싱 시 bare string (예: 'ostep_intro') 도 허용 — pydantic-core가 list 항목
+    검증할 때도 동작하도록 model_validator(mode='before') 사용.
     """
 
     model_config = ConfigDict(extra="forbid")
@@ -45,11 +46,12 @@ class CatalogSourceRef(BaseModel):
     term: str | None = None
     sections_hint: list[str] | None = None
 
+    @model_validator(mode="before")
     @classmethod
-    def model_validate(cls, value, *args, **kwargs):
+    def _accept_string(cls, value):
         if isinstance(value, str):
-            return cls(ref=value)
-        return super().model_validate(value, *args, **kwargs)
+            return {"ref": value}
+        return value
 
 
 class TopicCatalog(BaseModel):
@@ -59,6 +61,15 @@ class TopicCatalog(BaseModel):
     # POC 호환: sources(평면). 새 카탈로그는 use 사용 (Spec B Task 1).
     sources: list[SourceEntry] = Field(default_factory=list)
     use: list[CatalogSourceRef] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def _exactly_one_form(self):
+        if self.sources and self.use:
+            raise ValueError(
+                "TopicCatalog: sources(POC 평면)와 use(Spec B 신형) 동시 사용 금지. "
+                "둘 중 하나만 사용."
+            )
+        return self
 
 
 class Catalog(BaseModel):
@@ -95,6 +106,10 @@ def load_library(path: Path) -> SourceLibrary:
     for sid, body in raw.items():
         if not isinstance(body, dict):
             raise ValueError(f"library entry {sid!r}: dict 필요")
+        if "id" in body:
+            raise ValueError(
+                f"library entry {sid!r}: body 에 'id' 필드 사용 금지 (키가 곧 id)"
+            )
         sources[sid] = SourceEntry(id=sid, **body)
     return SourceLibrary(sources=sources)
 
