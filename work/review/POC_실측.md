@@ -35,11 +35,15 @@
 | # | 질문 | 결과 |
 |---|---|---|
 | 1 | OS 교재 PDF (Tanenbaum/Silberschatz) `ref/`에 추가? | **N** — OSTEP만 URL fetch로 진행. 결과적으로 5/8 source가 OSTEP/POSIX/Linux man의 1차 소스라 Tier 1+2 강도 충분. Tanenbaum 추가 시 history/discussion 섹션 강화 가능. |
-| 2 | TTA 조회 방식 | **웹 스크레이프 시도 → 실패**. Detail 아래 "TTA 진단" 참조. |
+| 2 | TTA 조회 방식 | **웹 스크레이프 시도 → POC 실패 → 후속 fixup F6에서 해결**. 자세한 내용은 아래 "TTA 진단" 참조. |
 | 3 | GfG 요청 속도 | 1req/2sec 충분 (2 GfG 모두 성공). Cloudflare 차단 없음. UA를 표준 Safari로 (gccg-sb 마커 제거) 변경한 fixup이 효과적이었을 것으로 추측. |
 | 4 | 카탈로그 작성 참여도 | Claude 초안 + 사용자 일괄 승인 (default Subagent 모드). Spec B에서 69개 bulk 시 동일 패턴 권장 — 토픽당 평균 5분 미만으로 카탈로그 1건 작성 가능 추정. |
 
-## TTA 진단 (Spec B 입력)
+## TTA 진단 (POC 후속 fixup F6에서 해결)
+
+> **Update 2026-04-18 (POC 종료 후 fixup)**: F6 (commit `5da9471`)에서 TTA 파서를
+> `terms.tta.or.kr` 2-step fetch로 재작성하여 정상 작동. `tta_운영체제` source가
+> 1378자 substantive content를 produce. 아래는 POC Task 11 시점의 진단 기록 (역사 보존).
 
 `scripts/parsers/tta.py` 가 사용한 endpoint·selector가 실제 TTA 사이트와 fundamentally 다름:
 
