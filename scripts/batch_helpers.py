@@ -8,9 +8,11 @@
 """
 from __future__ import annotations
 
+from typing import Literal
 from itertools import zip_longest
 
-DomainName = str  # "system" | "network" | "development" | "database"
+DomainName = Literal["system", "network", "development", "database"]
+DOMAINS: tuple[DomainName, ...] = ("system", "network", "development", "database")
 
 
 def interleaved_order(subj_topics: dict[int, list[str]]) -> list[str]:
@@ -29,6 +31,8 @@ def interleaved_order(subj_topics: dict[int, list[str]]) -> list[str]:
 
 def make_batches(topics: list[str], size: int = 10) -> list[list[str]]:
     """topics → size 개 단위 batch list."""
+    if size <= 0:
+        raise ValueError(f"size 는 1 이상: got {size}")
     return [topics[i : i + size] for i in range(0, len(topics), size)]
 
 

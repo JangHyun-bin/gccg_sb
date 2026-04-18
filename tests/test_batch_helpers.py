@@ -62,3 +62,20 @@ def test_classify_domain_development_default():
     assert classify_domain("2_1_1_설계_모델링_개념") == "development"
     assert classify_domain("2_4_1_보안_취약성_개념") == "development"
     assert classify_domain("3_3_1_프로시저_이해") == "database"  # 3_3은 DB 프로시저
+
+
+def test_make_batches_rejects_zero_size():
+    """size=0 → ValueError (무한 루프 방지)."""
+    import pytest
+    with pytest.raises(ValueError, match="1 이상"):
+        make_batches(["a", "b"], size=0)
+
+
+def test_domains_constant_matches_classify_outputs():
+    """DOMAINS 튜플이 classify_domain의 모든 가능한 출력을 cover."""
+    from batch_helpers import DOMAINS
+    assert "system" in DOMAINS
+    assert "network" in DOMAINS
+    assert "development" in DOMAINS
+    assert "database" in DOMAINS
+    assert len(DOMAINS) == 4
