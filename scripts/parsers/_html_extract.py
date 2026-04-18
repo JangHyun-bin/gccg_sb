@@ -50,8 +50,9 @@ _ENTITIES = {
 }
 
 _TRAILING_NAV_PATTERNS = (
+    # 단일행 footer 패턴
     re.compile(r"^.*Hosting by.*$", re.IGNORECASE),
-    re.compile(r"^.*HTML rendering created by.*$", re.IGNORECASE),
+    re.compile(r"^.*HTML rendering created.*$", re.IGNORECASE),  # "by"가 다음 줄로 갈 수 있어 키워드만
     re.compile(r"^.*Page last (modified|reviewed).*$", re.IGNORECASE),
     re.compile(r"^.*<<<.*Home.*Next.*>>>.*$", re.IGNORECASE),
     re.compile(r"^.*<<<.*Previous.*Home.*$", re.IGNORECASE),
@@ -61,6 +62,13 @@ _TRAILING_NAV_PATTERNS = (
     re.compile(r"^\s*All rights reserved\.?\s*$", re.IGNORECASE),
     re.compile(r"^.*Trending in.*$", re.IGNORECASE),
     re.compile(r"^.*Try GeeksforGeeks.*$", re.IGNORECASE),
+    # 다중행 footer 단일 토큰 (POSIX의 분리된 <<< / Previous / Home / Next / >>> 같은 케이스)
+    re.compile(r"^\s*<<<\s*$"),
+    re.compile(r"^\s*>>>\s*$"),
+    re.compile(r"^\s*Previous\s*$", re.IGNORECASE),
+    re.compile(r"^\s*Home\s*$", re.IGNORECASE),
+    re.compile(r"^\s*Next\s*$", re.IGNORECASE),
+    re.compile(r"^\s*by\s+[A-Z][a-z]+(\s+[A-Z][a-z]+)+\s*$"),  # "by Michael Kerrisk" 같은 분리된 라인
 )
 _TRAILING_WINDOW = 15  # 마지막 15줄 안에서만 검사
 
