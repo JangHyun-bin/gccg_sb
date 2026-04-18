@@ -42,6 +42,8 @@ class TopicCatalog(BaseModel):
 class Catalog(BaseModel):
     """루트 카탈로그. dict 형태의 yaml을 wrap."""
 
+    model_config = ConfigDict(extra="forbid")
+
     topics: dict[str, TopicCatalog]
 
 
