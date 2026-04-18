@@ -76,3 +76,40 @@ def test_extract_separates_paragraphs():
     assert "Para one." in out and "Para two." in out
     # Para one과 Para two가 같은 줄에 붙지 않아야
     assert "Para one. Para two." not in out
+
+
+def test_extract_strips_trailing_navigation_markers():
+    """문서 끝의 << Previous / Home / Next >>, (c), Hosting by 같은 nav/footer 제거."""
+    html = (
+        "<html><body><main>"
+        "<h1>Real Content</h1>"
+        "<p>Body paragraph here.</p>"
+        "</main>"
+        "<div>Hosting by Some Provider</div>"
+        "<div>&lt;&lt;&lt; Previous Home Next &gt;&gt;&gt;</div>"
+        "<div>(c) 2026 Some Org</div>"
+        "</body></html>"
+    )
+    out = html_static._extract(html)
+    assert "Real Content" in out
+    assert "Body paragraph" in out
+    assert "Hosting by" not in out
+    assert "Previous Home Next" not in out
+    assert "(c) 2026" not in out
+
+
+def test_extract_preserves_mid_content_words_resembling_nav():
+    """본문 중간의 'Previous'·'Hosting' 같은 단어는 살리고 끝부분만 제거."""
+    html = (
+        "<html><body><main>"
+        "<p>Discussion of Previous concept here.</p>"
+        "<p>Real content with Hosting and other words.</p>"
+        "<p>Final paragraph.</p>"
+        "<p>&lt;&lt;&lt; Previous   Home   Next &gt;&gt;&gt;</p>"
+        "</main></body></html>"
+    )
+    out = html_static._extract(html)
+    assert "Discussion of Previous concept" in out  # 중간은 유지
+    assert "Real content with Hosting and other words" in out
+    assert "Final paragraph" in out
+    assert "Previous   Home   Next" not in out

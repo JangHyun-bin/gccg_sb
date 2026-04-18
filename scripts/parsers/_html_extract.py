@@ -49,6 +49,43 @@ _ENTITIES = {
     "&nbsp;": " ",
 }
 
+_TRAILING_NAV_PATTERNS = (
+    re.compile(r"^.*Hosting by.*$", re.IGNORECASE),
+    re.compile(r"^.*HTML rendering created by.*$", re.IGNORECASE),
+    re.compile(r"^.*Page last (modified|reviewed).*$", re.IGNORECASE),
+    re.compile(r"^.*<<<.*Home.*Next.*>>>.*$", re.IGNORECASE),
+    re.compile(r"^.*<<<.*Previous.*Home.*$", re.IGNORECASE),
+    re.compile(r"^.*Previous\s+Home\s+Next.*$", re.IGNORECASE),
+    re.compile(r"^.*\(c\)\s*\d{4}.*$"),
+    re.compile(r"^.*Copyright\s*[©\(c\)]?\s*\d{4}.*$", re.IGNORECASE),
+    re.compile(r"^\s*All rights reserved\.?\s*$", re.IGNORECASE),
+    re.compile(r"^.*Trending in.*$", re.IGNORECASE),
+    re.compile(r"^.*Try GeeksforGeeks.*$", re.IGNORECASE),
+)
+_TRAILING_WINDOW = 15  # 마지막 15줄 안에서만 검사
+
+
+def _strip_trailing_nav(text: str) -> str:
+    """문서 끝부분의 nav/footer/copyright 라인 제거.
+
+    본문 중간의 같은 키워드는 보존 (마지막 _TRAILING_WINDOW줄 안에서만 패턴 매치).
+    """
+    lines = text.splitlines()
+    if len(lines) <= _TRAILING_WINDOW:
+        scan_start = 0
+    else:
+        scan_start = len(lines) - _TRAILING_WINDOW
+
+    keep = list(lines[:scan_start])
+    for ln in lines[scan_start:]:
+        if any(p.search(ln) for p in _TRAILING_NAV_PATTERNS):
+            continue
+        keep.append(ln)
+    # trailing 빈 줄 정리
+    while keep and not keep[-1].strip():
+        keep.pop()
+    return ("\n".join(keep) + "\n") if keep else ""
+
 
 def _decode_entities(s: str) -> str:
     for k, v in _ENTITIES.items():
@@ -120,5 +157,8 @@ def extract(
             f"@@PRE_BLOCK_{i}@@",
             "```\n" + code.strip() + "\n```",
         )
+
+    # (8) trailing nav/footer 휴리스틱 trim
+    text = _strip_trailing_nav(text)
 
     return text.strip() + "\n"
