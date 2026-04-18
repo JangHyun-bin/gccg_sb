@@ -5,6 +5,7 @@ __pycache__/
 .DS_Store
 work/*
 !work/review/
+!work/sources_catalog.yaml
 .env
 .ruff_cache/
 uv.lock
