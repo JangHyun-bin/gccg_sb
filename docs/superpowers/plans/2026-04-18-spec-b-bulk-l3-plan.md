@@ -448,21 +448,16 @@ def classify_domain(slug: str) -> DomainName:
     if subj == 3:
         return "database"
 
-    # 과목 1 분기
+    # 과목 1 분기 (대영역만 보면 충분: 1_1_* = system, 1_2_* = network)
     if subj == 1:
-        if dae == 1 and jung == 1:
+        if dae == 1:
             return "system"
-        if dae == 1 and jung == 2:
+        if dae == 2:
             return "network"
-        return "development"  # 1_1_3, 1_3_*, 2_*, 3_*
+        return "development"  # 1_3_*, 2_*, 3_*
 
     # 과목 2 = 모두 development
     return "development"
-
-
-# Outline 참조용 매핑 (Phase 0 catalog 작성 시 활용)
-# 실제 70 slug 리스트는 catalog 작성 시 outline에서 추출 — 여기는 도메인 매핑 검증용 sample
-DOMAIN_FOR_SLUG: dict[str, DomainName] = {}  # 비워둠 — 동적 사용 (classify_domain) 권장
 ```
 
 - [ ] **Step 2.4: 통과 확인 + 회귀**
