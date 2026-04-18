@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from schema import Catalog, SourceEntry, TopicCatalog, load_catalog
+from schema import Catalog, SourceEntry, TopicCatalog, TopicMeta, load_catalog
 
 
 def test_source_entry_pdf_with_local_ref():
@@ -86,3 +86,21 @@ def test_load_catalog_validation_error_on_bad_type(tmp_path: Path):
     p.write_text(yaml_text, encoding="utf-8")
     with pytest.raises(ValidationError):
         load_catalog(p)
+
+
+def test_source_entry_rejects_unknown_field():
+    """typo 보호: SourceEntry에 정의 안 된 필드는 ValidationError."""
+    with pytest.raises(ValidationError):
+        SourceEntry(id="x", type="pdf", pgaes="1-14")  # typo: pgaes vs pages
+
+
+def test_topic_meta_requires_primary_focus():
+    """primary_focus 누락 시 ValidationError."""
+    with pytest.raises(ValidationError):
+        TopicMeta(depth_tier="L3")
+
+
+def test_topic_catalog_allows_empty_sources():
+    """sources 빈 리스트 허용 (default_factory)."""
+    t = TopicCatalog(meta=TopicMeta(primary_focus="x"), sources=[])
+    assert t.sources == []
