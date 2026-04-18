@@ -6,6 +6,7 @@ __pycache__/
 work/*
 !work/review/
 !work/sources_catalog.yaml
+!work/sources_library.yaml
 .env
 .ruff_cache/
 uv.lock
