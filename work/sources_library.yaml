@@ -1,5 +1,5 @@
 # Spec B — Source Library
-# 70 정처산기 필기 주제에서 공유하는 외부 권위자료 36 sources.
+# 70 정처산기 필기 주제에서 공유하는 외부 권위자료 37 sources (T1 4 + T2 7 + T3 16 + T4 10).
 # 각 source는 catalog의 use[] 에서 ref 로 참조.
 
 # === Tier 1: OS·시스템 (OSTEP) ===
