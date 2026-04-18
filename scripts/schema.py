@@ -32,11 +32,33 @@ class TopicMeta(BaseModel):
     primary_focus: str
 
 
+class CatalogSourceRef(BaseModel):
+    """Catalog 의 source 참조: 단순 ref 문자열 또는 ref + override (pages/term/sections_hint).
+
+    Validator가 string과 dict 두 형태 모두 허용.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    ref: str
+    pages: str | None = None
+    term: str | None = None
+    sections_hint: list[str] | None = None
+
+    @classmethod
+    def model_validate(cls, value, *args, **kwargs):
+        if isinstance(value, str):
+            return cls(ref=value)
+        return super().model_validate(value, *args, **kwargs)
+
+
 class TopicCatalog(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     meta: TopicMeta
+    # POC 호환: sources(평면). 새 카탈로그는 use 사용 (Spec B Task 1).
     sources: list[SourceEntry] = Field(default_factory=list)
+    use: list[CatalogSourceRef] = Field(default_factory=list)
 
 
 class Catalog(BaseModel):
@@ -47,6 +69,14 @@ class Catalog(BaseModel):
     topics: dict[str, TopicCatalog]
 
 
+class SourceLibrary(BaseModel):
+    """Library: id → SourceEntry."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    sources: dict[str, SourceEntry]
+
+
 def load_catalog(path: Path) -> Catalog:
     """YAML 파일을 읽어 Catalog 인스턴스로 검증·변환."""
     raw = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
@@ -54,3 +84,39 @@ def load_catalog(path: Path) -> Catalog:
         raise ValueError(f"카탈로그 루트는 dict여야 함: got {type(raw).__name__}")
     topics = {slug: TopicCatalog(**body) for slug, body in raw.items()}
     return Catalog(topics=topics)
+
+
+def load_library(path: Path) -> SourceLibrary:
+    """YAML 파일 → SourceLibrary."""
+    raw = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    if not isinstance(raw, dict):
+        raise ValueError(f"library 루트는 dict여야 함: got {type(raw).__name__}")
+    sources = {}
+    for sid, body in raw.items():
+        if not isinstance(body, dict):
+            raise ValueError(f"library entry {sid!r}: dict 필요")
+        sources[sid] = SourceEntry(id=sid, **body)
+    return SourceLibrary(sources=sources)
+
+
+def resolve_catalog(topic: "TopicCatalog", library: SourceLibrary) -> list[SourceEntry]:
+    """TopicCatalog.use[] 의 ref → SourceLibrary 에서 SourceEntry 찾아 override 적용."""
+    expanded: list[SourceEntry] = []
+    for ref in topic.use:
+        if ref.ref not in library.sources:
+            raise KeyError(f"library 에 ref 없음: {ref.ref}")
+        base = library.sources[ref.ref]
+        # override 필드만 덮어쓰기
+        merged = base.model_copy(
+            update={
+                k: v
+                for k, v in {
+                    "pages": ref.pages,
+                    "term": ref.term,
+                    "sections_hint": ref.sections_hint,
+                }.items()
+                if v is not None
+            }
+        )
+        expanded.append(merged)
+    return expanded
