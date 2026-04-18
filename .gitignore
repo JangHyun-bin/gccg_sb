@@ -9,4 +9,5 @@ work/*
 !work/sources_library.yaml
 .env
 .ruff_cache/
+.pytest_cache/
 uv.lock
