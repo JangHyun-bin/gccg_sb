@@ -1,6 +1,9 @@
 """TTA 정보통신용어사전(word.tta.or.kr) 단건 조회.
 
 TTA 검색 페이지 응답에서 첫 번째 .word-result 의 title + definition 추출.
+
+⚠️ Selector(.word-result/.word-title/.word-definition/.word-source)는 합성 fixture
+   기준이며 실제 TTA HTML 구조와 다를 가능성 있음. Task 11에서 실 응답으로 검증·보정.
 """
 from __future__ import annotations
 
