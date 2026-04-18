@@ -53,6 +53,8 @@ def pull(topic_slug: str, catalog_path: Path, out_dir: Path, root: Path) -> None
             console.print(
                 f"[green]✓[/] {entry.id} → {target_file.relative_to(root)} ({len(text)}자)"
             )
+        except (KeyboardInterrupt, SystemExit):
+            raise
         except Exception as e:
             target_file.write_text(
                 _header(entry) + f"<ERROR: {type(e).__name__}: {e}>\n",
