@@ -1,4 +1,4 @@
-.PHONY: setup extract normalize render-hwp render-textbook render-jeongcheosangi render index verify all clean
+.PHONY: setup extract normalize render-hwp render-textbook render-jeongcheosangi render index verify all clean test pull-sources
 
 PY := uv run python
 
@@ -27,6 +27,13 @@ index:
 
 verify:
 	$(PY) scripts/verify.py
+
+test:
+	uv run pytest tests/ -v
+
+pull-sources:
+	@if [ -z "$(TOPIC)" ]; then echo "Usage: make pull-sources TOPIC=1_1_1_운영체제_개념"; exit 1; fi
+	$(PY) scripts/pull_sources.py $(TOPIC)
 
 all: extract normalize render index verify
 
