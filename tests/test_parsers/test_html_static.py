@@ -28,3 +28,51 @@ def test_extract_preserves_code_blocks(fixtures: Path):
     out = html_static._extract(html)
     # <pre> 블록은 코드라 행 분리 유지가 이상적이지만, 최소한 텍스트는 들어와야
     assert "CREATE INDEX idx ON t(a) INCLUDE (b);" in out
+
+
+def test_extract_preserves_inline_emphasis_in_sentence():
+    """인라인 element(em/strong/code)가 문장 중간에 있을 때 단어별로 잘리지 않아야 한다.
+
+    selectolax의 separator='\\n' 기본 동작이 인라인 element마다 줄바꿈을 만들어
+    PostgreSQL docs·Linux man의 prose가 단어 한 개씩 한 줄로 깨졌던 문제 회귀.
+    """
+    html = (
+        "<html><body><main>"
+        "<p>The <em>quick</em> <strong>brown</strong> <code>fox()</code> jumps.</p>"
+        "</main></body></html>"
+    )
+    out = html_static._extract(html)
+    assert "The quick brown" in out, f"인라인 element 사이 단어가 끊어짐: {out!r}"
+    assert "fox() jumps." in out
+
+
+def test_extract_preserves_pre_block_newlines():
+    """<pre> 블록의 줄바꿈은 보존돼야 (코드 블록은 fenced code로 변환)."""
+    html = (
+        "<html><body><main>"
+        "<p>Example:</p>"
+        "<pre>line1\nline2\nline3</pre>"
+        "<p>After.</p>"
+        "</main></body></html>"
+    )
+    out = html_static._extract(html)
+    assert "line1\nline2\nline3" in out
+    assert "Example:" in out
+    assert "After." in out
+    # 코드 블록 마커 확인
+    assert "```" in out
+
+
+def test_extract_separates_paragraphs():
+    """블록 element는 \\n\\n 단락 구분 보존."""
+    html = (
+        "<html><body><main>"
+        "<p>Para one.</p>"
+        "<p>Para two.</p>"
+        "</main></body></html>"
+    )
+    out = html_static._extract(html)
+    # 두 단락 사이에 빈 줄 (\n\n) 존재
+    assert "Para one." in out and "Para two." in out
+    # Para one과 Para two가 같은 줄에 붙지 않아야
+    assert "Para one. Para two." not in out
