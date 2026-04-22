@@ -1,6 +1,6 @@
 # Spec B 진척
 
-마지막 업데이트: 2026-04-21 (Batch 2 완료 반영)
+마지막 업데이트: 2026-04-23 (Batch 3 완료 반영)
 
 ## Phase 0
 - [x] sources_library.yaml (37 sources)
@@ -15,7 +15,7 @@
 
 - [x] batch 1 (10/10) — Task 11 ✅ (10개 commit + 1 fixup)
 - [x] batch 2 (10/10) — Task 12 ✅ (10개 commit, fixup 0)
-- [ ] batch 3 (0/10) — Task 13
+- [x] batch 3 (10/10) — Task 13 ✅ (10개 commit, fixup 0)
 - [ ] batch 4 (0/10) — Task 14
 - [ ] batch 5 (0/10) — Task 15
 - [ ] batch 6 (0/10) — Task 16
@@ -46,11 +46,23 @@
 | s3/1_2_2_E-R_모델링_이해 | database | done | 84.8 | 17 | 17 | ce7f3ac |
 | s1/1_2_4_TCP_UDP | network | done | 80.2 | 12 | 18 | a325f6e |
 | s2/1_3_1_데이터_입출력 | development | done | 83.4 | 8 | 8+ | 1fa8bdf |
-| (Batch 3~7 대상 49 topics) | — | pending | — | — | — | — |
+| s3/1_2_3_정규화_이해 | database | done | 82.7 | 10 | 13 | 8fc0ed6 |
+| s1/1_2_5_IP_주소_체계 | network | done | 80.2 | 11 | 25 | b3ad85c |
+| s2/1_3_2_파일_입출력 | development | done | 82.1 | 9 | 6 | c186fb5 |
+| s3/1_2_4_데이터_간_관계 | database | done | 80.8 | 9 | 11 | 63fcd01 |
+| s1/1_3_1_개발자_개발환경_구축 | development | done | 81.5 | 9 | 6 | a0d3f58 |
+| s2/1_3_3_예외_처리 | development | done | 83.7 | 8 | 5 | 93b0a51 |
+| s3/1_2_5_데이터_간_제약조건 | database | done | 107.8 | 9 | 6+ | 7d8addc |
+| s1/1_3_2_개발도구_설치 | development | done | 82.3 | 11 | 6 | bb78c34 |
+| s2/1_3_4_프로토타입 | development | done | 81.8 | 8 | 7 | 1fca23c |
+| s3/1_3_1_물리_데이터저장소 | database | done | 80.9 | 13 | 14 | 5197ca0 |
+| (Batch 4~7 대상 39 topics) | — | pending | — | — | — | — |
 
 **Batch 1 메모**: interleave 순서(system → network → development → database)로 10개 생성, 1 fixup. Batch 2부터는 interleaved_order의 다음 인덱스부터.
 
 **Batch 2 메모** (2026-04-21): 10/10 완료, fixup 0. 평균 82 KB, 평균 mermaid 10.4, 평균 sources 11. 모든 파일 invariants 통과(size 80-150KB, mermaid ≥8, 신규 문제 5, verify ✓).
+
+**Batch 3 메모** (2026-04-23): 10/10 완료, fixup 0. 평균 84 KB(s3/1_2_5 제약조건 107.8 KB 최대), 평균 mermaid 9.7, 평균 sources 10. posix_threads(9699919799) 404 1건 — 해당 topic(s2/1_3_3)은 나머지 5 source로 진행 성공.
 
 ## Fixup queue
 - (SPEC_B_fixup_queue.md 참조)
