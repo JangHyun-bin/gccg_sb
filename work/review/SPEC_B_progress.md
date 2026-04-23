@@ -1,6 +1,6 @@
 # Spec B 진척
 
-마지막 업데이트: 2026-04-23 (Batch 5 완료 반영)
+마지막 업데이트: 2026-04-23 (Batch 6 완료 반영)
 
 ## Phase 0
 - [x] sources_library.yaml (37 sources)
@@ -18,7 +18,7 @@
 - [x] batch 3 (10/10) — Task 13 ✅ (10개 commit, fixup 0)
 - [x] batch 4 (10/10) — Task 14 ✅ (10개 commit, fixup 0)
 - [x] batch 5 (10/10) — Task 15 ✅ (10개 commit, fixup 0)
-- [ ] batch 6 (0/10) — Task 16
+- [x] batch 6 (10/10) — Task 16 ✅ (10개 commit, fixup 0)
 - [ ] batch 7 (0/9) — Task 17
 
 ## Per-topic 상태 (70)
@@ -76,7 +76,17 @@
 | s3/2_2_2_조인_서브쿼리 | database | done | 83.2 | 10 | 9 | 766e881 |
 | s1/3_1_1_통합개발환경_IDE_도구_활용 | development | done | 83.0 | 8 | 6+ | e52cae7 |
 | s2/2_3_1_UI_프레임워크 | development | done | 84.8 | 9 | 17 | b4b2d9a |
-| (Batch 6~7 대상 19 topics) | — | pending | — | — | — | — |
+| s3/2_2_3_뷰 | database | done | 82.0 | 8 | 11 | 94db016 |
+| s1/3_1_2_프로그램_디버깅 | development | done | 80.1 | 9 | 14 | 5a047c3 |
+| s2/2_3_2_HTML_CSS_JAVASCRIPT | development | done | 80.6 | 8 | 12 | 58d5e5c |
+| s3/2_2_4_인덱스 | database | done | 100.7 | 9 | 11 | 5e8bac6 |
+| s1/3_1_3_단위테스트 | development | done | 88.0 | 9 | 6 | 0196387 |
+| s2/2_4_1_보안_취약성_개념 | development | done | 80.8 | 10 | 18 | 9412334 |
+| s3/3_3_1_프로시저_이해 | database | done | 86.0 | 9 | 10+ | 7537eb2 |
+| s1/3_1_4_통합테스트 | development | done | 94.7 | 10 | 25+ | 309130a |
+| s2/2_4_2_API | development | done | 83.5 | 9 | 21 | 3665b29 |
+| s3/3_3_2_프로시저_오류처리_이해 | database | done | 81.3 | 9 | 6 | fa35bfe |
+| (Batch 7 대상 9 topics) | — | pending | — | — | — | — |
 
 **Batch 1 메모**: interleave 순서(system → network → development → database)로 10개 생성, 1 fixup. Batch 2부터는 interleaved_order의 다음 인덱스부터.
 
@@ -87,6 +97,8 @@
 **Batch 4 메모** (2026-04-23): 10/10 완료, fixup 0. 평균 88 KB, 평균 mermaid 9.4, 평균 sources 9. owasp_top10 redirect(실내용 없음) 건 — s3/2_1_3_DCL, s1/2_1_2_아키텍처 두 topic에서 제외하고 5 source로 진행. 2026-04-21 DOCKER_HUB API rate limit 이슈 없음.
 
 **Batch 5 메모** (2026-04-23): 10/10 완료, fixup 0. 평균 82 KB, 평균 mermaid 9.4, 평균 sources 10. posix_threads(9699919799) 404 2건 — s1/2_2_1_OOP·s1/2_2_2_디자인패턴 두 topic에서 제외하고 5 source로 진행.
+
+**Batch 6 메모** (2026-04-23): 10/10 완료, fixup 0. 평균 86 KB, 평균 mermaid 9, 평균 sources 13. owasp_top10 redirect 이슈 s2/2_4_1·s2/2_4_2에서 5 source로 우회, posix_threads 404 s1/3_1_2에서 5 source로 우회. 중간 subagent 1건 stream timeout — 재시도 성공.
 
 ## Fixup queue
 - (SPEC_B_fixup_queue.md 참조)
