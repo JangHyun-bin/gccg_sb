@@ -734,6 +734,519 @@ HAVING AVG(salary + COALESCE(bonus, 0)) >= 3500000
 
 ---
 
+## 9. 부록: 외부 권위자료 통합 (L3 보강)
+
+본 부록은 §1~§8 본문에서 다룬 DML(Data Manipulation Language, 데이터 조작어)의 개념과 구문을 **PostgreSQL 18 공식 매뉴얼**, **GeeksforGeeks DBMS·SQL 튜토리얼**, **TTA 정보통신용어사전** 등 외부 권위자료와 교차·확장한다. 정처산기 필기 출제기준은 SELECT 처리 순서, WHERE·GROUP BY·HAVING 구분, COUNT/SUM/AVG 와 NULL, DELETE vs TRUNCATE 같은 "표면 규칙"을 묻지만, 실무에서 같은 DML 을 빠르고 안전하게 쓰려면 **질의 계획(query plan)**, **인덱스 선택(index selection)**, **집합 지향 사고(set-oriented thinking)** 라는 한 층 아래의 메커니즘을 이해해야 한다. 본 §9 는 이 한 층 아래를 공식 출처 기반으로 채운다.
+
+---
+
+### 9.1. 외부 공식 문서 발췌·번역
+
+다음 네 블록은 PostgreSQL 18 공식 매뉴얼(Chapter 11 Indexes, Chapter 14 Using EXPLAIN), GeeksforGeeks DBMS 개요, TTA 용어사전에서 본 주제와 직접 관련된 부분을 발췌·번역한 것이다. 모두 원문 인용과 출처 URL 을 남긴다.
+
+#### 9.1.1. PostgreSQL Manual — 질의 계획의 구조 (Ch 14.1.1 Using EXPLAIN)
+
+> **PostgreSQL 18 Manual — 14.1.1. EXPLAIN Basics** (PostgreSQL 18 docs Ch 14.1.1 발췌·번역)
+>
+> "질의 계획(query plan)의 구조는 **계획 노드(plan node)의 트리**이다. 트리의 맨 아래 노드들은 **스캔 노드(scan node)** 로, 테이블에서 원시 행(raw row)을 반환한다. 스캔 노드는 테이블 접근 방식에 따라 종류가 다른데, 순차 스캔(sequential scan), 인덱스 스캔(index scan), 비트맵 인덱스 스캔(bitmap index scan) 등이 존재한다. 질의가 조인·집계·정렬 등 추가 연산을 요구하면, 스캔 노드 위에 해당 연산을 수행하는 노드들이 더 올라간다. EXPLAIN 의 출력은 계획 트리의 각 노드당 한 줄을 보여 주며, 노드 유형과 함께 해당 노드 실행에 대한 **비용 추정(cost estimate)** 을 포함한다. 최상위 노드 요약 라인이 담은 **추정 총 비용(estimated total cost)** 이 바로 플래너가 최소화하려는 값이다."
+>
+> *원문: "The structure of a query plan is a tree of plan nodes. Nodes at the bottom level of the tree are scan nodes: they return raw rows from a table. ... The very first line (the summary line for the topmost node) has the estimated total execution cost for the plan; it is this number that the planner seeks to minimize."*
+>
+> 출처: [PostgreSQL 18 Manual Ch 14.1.1 Using EXPLAIN — Basics](https://www.postgresql.org/docs/current/using-explain.html)
+
+SELECT·UPDATE·DELETE·MERGE 모두 내부적으로는 위와 같은 트리형 질의 계획으로 컴파일된다. 본 §9.4.1 의 Mermaid 다이어그램에서 이 구조를 시각화한다.
+
+#### 9.1.2. PostgreSQL Manual — EXPLAIN ANALYZE 와 DML 수행 (Ch 14.1.2)
+
+> **PostgreSQL 18 Manual — 14.1.2. EXPLAIN ANALYZE** (PostgreSQL 18 docs Ch 14.1.2 발췌·번역)
+>
+> "질의가 INSERT, UPDATE, DELETE, MERGE 명령일 때, **테이블 변경의 실제 작업은 최상위 Insert / Update / Delete / Merge 계획 노드가 수행한다**. 그 아래 계획 노드들은 이전 행을 찾거나 새 데이터를 계산하는 역할만 한다. 예를 들어 `BEGIN; EXPLAIN ANALYZE UPDATE tenk1 SET hundred = hundred + 1 WHERE unique1 < 100; ROLLBACK;` 의 출력에서 우리는 이미 본 것과 같은 비트맵 테이블 스캔(bitmap table scan)이 수행되고, 그 출력이 갱신된 행을 저장하는 Update 노드로 공급되는 것을 확인한다. 주목할 점은 데이터를 변경하는 노드가 상당한 실행 시간을 소비할 수 있음에도, **플래너는 비용 추정에 해당 작업을 현재 반영하지 않는다**는 것이다. 모든 올바른 질의 계획이 같은 작업을 해야 하므로 계획 결정에 영향을 주지 않기 때문이다."
+>
+> *원문: "As seen in this example, when the query is an INSERT, UPDATE, DELETE, or MERGE command, the actual work of applying the table changes is done by a top-level Insert, Update, Delete, or Merge plan node. The plan nodes underneath this node perform the work of locating the old rows and/or computing the new data."*
+>
+> 출처: [PostgreSQL 18 Manual Ch 14.1.2 EXPLAIN ANALYZE](https://www.postgresql.org/docs/current/using-explain.html)
+
+이 발췌는 §5.5·§5.6 에서 본문이 설명한 UPDATE·DELETE 의 "대상 행 식별 → 잠금 → 변경" 단계가 옵티마이저 관점에서 **두 층(스캔 서브플랜 + Modify 노드)** 으로 나뉘어 표현됨을 공식 문서로 재확인한 것이다. 트랜잭션 내에서 `EXPLAIN ANALYZE UPDATE ... ; ROLLBACK;` 기법은 운영 DB 에서 대량 UPDATE 의 실제 영향 범위를 **롤백 가능하게 관찰**하는 실전 도구로 자주 쓰인다.
+
+#### 9.1.3. PostgreSQL Manual — 인덱스 종류 (Ch 11.2 Index Types)
+
+> **PostgreSQL 18 Manual — 11.2. Index Types** (PostgreSQL 18 docs Ch 11.2 발췌·번역)
+>
+> "PostgreSQL 은 **B-tree, Hash, GiST, SP-GiST, GIN, BRIN** 등 여러 인덱스 유형과 확장인 bloom 을 제공한다. 각 인덱스 유형은 서로 다른 알고리즘을 사용하며 서로 다른 종류의 인덱싱 가능한 조건절(indexable clause)에 적합하다. 기본적으로 `CREATE INDEX` 명령은 가장 흔한 상황에 맞는 B-tree 인덱스를 생성한다. 다른 인덱스 유형은 `USING 인덱스유형` 키워드를 적어 선택한다. B-tree 는 **정렬 가능한 데이터에 대한 등호 및 범위 질의(equality and range queries)** 를 처리할 수 있으며, PostgreSQL 플래너는 인덱스 컬럼이 `<, <=, =, >=, >` 중 하나의 비교에 관여할 때마다 B-tree 인덱스 사용을 고려한다. BETWEEN 과 IN 같은 이들의 조합 또한 B-tree 인덱스 검색으로 구현 가능하다."
+>
+> *원문: "PostgreSQL provides several index types: B-tree, Hash, GiST, SP-GiST, GIN, BRIN, and the extension bloom. ... B-trees can handle equality and range queries on data that can be sorted into some ordering. In particular, the PostgreSQL query planner will consider using a B-tree index whenever an indexed column is involved in a comparison using one of these operators: < <= = >= >."*
+>
+> 출처: [PostgreSQL 18 Manual Ch 11.2 Index Types](https://www.postgresql.org/docs/current/indexes-types.html)
+
+본문 §6.2 의 "WHERE 조건의 컬럼에 인덱스가 있으면 옵티마이저가 인덱스 스캔을 선택할 수 있다"는 서술은 공식 문서에서 더 엄밀하게 "B-tree 는 `<, <=, =, >=, >` 와 그 조합(BETWEEN·IN)만 지원한다"로 한정된다. `LIKE '%foo'` 처럼 선두 와일드카드는 B-tree 로 가속할 수 없는 이유도 이 인덱스 비교 규칙에서 온다.
+
+#### 9.1.4. GeeksforGeeks — DBMS 언어 분류 재확인
+
+> **GeeksforGeeks — Introduction of DBMS** (gfg DBMS 튜토리얼 발췌·번역)
+>
+> "데이터베이스와 상호작용하기 위해 사용되는 **데이터베이스 언어(database language)** 는 각기 고유한 역할을 가지며 다음과 같이 구분된다. **DDL(Data Definition Language)** 은 스키마 정의를 담당하며 CREATE·ALTER·DROP·TRUNCATE 를 포함한다. **DML(Data Manipulation Language)** 은 데이터 조작을 담당하며 INSERT·UPDATE·DELETE·MERGE·CALL·EXPLAIN PLAN·LOCK TABLE 을 포함한다. **DCL(Data Control Language)** 은 접근 권한을 관리하며 GRANT·REVOKE 를 포함한다. **TCL(Transaction Control Language)** 은 트랜잭션 일관성을 제어하며 COMMIT·ROLLBACK·SAVEPOINT 를 포함한다. **DQL(Data Query Language)** 은 데이터를 변경하지 않고 조회만 하는 SELECT 를 별도 분류로 두는 관례로, 본질적으로는 DML 의 부분 집합이다."
+>
+> *원문: "DML: INSERT — insert data into a table, UPDATE — updates existing data within a table, DELETE — Delete all records from a database table, MERGE — UPSERT operation (insert or update), CALL — call a PL/SQL or Java subprogram, EXPLAIN PLAN — interpretation of the data access path, LOCK TABLE — concurrency Control."*
+>
+> 출처: [GeeksforGeeks — Introduction of DBMS](https://www.geeksforgeeks.org/introduction-of-dbms-database-management-system-set-1/)
+
+여기서 주목할 점은 **EXPLAIN PLAN 과 LOCK TABLE 도 DML 로 분류하는 관례**가 있다는 것이다. 정처산기 출제기준은 DML 의 핵심 4~5 문(SELECT·INSERT·UPDATE·DELETE·MERGE)만 다루지만, 학술·벤더 문서는 접근 경로 해석(EXPLAIN)과 동시성 제어(LOCK TABLE)까지 DML 범주에 포함시킨다. 이 확장 정의가 §9.4.1·§9.5.1 의 옵티마이저 논의와 연결된다.
+
+#### 9.1.5. TTA — DML 공식 정의
+
+> **TTA 정보통신용어사전 — 데이터 조작 처리 언어 (Data Manipulation Language, DML)** (word_seq 040397-1 발췌)
+>
+> "데이터베이스에 저장된 자료를 **검색, 삽입, 삭제, 갱신, 재구성**하기 위해 사용되는 언어. 크게 응용 프로그램을 작성하는 **호스트 언어(host language)** 에 포함되어 사용되는 것과, 사용자가 대화식으로 단말기를 통해 직접 사용하는 것으로 구별할 수 있다. 전자를 **데이터 종속 언어(data sublanguage)** 라 하고 후자를 **질의 언어(query language)** 라 한다."
+>
+> *원문 출처: terms.tta.or.kr, word_seq 040397-1*
+>
+> 출처: [TTA 정보통신용어사전 — DML](https://terms.tta.or.kr/)
+
+TTA 의 "호스트 언어 내장 DML(embedded DML) vs 대화식 질의 언어(interactive query language)" 구분은 오늘날 **Prepared Statement(내장 DML)** 와 **psql·SQL*Plus 대화 세션(interactive)** 의 기원이 되는 고전적 분류이다. ORM(Object-Relational Mapping)은 내장 DML 의 최신 형태로 볼 수 있다.
+
+---
+
+### 9.2. ANSI / ISO SQL 표준 단원
+
+SQL 의 DML 구문은 단일 벤더의 발명이 아니라 **ANSI(American National Standards Institute) / ISO(International Organization for Standardization)** 표준으로 정립된 결과이다. 본 단원은 SQL 표준의 진화와 DML 관련 주요 추가 기능을 정리한다.
+
+**SQL 표준의 진화** — 최초 표준 **SQL-86**(ISO 9075:1987)은 Codd 의 관계 대수를 기반으로 한 초기 SQL 을 성문화했으며 SELECT·INSERT·UPDATE·DELETE 의 기본 구문을 규정했다. 이어 **SQL-89** 는 참조 무결성(referential integrity) 제약을 도입했고, **SQL-92**(ISO/IEC 9075:1992)는 DML 의 중추인 **외부 조인(OUTER JOIN)**, **CASE 식**, **INFORMATION_SCHEMA**, **문자열 함수(UPPER/LOWER/SUBSTRING/TRIM)** 를 표준화했다. 본문 §5.1 과 §5.8 이 다루는 대부분의 문법은 SQL-92 에서 확정된 것이다.
+
+**SQL:1999**(흔히 SQL3)는 DML 에 세 가지 중요한 추가를 가져왔다. 첫째, **재귀 공통 테이블 표현식(recursive WITH, CTE)** 이 도입되어 계층 구조(조직도·BOM) 를 집합 지향으로 순회할 수 있게 되었다. 둘째, **트리거(trigger)** 가 표준에 편입되어 BEFORE/AFTER INSERT·UPDATE·DELETE 훅을 선언적으로 걸 수 있게 되었다. 셋째, **사용자 정의 타입(UDT)** 과 **배열(ARRAY)** 이 추가되어 1NF 의 원자성 제약을 완화한 확장 관계 모델이 표준화되었다.
+
+**SQL:2003**(ISO/IEC 9075:2003)은 현대 DML 의 분수령이다. 첫째, **윈도우 함수(window function, OVER 절)** 가 표준화되어 `ROW_NUMBER()`, `RANK()`, `DENSE_RANK()`, `LAG()`, `LEAD()`, `SUM() OVER(PARTITION BY ...)` 같은 분석 함수가 집합 연산의 일부가 되었다. 둘째, **MERGE 문**(§5.7 참고)이 도입되어 UPSERT 시맨틱을 표준 구문으로 표현할 수 있게 되었다. 셋째, **SQL/XML** 이 표준에 편입되어 관계형과 계층형을 오가는 브리지가 마련되었다. 본문 §5.7 에서 언급한 MERGE 는 이때 표준이 되었고, PostgreSQL 은 15 버전부터 표준 MERGE 를 공식 지원한다.
+
+**SQL:2008 / SQL:2011 / SQL:2016** — SQL:2008 은 **FETCH FIRST n ROWS ONLY**, **ORDER BY ... NULLS FIRST/LAST**, **INSTEAD OF 트리거**를 표준화했다. 본문 §5.2 의 "표준 SQL:2008 : FETCH FIRST ... ROWS ONLY" 가 바로 이 버전 기준이다. SQL:2011 은 **시간 테이블(temporal table, SYSTEM/APPLICATION VERSIONING)** 을 도입해 "시간 여행 질의" 를 표준화했다. SQL:2016 은 **JSON 데이터타입과 JSON_TABLE / JSON_EXISTS / JSON_VALUE / JSON_QUERY** 를 편입했고, **행 패턴 매칭(MATCH_RECOGNIZE, row pattern recognition)** 을 추가해 이벤트 시계열을 SQL 에서 직접 다룰 수 있게 했다. SQL:2023 은 **멀티셋(multiset) 개선**과 **속성 그래프 질의(Property Graph Query, GQL 과의 상호운용)** 을 예고하고 있다.
+
+**표준 vs 벤더 확장** — 표준이 존재함에도 각 벤더는 고유 절차형 확장을 제공한다. Oracle 의 **PL/SQL**, Microsoft SQL Server 의 **T-SQL**, PostgreSQL 의 **PL/pgSQL**, MySQL 의 **저장 프로그램(Stored Program)** 이 대표적이다. 이들은 공통적으로 DML 에 **제어 흐름(IF/LOOP/WHILE)**, **예외 처리(EXCEPTION/TRY-CATCH)**, **트랜잭션 조작** 을 추가한다. 절차형 확장은 단일 서버에서 완결되는 배치·트리거 로직을 작성할 때 강력하지만, DBMS 간 이식성을 해치므로 현대 실무는 **표준 SQL + 애플리케이션 계층 로직** 조합을 선호한다.
+
+**ACID 트랜잭션 모델** — DML 은 **트랜잭션(transaction)** 단위로 실행되며, ANSI SQL 은 네 가지 **격리 수준(isolation level)** 을 정의한다: `READ UNCOMMITTED`, `READ COMMITTED`, `REPEATABLE READ`, `SERIALIZABLE`. E. F. Codd 가 1970년 "A Relational Model of Data for Large Shared Data Banks" 에서 제시한 관계 모델은 동시성을 명시적으로 다루지 않았으나, 1981년 Gray 의 "The Transaction Concept" 가 **ACID(Atomicity, Consistency, Isolation, Durability)** 원리를 정립했고, ANSI SQL-92 가 이를 격리 수준으로 표준화했다. 본 세세항목은 DML 자체를 다루므로 트랜잭션 세부는 [TCL(Transaction Control Language)](2_1_4_TCL_Transaction_Control_Language.md) 에 위임하지만, 모든 DML 의 결과는 트랜잭션 의미론과 격리 수준에 의해 최종 가시성이 결정된다는 점을 기억해야 한다.
+
+---
+
+### 9.3. DML 문·DBMS·인덱스·격리 수준 비교 표
+
+본 단원은 본문 §4 의 분류표를 네 개의 축(DML 문 비교 / DBMS 문법 방언 / 인덱스 종류 / 격리 수준)으로 심화·확장한다. 모든 출처를 명시한다.
+
+#### 9.3.1. SELECT · INSERT · UPDATE · DELETE · MERGE 상세 비교
+
+본문 §4.1 의 기본 분류표를 **트랜잭션 로그 양, 대상 행 식별 방식, 잠금(lock) 수준, 복제 영향** 축으로 확장한다.
+
+| 축 | SELECT | INSERT | UPDATE | DELETE | MERGE |
+|---|---|---|---|---|---|
+| 로그 기록량 | 0 (읽기 전용) | 신규 행 × | Before/After 이미지 × 행수 | Before 이미지 × 행수 | INSERT+UPDATE 합산 |
+| 대상 행 식별 | WHERE 스캔/인덱스 | 해당 없음 | WHERE 스캔/인덱스 | WHERE 스캔/인덱스 | ON 조건 스캔 |
+| 기본 잠금 수준 | `SHARE` 또는 MVCC snapshot | 새 행 `EXCLUSIVE` | 대상 행 `EXCLUSIVE` | 대상 행 `EXCLUSIVE` | 대상+신규 `EXCLUSIVE` |
+| 트랜잭션 롤백 | N/A | 가능 | 가능 | 가능 | 가능 |
+| 복제 전파 | 없음 | INSERT 이벤트 | UPDATE 이벤트 | DELETE 이벤트 | INSERT+UPDATE 이벤트 |
+| 트리거 발동 | 없음(SELECT 트리거는 비표준) | BEFORE/AFTER INSERT | BEFORE/AFTER UPDATE | BEFORE/AFTER DELETE | WHEN MATCHED/NOT MATCHED |
+
+출처: [PostgreSQL 18 Manual Ch 14.1.2](https://www.postgresql.org/docs/current/using-explain.html) + [GeeksforGeeks DBMS 언어 분류](https://www.geeksforgeeks.org/introduction-of-dbms-database-management-system-set-1/). SELECT 의 잠금 수준은 기본이 MVCC(Multi-Version Concurrency Control) 스냅숏 읽기이지만 `FOR UPDATE` / `FOR SHARE` 절로 명시적 잠금도 가능하다.
+
+#### 9.3.2. PostgreSQL vs Oracle vs MySQL — DML 방언 비교
+
+동일한 DML 목적을 각 벤더가 어떻게 표현하는지 비교한다. 정처산기 시험은 주로 ANSI 표준 구문을 묻지만, 실무에서는 벤더 방언을 혼동하지 않는 것이 중요하다.
+
+| DML 기능 | PostgreSQL 18 | Oracle 19c/21c | MySQL 8.x |
+|---|---|---|---|
+| 상위 N 행 | `LIMIT n` / `FETCH FIRST n ROWS ONLY` | `FETCH FIRST n ROWS ONLY` (12c+), `ROWNUM <= n` (legacy) | `LIMIT n` |
+| UPSERT | `INSERT ... ON CONFLICT (key) DO UPDATE SET ...` + `MERGE` (15+) | `MERGE INTO ... USING ... WHEN MATCHED/NOT MATCHED` | `INSERT ... ON DUPLICATE KEY UPDATE` |
+| RETURNING | `INSERT/UPDATE/DELETE ... RETURNING col, ...` | `INSERT/UPDATE/DELETE ... RETURNING ... INTO :var` (PL/SQL) | (미지원, `SELECT LAST_INSERT_ID()`) |
+| UPDATE JOIN | `UPDATE a SET ... FROM b WHERE a.id = b.id` | `UPDATE (SELECT ... JOIN ...) SET ...` 또는 MERGE | `UPDATE a JOIN b ON a.id = b.id SET ...` |
+| DELETE JOIN | `DELETE FROM a USING b WHERE a.id = b.id` | `DELETE FROM (SELECT ... JOIN ...)` 또는 `DELETE ... WHERE EXISTS (...)` | `DELETE a FROM a JOIN b ON a.id = b.id` |
+| 시퀀스 | `SERIAL` / `BIGSERIAL` / `GENERATED AS IDENTITY` | `SEQUENCE` + `seq.NEXTVAL` + `GENERATED AS IDENTITY` (12c+) | `AUTO_INCREMENT` |
+| NULL 처리 | `COALESCE` (표준), `||` 결합 시 NULL | `NVL`, `NVL2`, `DECODE`, `||` 결합 시 NULL 을 빈 문자열로 취급 | `IFNULL`, `COALESCE` |
+| 현재 시각 | `NOW()`, `CURRENT_TIMESTAMP` | `SYSDATE`, `SYSTIMESTAMP`, `CURRENT_TIMESTAMP` | `NOW()`, `CURRENT_TIMESTAMP` |
+
+출처: [PostgreSQL 18 Manual](https://www.postgresql.org/docs/current/), [GeeksforGeeks SQL Tutorial](https://www.geeksforgeeks.org/sql-tutorial/). Oracle 의 `||` 연산자가 NULL 을 빈 문자열로 취급하는 동작은 **표준 SQL 과 다른 Oracle 고유 예외**로, 이식성을 해치므로 주의해야 한다.
+
+#### 9.3.3. PostgreSQL 인덱스 종류 비교 (B-tree / Hash / GiST / SP-GiST / GIN / BRIN)
+
+PostgreSQL Manual Ch 11.2 를 기반으로, DML 의 WHERE 절이 어느 인덱스로 가속되는지 정리한다. 실무에서 "어떤 인덱스를 만들 것인가" 는 DML 성능의 핵심 결정이다.
+
+| 인덱스 유형 | 지원 연산자 | 주 용도 | 특징 |
+|---|---|---|---|
+| **B-tree** | `<`, `<=`, `=`, `>=`, `>`, `BETWEEN`, `IN`, `LIKE 'foo%'` (prefix) | 범용·기본 | 기본값, 정렬 가능한 데이터의 등호·범위 질의 |
+| **Hash** | `=` 만 | 등호 전용 | 32-bit 해시 코드, 범위 질의 불가 |
+| **GiST** | 공간·기하 연산자 (`<<`, `@>`, `<@`, `&&` 등) | 2D 공간·전문 검색 | 인프라(framework), 연산자 클래스로 확장, 최근접 이웃 검색 지원 |
+| **SP-GiST** | quadtree/k-d tree/trie 연산자 | 비균형 트리 구조 | 공간 파티션 분할, IP·URL 같은 계층형 텍스트 |
+| **GIN** | `<@`, `@>`, `=`, `&&` (배열), 전문 검색 `@@` | 다중 값 컨테이너 | **역색인(inverted index)**, 배열·JSONB·tsvector |
+| **BRIN** | `<`, `<=`, `=`, `>=`, `>` | 물리 순서 상관 큰 테이블 | **블록 범위 요약**, 시계열·로그처럼 데이터가 물리 순서로 쌓이는 경우 |
+
+출처: [PostgreSQL 18 Manual Ch 11.2 Index Types](https://www.postgresql.org/docs/current/indexes-types.html). "LIKE '%foo'" (선두 와일드카드) 는 B-tree 로 가속되지 않지만 `pg_trgm` 확장 + GIN 인덱스로는 가속 가능하다. 전문 검색은 `to_tsvector` + GIN 이 표준 패턴이다.
+
+#### 9.3.4. ANSI SQL 격리 수준 (Isolation Level) 비교
+
+DML 의 동시 실행에서 어떤 **이상 현상(anomaly)** 이 허용되는지를 네 단계로 정의한다.
+
+| 격리 수준 | Dirty Read | Non-Repeatable Read | Phantom Read | Serialization Anomaly |
+|---|:---:|:---:|:---:|:---:|
+| `READ UNCOMMITTED` | 허용 | 허용 | 허용 | 허용 |
+| `READ COMMITTED` | 금지 | 허용 | 허용 | 허용 |
+| `REPEATABLE READ` | 금지 | 금지 | 허용 (표준) / 금지 (PostgreSQL MVCC) | 허용 |
+| `SERIALIZABLE` | 금지 | 금지 | 금지 | 금지 |
+
+출처: ANSI SQL:1992 Section 4.28, 재정의는 Berenson et al. "A Critique of ANSI SQL Isolation Levels" (SIGMOD 1995). PostgreSQL 의 `REPEATABLE READ` 는 MVCC 스냅숏 기반이므로 표준보다 강하게 **팬텀 리드(phantom read)** 까지 방지한다. MySQL InnoDB 의 기본 격리 수준은 `REPEATABLE READ`, PostgreSQL·Oracle 의 기본은 `READ COMMITTED` 이다. 정처산기 시험은 격리 수준 네 이름과 각 레벨에서 **어떤 이상이 방지되는가** 를 묻는 선지를 자주 낸다.
+
+---
+
+### 9.4. 신규 Mermaid 다이어그램
+
+본 단원은 본문 §3 의 두 다이어그램(SELECT 실행 순서, UPDATE 트랜잭션 시퀀스)을 보완해 **질의 계획 구조, 인덱스 스캔 의사결정, MVCC 스냅숏, MERGE 제어 흐름, 페이지네이션 방식 비교** 다섯 개를 추가한다. 모든 라벨은 큰따옴표로 감쌌다.
+
+#### 9.4.1. PostgreSQL EXPLAIN 질의 계획 트리 구조
+
+아래 다이어그램은 [PostgreSQL 18 Manual Ch 14.1.1](https://www.postgresql.org/docs/current/using-explain.html) 의 "query plan is a tree of plan nodes" 를 한국어로 시각화한 것이다. DML(특히 SELECT·JOIN·UPDATE·DELETE) 이 실제로 어떻게 실행 트리로 컴파일되는지 보여 준다.
+
+```mermaid
+flowchart TD
+    SQL["SELECT/UPDATE/DELETE/MERGE 쿼리 텍스트"] --> Parser["파서(Parser)<br/>구문·의미 분석, 파스 트리 생성"]
+    Parser --> Rewriter["재작성기(Rewriter)<br/>뷰·규칙 확장"]
+    Rewriter --> Planner["플래너/옵티마이저(Planner)<br/>비용 기반 탐색 — 최소 비용 트리 선택"]
+    Planner --> PlanTree["계획 트리(Plan Tree)<br/>노드별 (startup cost..total cost rows width)"]
+
+    PlanTree --> Top["최상위 노드(Top Node)<br/>예: Nested Loop / Hash Join / Update / Delete"]
+    Top --> Upper1["상위 연산 노드<br/>Sort, Aggregate, Limit, Materialize"]
+    Upper1 --> Scan1["스캔 노드(Scan Node) A<br/>Seq Scan / Index Scan / Bitmap Heap Scan"]
+    Top --> Upper2["상위 연산 노드<br/>Hash, GroupAggregate"]
+    Upper2 --> Scan2["스캔 노드(Scan Node) B<br/>Index Only Scan / Bitmap Index Scan"]
+
+    PlanTree --> Executor["실행기(Executor)<br/>Volcano 모델, 노드별 next() 호출"]
+    Executor --> Result["결과 집합 또는 변경된 행수"]
+```
+
+이 구조는 본문 §3.1 의 "논리적 실행 순서" 가 옵티마이저에 의해 **물리적 계획 트리** 로 변환된 결과임을 보여 준다. FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT 의 논리 순서는 "결과가 같아야 한다" 는 의미 조건일 뿐, 실제 실행 순서는 플래너가 비용 기반으로 재배열한다.
+
+#### 9.4.2. WHERE 조건 → 인덱스 스캔 의사결정 트리
+
+[PostgreSQL 18 Manual Ch 11.2 Index Types](https://www.postgresql.org/docs/current/indexes-types.html) 와 Ch 14.1.1 의 예제("`WHERE unique1 < 100` → Bitmap Heap Scan", "`WHERE unique1 = 42` → Index Scan", "`WHERE unique1 < 7000` → Seq Scan")를 기반으로, **플래너가 어떤 스캔 방식을 선택하는가**를 도식화했다.
+
+```mermaid
+flowchart TD
+    Start(["WHERE 조건 + 인덱스 조합"]) --> HasIdx{"WHERE 컬럼에<br/>사용 가능 인덱스?"}
+    HasIdx -- "아니오" --> SeqScan["Seq Scan<br/>모든 페이지 읽기 — 소형 테이블 또는 고선택성 결여"]
+    HasIdx -- "예" --> Selectivity{"선택도(selectivity) 평가<br/>예상 출력 행수 / 전체 행수"}
+
+    Selectivity -- "> 약 10% (고비선택)" --> SeqScan2["Seq Scan 선호<br/>전체 스캔이 인덱스 스캔보다 저렴"]
+    Selectivity -- "1% ~ 10%" --> BitmapScan["Bitmap Heap Scan<br/>Bitmap Index Scan 으로 페이지 비트맵 생성 후 일괄 힙 페치"]
+    Selectivity -- "< 1% (고선택성)" --> IdxType{"인덱스 유형?"}
+
+    IdxType -- "B-tree + 등호/범위" --> IndexScan["Index Scan<br/>cost=0.29..8.30 rows=1 (단일 행 페치)"]
+    IdxType -- "B-tree + ORDER BY 일치" --> IndexScanOrder["Index Scan (정렬 유지)<br/>추가 Sort 노드 불필요"]
+    IdxType -- "B-tree + 인덱스만으로 답 완성" --> IndexOnlyScan["Index Only Scan<br/>Heap Fetches: 0 — 테이블 방문 없음"]
+    IdxType -- "GIN / GiST (배열·공간)" --> SpecialScan["Bitmap Index Scan (GIN/GiST)<br/>lossy recheck 가능"]
+
+    SeqScan --> Output["실행 계획 확정"]
+    SeqScan2 --> Output
+    BitmapScan --> Output
+    IndexScan --> Output
+    IndexScanOrder --> Output
+    IndexOnlyScan --> Output
+    SpecialScan --> Output
+```
+
+이 의사결정 트리는 왜 `WHERE unique1 < 7000` (70% 선택도)는 Seq Scan 이 되고, `WHERE unique1 < 100` (1% 선택도)은 Bitmap Heap Scan 이 되며, `WHERE unique1 = 42` (단일 행)은 Index Scan 이 되는지를 설명한다. 본문 §6.2 의 "인덱스가 있어도 옵티마이저가 고를 수 있는가" 문제의 근거가 여기 있다.
+
+#### 9.4.3. MVCC 스냅숏 — 동시 SELECT / UPDATE 의 격리
+
+PostgreSQL·Oracle 이 채택한 **MVCC(Multi-Version Concurrency Control)** 를 시퀀스 다이어그램으로 그린다. DML 의 동시 실행이 어떻게 **읽기-쓰기 차단 없이(non-blocking)** 격리되는지 보여 준다.
+
+```mermaid
+sequenceDiagram
+    participant T1 as "트랜잭션 T1 (읽기)"
+    participant T2 as "트랜잭션 T2 (쓰기)"
+    participant MVCC as "MVCC 버전 저장소"
+    participant Data as "테이블 데이터 페이지"
+
+    T1->>MVCC: "BEGIN TRANSACTION — 스냅숏 S1 획득 (xmin=100)"
+    T1->>Data: "SELECT * FROM emp WHERE id=7"
+    Data-->>T1: "version V1 (xmin=80, xmax=∞)"
+
+    T2->>MVCC: "BEGIN TRANSACTION — 스냅숏 S2 획득 (xmin=101)"
+    T2->>Data: "UPDATE emp SET salary=5000 WHERE id=7"
+    Data->>MVCC: "V1 을 xmax=101 로 마크"
+    Data->>MVCC: "V2 생성 (xmin=101, xmax=∞) — 새 버전 행"
+    T2->>MVCC: "COMMIT"
+
+    T1->>Data: "SELECT * FROM emp WHERE id=7 (동일 트랜잭션 내 재조회)"
+    Note over T1,Data: "T1 은 S1 스냅숏을 계속 사용 — xmin=80 행이 여전히 가시"
+    Data-->>T1: "version V1 (여전히 xmin=80) — REPEATABLE READ 보장"
+
+    T1->>MVCC: "COMMIT"
+    MVCC->>Data: "VACUUM 이 V1 을 dead tuple 로 정리"
+```
+
+MVCC 의 핵심은 **쓰기가 읽기를 차단하지 않고, 읽기가 쓰기를 차단하지 않는다(writers don't block readers, readers don't block writers)** 는 점이다. T2 의 UPDATE 는 새 버전(V2)을 만들 뿐, T1 이 이미 보고 있는 V1 을 지우지 않는다. 이 설계가 PostgreSQL 의 `REPEATABLE READ` 가 표준보다 강해 팬텀 리드까지 방지하는 근거다. 자세한 MVCC 원리는 §9.5.1 에서 이어진다.
+
+#### 9.4.4. MERGE 문의 제어 흐름
+
+[SQL:2003 MERGE 표준](https://www.iso.org/standard/34132.html) 과 본문 §5.7 의 `MERGE INTO ... USING ... WHEN MATCHED/NOT MATCHED` 를 흐름도로 표현한다.
+
+```mermaid
+flowchart TD
+    Start(["MERGE 문 시작"]) --> Target["타깃 테이블(Target) 식별<br/>MERGE INTO emp_target t"]
+    Target --> Source["소스 테이블/서브쿼리(Source) 준비<br/>USING emp_source s"]
+    Source --> Join["조인 조건(ON) 평가<br/>ON (t.emp_no = s.emp_no)"]
+
+    Join --> RowLoop{"각 소스 행에 대해"}
+    RowLoop -- "타깃에 매칭 행 있음" --> Matched["WHEN MATCHED 분기"]
+    RowLoop -- "타깃에 매칭 행 없음" --> NotMatched["WHEN NOT MATCHED 분기"]
+
+    Matched --> MatchedOp{"동작 선택"}
+    MatchedOp -- "UPDATE SET ..." --> DoUpdate["기존 행 갱신<br/>t.col = s.col"]
+    MatchedOp -- "DELETE (일부 DBMS)" --> DoDelete["기존 행 삭제"]
+    MatchedOp -- "DO NOTHING (PostgreSQL 15+)" --> Skip1["건너뜀"]
+
+    NotMatched --> NotMatchedOp{"동작 선택"}
+    NotMatchedOp -- "INSERT (col,...) VALUES (s.col,...)" --> DoInsert["신규 행 삽입"]
+    NotMatchedOp -- "DO NOTHING" --> Skip2["건너뜀"]
+
+    DoUpdate --> NextRow["다음 소스 행"]
+    DoDelete --> NextRow
+    DoInsert --> NextRow
+    Skip1 --> NextRow
+    Skip2 --> NextRow
+
+    NextRow --> RowLoop
+    RowLoop -- "모든 행 처리 완료" --> End(["COMMIT 또는 ROLLBACK 대기"])
+```
+
+MERGE 는 "읽기(ON 조건) + 조건부 쓰기(WHEN 분기)" 를 한 문장 안에 결합해 **ETL(Extract-Transform-Load)의 핵심 도구** 가 된다. 동일한 조회 집합에 대해 INSERT 와 UPDATE 를 따로 쓰면 동시성·원자성 보장이 깨질 수 있지만, MERGE 는 단일 문장이므로 옵티마이저가 공유 스캔을 쓰고, 표준 트랜잭션 원자성이 적용된다.
+
+#### 9.4.5. 페이지네이션 — OFFSET/LIMIT vs Cursor(Keyset)
+
+현대 웹 애플리케이션이 DML(주로 SELECT + LIMIT)로 구현하는 두 가지 페이지네이션 방식을 비교한다. 본문 §5.2 의 `LIMIT` 설명을 확장한 실무 심화다.
+
+```mermaid
+flowchart LR
+    subgraph Offset["OFFSET/LIMIT 방식"]
+        O1["1페이지<br/>LIMIT 20 OFFSET 0"] --> O2["2페이지<br/>LIMIT 20 OFFSET 20"]
+        O2 --> O3["3페이지<br/>LIMIT 20 OFFSET 40"]
+        O3 --> O4["N페이지<br/>LIMIT 20 OFFSET (N-1)*20"]
+        O4 --> Ocost["비용 = O(N) — OFFSET 이 커질수록 스캔 페이지 증가"]
+        O4 --> Oissue["문제: 페이지 넘기는 동안 새 행 삽입 시<br/>동일 행이 두 페이지에 나타나거나 건너뜀"]
+    end
+
+    subgraph Cursor["Cursor / Keyset 방식"]
+        C1["1페이지<br/>WHERE (created_at, id) < (:max_ts, :max_id)<br/>ORDER BY created_at DESC, id DESC<br/>LIMIT 20"] --> C2["2페이지<br/>직전 페이지 마지막 (ts, id) 을 커서로 전달"]
+        C2 --> C3["3페이지<br/>커서 = 직전 마지막 (ts, id)"]
+        C3 --> Ccost["비용 = O(log N) — 인덱스 점프로 바로 이동"]
+        C3 --> Cbenefit["장점: 삽입/삭제 중에도 커서 기준 일관성 유지"]
+    end
+
+    Start(["페이지네이션 요구"]) --> Choose{"쿼리 파라미터"}
+    Choose -- "임의 페이지 이동 필요" --> Offset
+    Choose -- "무한 스크롤/다음 페이지만 필요" --> Cursor
+```
+
+OFFSET 방식은 "3페이지로 바로 이동" 같은 임의 접근이 필요할 때 쓰지만, OFFSET 이 크면 DBMS 가 건너뛸 행까지 모두 읽어야 해 느려진다. Cursor(Keyset) 방식은 인덱스 순서를 타고 "직전 마지막 키보다 작은 첫 20건" 을 바로 점프하므로 대량 데이터에 적합하다. 본문 §6.2 의 "청크 처리(chunked DML)" 도 동일한 Keyset 원리를 배치 UPDATE/DELETE 에 적용한 것이다.
+
+---
+
+### 9.5. 심화 박스
+
+#### 9.5.1. 심화: MVCC(Multi-Version Concurrency Control) — 쓰기가 읽기를 차단하지 않는 이유
+
+전통적인 락 기반 동시성 제어(strict 2-phase locking)는 읽기 트랜잭션이 `SHARE LOCK` 을, 쓰기 트랜잭션이 `EXCLUSIVE LOCK` 을 걸어 서로 차단하는 구조였다. 이 방식은 일관성은 보장하지만 **긴 읽기 트랜잭션이 쓰기를 막거나, 활발한 쓰기가 읽기를 지연시키는** 병목을 낳았다. **MVCC(Multi-Version Concurrency Control)** 는 이 문제를 "행을 수정하지 말고 새 버전을 추가하라"는 단일 원칙으로 해결한다.
+
+PostgreSQL 에서 각 행(row, tuple)은 두 개의 트랜잭션 ID 헤더를 가진다: `xmin`(이 행을 **생성한** 트랜잭션 ID)과 `xmax`(이 행을 **삭제/갱신한** 트랜잭션 ID). 초기 생성 시 xmin = 생성 트랜잭션, xmax = ∞(무한대, 삭제되지 않음) 로 설정된다. UPDATE 가 오면 **기존 행을 그 자리에서 덮어쓰지 않고**, 기존 행의 xmax 를 UPDATE 트랜잭션 ID 로 마크한 뒤 **새 행 버전을 삽입**한다(xmin = UPDATE TX, xmax = ∞). DELETE 도 마찬가지로 xmax 만 마크한다.
+
+읽기 트랜잭션은 시작 시 **스냅숏(snapshot)** 을 받는다: 스냅숏은 "내가 볼 수 있는 트랜잭션 ID 범위"를 정의하며, 각 행의 xmin/xmax 와 비교해 **가시성(visibility)** 을 판정한다. 조건은 대략 다음과 같다.
+
+- **보인다(visible)**: xmin 이 내 스냅숏에서 COMMIT 됐고, xmax 가 ∞ 이거나 내 스냅숏에서 아직 COMMIT 되지 않음.
+- **보이지 않음(invisible)**: xmin 이 내 스냅숏 이후 COMMIT 됐거나, xmax 가 내 스냅숏에서 COMMIT 됨(삭제된 행).
+
+이 규칙에서 두 가지 결과가 나온다. 첫째, **쓰기 트랜잭션이 진행 중이어도 읽기 트랜잭션은 이전 버전을 계속 본다** — 따라서 블로킹이 없다. 둘째, 같은 읽기 트랜잭션 안에서는 같은 스냅숏을 계속 쓰므로 **REPEATABLE READ**(동일 행을 다시 읽어도 같은 값) 가 자동 보장된다. PostgreSQL 의 `REPEATABLE READ` 는 ANSI SQL 표준보다 강해서 **팬텀 리드(phantom read)** 까지 방지한다.
+
+대가는 있다. **낡은 버전(dead tuple)이 축적**되므로 주기적으로 **VACUUM** 이 실행되어 가비지 컬렉션을 해야 한다. 장기 미수행 트랜잭션이 있으면 VACUUM 이 오래된 버전을 제거하지 못해 테이블이 비대해지는 **테이블 블로트(table bloat)** 문제가 생긴다. `pg_stat_activity` 로 장기 트랜잭션을 모니터링하고, `autovacuum` 을 적절히 튜닝해야 한다. 출처: [PostgreSQL 18 Manual Ch 14 Performance Tips](https://www.postgresql.org/docs/current/using-explain.html).
+
+Oracle 의 MVCC 는 **UNDO 세그먼트(tablespace)** 에 이전 버전을 저장하는 점이 다르다. 테이블 자체는 항상 최신 행만 가지고, 읽기 트랜잭션은 UNDO 를 타고 "과거 버전을 재구성" 한다. MySQL InnoDB 도 UNDO log 기반 MVCC 를 쓴다. 이 세 구현의 차이는 "버전을 어디에 저장하는가" 이지만, 사용자 관점에서는 동일한 비차단 읽기를 제공한다.
+
+#### 9.5.2. 심화: 옵티마이저 통계와 비용 모델 — 왜 같은 쿼리가 다른 계획을 뽑는가
+
+[PostgreSQL 18 Manual Ch 14.1.1](https://www.postgresql.org/docs/current/using-explain.html) 의 예제에서, `SELECT * FROM tenk1` 은 `cost=0.00..445.00` 으로 추정된다. 이 445 는 어디서 나왔을까? 매뉴얼은 "추정 비용 = (disk pages read × seq_page_cost) + (rows scanned × cpu_tuple_cost) = (345 × 1.0) + (10000 × 0.01) = 445" 라고 설명한다. 여기서 345 는 `tenk1` 테이블의 디스크 페이지 수, 10000 은 행 수로 **`pg_class` 카탈로그와 `pg_statistic` 통계** 에서 온다.
+
+**ANALYZE** 명령은 테이블을 샘플링해 이 통계를 갱신한다. 갱신되는 주요 통계는 (1) `relpages, reltuples` — 페이지 수와 행 수, (2) `null_frac` — NULL 비율, (3) `most_common_vals / most_common_freqs` — 가장 자주 등장하는 값 상위 N개와 빈도, (4) `histogram_bounds` — 값 분포의 히스토그램 경계, (5) `correlation` — 물리 순서와 논리 순서의 상관계수(BRIN 인덱스 선택 지표) 이다. 플래너는 이 통계로 WHERE 조건의 **선택도(selectivity)** 를 추정하고, 조인의 **카디널리티(cardinality)** 를 추정한다.
+
+"같은 쿼리가 다른 계획을 뽑는 이유" 는 세 가지다. 첫째, **통계가 낡으면** 플래너가 데이터 분포를 잘못 알아 비효율적 계획을 선택한다. 대량 INSERT/UPDATE 후에는 `ANALYZE tablename` 이 필요하다. 둘째, **비용 파라미터(cost parameter)** 가 환경마다 다르다. SSD 환경에서는 `random_page_cost` 를 1.1 로 낮춰야 B-tree Index Scan 이 선호된다(기본값은 HDD 가정 4.0). 셋째, **데이터가 통계 임계치 근처** 에 있으면 약간의 행수 변화에도 Seq Scan ↔ Bitmap Scan 경계를 오간다.
+
+EXPLAIN ANALYZE 출력의 `(cost=0.00..445.00 rows=10000)` 과 `(actual time=0.030..1.995 rows=7000.00 loops=1)` 을 비교하는 것이 튜닝의 출발점이다. 매뉴얼 인용: *"The thing that's usually most important to look for is whether the estimated row counts are reasonably close to reality"*. 추정과 실제가 10배 이상 어긋나면 통계 갱신 또는 확장 통계(`CREATE STATISTICS`) 가 필요하다. 추정이 정확해도 계획이 느리다면 인덱스 추가 또는 쿼리 재작성을 검토한다.
+
+#### 9.5.3. 심화: NewSQL vs NoSQL 와 DML 의 위치
+
+2009년 전후로 등장한 **NoSQL**(MongoDB, Cassandra, DynamoDB, Redis, HBase)은 전통 RDBMS 의 제약 — 엄격한 스키마, 단일 서버 확장 한계, 조인 기반 질의 복잡성 — 을 회피해 **수평 확장(horizontal scaling)** 과 **스키마 유연성** 을 추구했다. 하지만 이 대가로 **트랜잭션 ACID 와 SQL 표준 DML 을 부분적으로 또는 전체적으로 포기** 했다. MongoDB 는 단일 문서 ACID 만 제공하고(다중 문서는 4.0 부터), Cassandra 는 궁극적 일관성(eventual consistency)과 CQL 이라는 SQL 유사 방언을 사용한다.
+
+**NewSQL** (Google Spanner, CockroachDB, TiDB, YugabyteDB, VoltDB)은 NoSQL 의 수평 확장성과 RDBMS 의 ACID·SQL 을 결합하려는 시도다. Spanner 는 TrueTime API(원자시계 + GPS) 로 전역 시각을 동기화해 분산 SERIALIZABLE 을 구현했고, CockroachDB 는 Raft 합의와 MVCC 로 PostgreSQL 와이어 프로토콜 호환 분산 DB 를 만들었다. NewSQL 들은 **표준 SQL DML 을 그대로 지원** 하면서 파티셔닝과 복제를 투명하게 처리한다. 본 세세항목의 SELECT·INSERT·UPDATE·DELETE·MERGE 는 NewSQL 에도 그대로 적용된다.
+
+실무 기준: **순수 OLTP + 강 일관성 + 중간 규모** 는 PostgreSQL/MySQL 로 충분하다. **전역 분산 + 강 일관성** 이 필요하면 Spanner/CockroachDB. **대량 문서/키-값 + 유연 스키마 + 궁극적 일관성 허용** 이면 MongoDB/Cassandra/DynamoDB. **인메모리 초저지연 캐시** 는 Redis. DML 을 배울 때는 여전히 표준 SQL 기반 RDBMS 를 축으로 삼는 것이 옳다. 출처: [GeeksforGeeks DBMS Types](https://www.geeksforgeeks.org/introduction-of-dbms-database-management-system-set-1/).
+
+#### 9.5.4. 심화: SQL 인젝션과 Prepared Statement 의 내부
+
+본문 §6.2 는 "바인드 변수를 반드시 사용해야 한다" 고 서술했다. 이 원칙의 내부 메커니즘을 한 단계 깊이 본다.
+
+**SQL 인젝션(SQL Injection)** 은 사용자 입력을 문자열 결합으로 DML 에 주입할 때 발생한다. 예: `"SELECT * FROM users WHERE name = '" + userInput + "'"` 에 userInput 으로 `' OR '1'='1` 이 들어오면 `WHERE name = '' OR '1'='1'` 이 되어 전체 행이 노출된다. 더 악질적인 `'; DROP TABLE users; --` 는 테이블 파괴로 이어진다.
+
+**Prepared Statement** (준비된 문) 는 DML 을 **구문 템플릿(syntax template)** 과 **파라미터(parameter)** 로 분리한다. 내부 처리는 두 단계다.
+
+1. **PREPARE (파싱·계획 수립)**: 템플릿 `SELECT * FROM users WHERE name = $1` 이 DB 로 전송되어 파서가 구문 트리를 만들고 플래너가 계획을 세운다. **이 시점에 `$1` 은 단순 파라미터 참조**일 뿐, 값이 아니다. 구문이 이미 고정됐으므로 값이 무엇이든 구문 구조를 바꿀 수 없다.
+2. **EXECUTE (바인딩·실행)**: 이후 클라이언트가 `$1 = "' OR '1'='1"` 같은 값을 바인딩하면, DB 는 이를 **타입이 지정된 문자열 리터럴** 로만 취급한다. 쿼리 구조는 변하지 않고, `WHERE name = '\' OR \'1\'=\'1'` 이라는 긴 문자열을 이름 컬럼과 비교만 한다 — 매칭되는 행이 없으므로 결과는 0 건.
+
+이 구조는 모든 주요 DBMS 드라이버(JDBC PreparedStatement, psycopg2 %s, node-postgres $1)에 공통이다. 추가 장점은 **계획 재사용** — 같은 템플릿이 반복 실행되면 플래너가 계획을 캐시해 재파싱을 생략한다. ORM(Hibernate, SQLAlchemy, TypeORM, Prisma)은 내부적으로 모두 Prepared Statement 를 사용한다.
+
+주의: **동적 SQL 이 필요한 경우에도** `ORDER BY` 뒤 컬럼명이나 `LIMIT` 뒤 숫자 같은 **구조 식별자**는 바인드 변수로 받을 수 없다(파싱 단계에서 필요). 이 경우 애플리케이션 계층에서 화이트리스트 검증을 해야 한다. 출처: [GeeksforGeeks SQL Injection](https://www.geeksforgeeks.org/sql-tutorial/).
+
+---
+
+### 9.6. 추가 연습문제
+
+#### 문제 6 (4지선다 — PostgreSQL Manual 출처)
+
+다음 EXPLAIN 출력을 보고, **가장 먼저 실행되는 연산**을 고르시오.
+
+```
+EXPLAIN SELECT *
+FROM tenk1 t1, tenk2 t2
+WHERE t1.unique1 < 100 AND t1.unique2 = t2.unique2;
+
+                                        QUERY PLAN
+---------------------------------------------------------------------------------------
+ Hash Join  (cost=226.23..709.73 rows=100 width=488)
+   Hash Cond: (t2.unique2 = t1.unique2)
+   ->  Seq Scan on tenk2 t2  (cost=0.00..445.00 rows=10000 width=244)
+   ->  Hash  (cost=224.98..224.98 rows=100 width=244)
+         ->  Bitmap Heap Scan on tenk1 t1  (cost=5.06..224.98 rows=100 width=244)
+               Recheck Cond: (unique1 < 100)
+               ->  Bitmap Index Scan on tenk1_unique1  (cost=0.00..5.04 rows=100 width=0)
+                     Index Cond: (unique1 < 100)
+```
+
+① `Hash Join` — 최상위 노드가 먼저 실행된다.  
+② `Seq Scan on tenk2 t2` — 외부 테이블을 가장 먼저 스캔한다.  
+③ `Bitmap Index Scan on tenk1_unique1` — 트리 맨 아래의 스캔 노드가 먼저 실행된다.  
+④ `Hash` — 해시 테이블 구성이 먼저 실행된다.
+
+**[정답]** ③  
+**해설:** PostgreSQL Manual Ch 14.1.1 은 "계획 트리의 맨 아래 노드들은 스캔 노드로, 테이블에서 원시 행을 반환한다"고 명시한다. 실행은 **leaf 에서 root 방향**으로 일어난다. 위 트리의 리프는 `Bitmap Index Scan on tenk1_unique1` 과 `Seq Scan on tenk2 t2` 두 개인데, Hash Join 의 구조상 먼저 **inner side** 인 Hash 를 완전히 구성한 뒤에야 outer side (tenk2) 를 스캔하며 probe 하므로, inner side 의 맨 아래인 ③ 이 가장 먼저 실행된다. 최상위 Hash Join 노드는 양쪽 입력이 준비돼야 실행된다. 비용 `cost=startup..total` 표기에서 startup cost 가 0에 가까운 노드가 먼저 시작되는 것을 관찰하면 직관적으로 이해할 수 있다.  
+**근거:** [PostgreSQL 18 Manual Ch 14.1.1 EXPLAIN Basics](https://www.postgresql.org/docs/current/using-explain.html)
+
+---
+
+#### 문제 7 (4지선다 — PostgreSQL Index Types 출처)
+
+다음 각 SQL 의 WHERE 절이 **B-tree 인덱스로 가속될 수 있는가**를 판정하시오. `CREATE INDEX idx_name ON users(name);` (기본 B-tree) 가 이미 존재한다고 가정한다.
+
+```sql
+(A) SELECT * FROM users WHERE name = '김철수';
+(B) SELECT * FROM users WHERE name BETWEEN 'A' AND 'M';
+(C) SELECT * FROM users WHERE name LIKE '김%';
+(D) SELECT * FROM users WHERE name LIKE '%철수';
+```
+
+① (A)만 가능  
+② (A), (B), (C) 가능, (D) 불가능  
+③ 네 개 모두 가능  
+④ (D) 만 불가능한 것은 아니고, (C) 역시 불가능하다
+
+**[정답]** ②  
+**해설:** PostgreSQL Manual Ch 11.2.1 은 "B-tree 는 `<, <=, =, >=, >` 와 그 조합인 BETWEEN·IN 을 지원한다" 고 명시하며, "LIKE 와 ~ 는 **패턴이 상수이고 문자열 시작에 고정**(anchored to the beginning)된 경우에만 가속된다 — 예: `col LIKE 'foo%'` 는 가능하지만 `col LIKE '%bar'` 는 불가능" 이라고 설명한다. 따라서 (A) 등호, (B) 범위, (C) 앞쪽 고정 패턴은 모두 B-tree 가 커버하고, (D) 선두 와일드카드는 B-tree 로 가속할 수 없다. (D) 는 역문자열 인덱스(`CREATE INDEX ON users(reverse(name))`) 또는 `pg_trgm` + GIN 으로 가속한다.  
+**근거:** [PostgreSQL 18 Manual Ch 11.2 Index Types](https://www.postgresql.org/docs/current/indexes-types.html)
+
+---
+
+#### 문제 8 (4지선다 — ANSI SQL 격리 수준)
+
+트랜잭션 T1 이 `SELECT salary FROM emp WHERE id=1` 을 두 번 실행하는 사이, 다른 트랜잭션 T2 가 같은 행을 `UPDATE emp SET salary=5000 WHERE id=1` 하고 COMMIT 했다. T1 의 두 번째 SELECT 가 **첫 번째와 다른 salary 값을 본다면** 이는 어떤 이상 현상이며 어떤 격리 수준부터 방지되는가?
+
+① Dirty Read, `READ COMMITTED` 부터 방지  
+② Non-Repeatable Read, `REPEATABLE READ` 부터 방지  
+③ Phantom Read, `SERIALIZABLE` 부터 방지  
+④ Lost Update, `READ UNCOMMITTED` 부터 방지
+
+**[정답]** ②  
+**해설:** 같은 행을 반복 읽었을 때 값이 달라지는 현상은 **Non-Repeatable Read(반복 불가능 읽기)** 이다. ANSI SQL:1992 격리 수준 표에 따르면 `READ UNCOMMITTED` 와 `READ COMMITTED` 는 이를 허용하고, `REPEATABLE READ` 부터 금지한다. Dirty Read 는 COMMIT 되지 않은 값을 읽는 현상(T2 가 아직 COMMIT 안 했는데 T1 이 그 값을 본 경우) 으로 `READ COMMITTED` 에서 금지된다. Phantom Read 는 동일 조건으로 범위 SELECT 를 두 번 했을 때 **행 수가 달라지는** 현상이다. 본 문제는 "같은 행의 같은 컬럼" 을 두 번 읽어 값이 다른 경우이므로 Non-Repeatable Read 에 해당한다. PostgreSQL 의 `REPEATABLE READ` 는 MVCC 스냅숏으로 이를 보장한다.  
+**근거:** ANSI SQL:1992 Section 4.28 Isolation Levels; [PostgreSQL 18 Manual Ch 13 Concurrency Control](https://www.postgresql.org/docs/current/mvcc.html)
+
+---
+
+#### 문제 9 (약술형 — SQL 작성 + EXPLAIN 해석)
+
+사원 테이블 `emp(emp_no PK, name, dept, salary, hire_date, manager_id FK)` 과 부서 테이블 `dept(dept_code PK, dept_name)` 가 있다. 다음을 만족하는 SQL 문을 작성하고, 각 절이 `FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT` 실행 순서 중 **어느 단계에서 평가되는지** 1줄씩 부기하라.
+
+> "2023년 이후 입사자 중 `dept_name` 별로 직원 수가 3명 이상인 부서의 평균 급여 상위 5개 부서를 조회하되, 평균 급여 내림차순, 동률시 dept_name 오름차순으로 정렬하라."
+
+**[정답]**
+
+```sql
+SELECT d.dept_name,
+       COUNT(*)     AS 인원수,
+       AVG(e.salary) AS 평균급여
+  FROM emp e
+  JOIN dept d ON e.dept = d.dept_code           -- 1) FROM + JOIN: 기본 행 집합 구성
+ WHERE e.hire_date >= '2023-01-01'              -- 2) WHERE: 행 단위 필터 (집계 전)
+ GROUP BY d.dept_name                           -- 3) GROUP BY: dept_name 별 그룹 생성
+HAVING COUNT(*) >= 3                            -- 4) HAVING: 그룹 단위 필터 (집계 조건)
+ ORDER BY 평균급여 DESC, d.dept_name ASC         -- 6) ORDER BY: SELECT 별칭 참조 가능
+ LIMIT 5;                                       -- 7) LIMIT: 최종 단계, 상위 5건
+```
+
+각 절 평가 단계 (본문 §3.1 참고):
+- `FROM ... JOIN dept d ON ...`: **1단계** — 두 테이블의 행 집합을 결합해 기본 집합 생성.
+- `WHERE e.hire_date >= '2023-01-01'`: **2단계** — 그룹 생성 전 행 필터. 집계 함수는 쓸 수 없다.
+- `GROUP BY d.dept_name`: **3단계** — 같은 dept_name 끼리 그룹 묶음.
+- `HAVING COUNT(*) >= 3`: **4단계** — 그룹 필터. 집계 함수 사용 가능. COUNT(*) 는 NULL 포함 행 수.
+- `SELECT d.dept_name, COUNT(*) AS 인원수, AVG(e.salary) AS 평균급여`: **5단계** — 컬럼 투영과 별칭 생성. 이 단계에서 **평균급여 별칭이 생성**된다.
+- `ORDER BY 평균급여 DESC, d.dept_name ASC`: **6단계** — SELECT 에서 생성된 별칭 참조 가능(본문 §3.1.1 매트릭스).
+- `LIMIT 5`: **7단계** — 정렬된 결과에서 상위 5건만 반환.
+
+**근거:** 본문 §3.1, [PostgreSQL 18 Manual Ch 7 Queries](https://www.postgresql.org/docs/current/queries.html), [GeeksforGeeks SQL Tutorial](https://www.geeksforgeeks.org/sql-tutorial/).
+
+---
+
+#### 문제 10 (4지선다 — MVCC/격리)
+
+PostgreSQL 에서 두 트랜잭션 T1(격리수준 `REPEATABLE READ`) 과 T2(기본 `READ COMMITTED`) 가 다음과 같이 실행된다.
+
+```
+시각 1: T1 BEGIN;  SELECT balance FROM acct WHERE id=1;   -- 결과: 1000
+시각 2: T2 BEGIN;  UPDATE acct SET balance=2000 WHERE id=1; COMMIT;
+시각 3: T1 SELECT balance FROM acct WHERE id=1;          -- 결과: ?
+```
+
+시각 3에서 T1 이 보는 `balance` 값은?
+
+① 2000 — T2 가 COMMIT 됐으므로 최신 값  
+② 1000 — T1 의 스냅숏 기준이므로 시각 1 의 값 유지  
+③ NULL — T2 의 UPDATE 로 T1 스냅숏이 무효화되어 에러  
+④ 잠금 대기로 T1 이 블로킹됨
+
+**[정답]** ②  
+**해설:** PostgreSQL 의 `REPEATABLE READ` 는 트랜잭션 시작 시 스냅숏을 획득하며, 그 스냅숏 기준으로 가시성이 판정된다. T1 이 시각 1 에 스냅숏 S1 을 잡았고 그 스냅숏에서 balance=1000 인 행 버전 V1 이 보인다. 시각 2 에 T2 가 UPDATE 하면 새 버전 V2(balance=2000) 가 생성되지만, V2 의 xmin 은 T1 스냅숏 S1 이후의 트랜잭션이므로 T1 에게는 **보이지 않는다**. 따라서 시각 3 에서도 T1 은 V1 을 보며 결과는 1000 이다. 만약 T1 이 `READ COMMITTED` 였다면 시각 3 에서 새 스냅숏을 받아 2000 을 봤을 것이다. ④ 의 블로킹은 MVCC 의 핵심 특성인 "쓰기가 읽기를 차단하지 않는다" 에 반해 틀린 선지다.  
+**근거:** [PostgreSQL 18 Manual Ch 13 Concurrency Control](https://www.postgresql.org/docs/current/mvcc.html) — MVCC 스냅숏 가시성 규칙.
+
+---
+
+### 9.7. 추가 읽을거리
+
+| 소스 | 형식 | 위치 | 라이선스/참고 |
+|---|---|---|---|
+| PostgreSQL 18 Documentation (Full) | Web | https://www.postgresql.org/docs/current/ | PostgreSQL License |
+| PostgreSQL 18 Manual — Ch 14 Using EXPLAIN | Web | https://www.postgresql.org/docs/current/using-explain.html | PostgreSQL License |
+| PostgreSQL 18 Manual — Ch 11.2 Index Types | Web | https://www.postgresql.org/docs/current/indexes-types.html | PostgreSQL License |
+| PostgreSQL 18 Manual — Ch 13 Concurrency Control (MVCC) | Web | https://www.postgresql.org/docs/current/mvcc.html | PostgreSQL License |
+| PostgreSQL 18 Manual — Ch 5 Data Definition | Web | https://www.postgresql.org/docs/current/ddl-basics.html | PostgreSQL License |
+| PostgreSQL 18 Manual — Ch 7 Queries (SELECT 상세) | Web | https://www.postgresql.org/docs/current/queries.html | PostgreSQL License |
+| GeeksforGeeks — Introduction of DBMS | Web | https://www.geeksforgeeks.org/introduction-of-dbms-database-management-system-set-1/ | 학습용 |
+| GeeksforGeeks — SQL Tutorial | Web | https://www.geeksforgeeks.org/sql-tutorial/ | 학습용 |
+| TTA 정보통신용어사전 — DML (word_seq 040397-1) | Web | https://terms.tta.or.kr/ | 공공 |
+| Oracle Database 19c Concepts | Web | https://docs.oracle.com/en/database/oracle/oracle-database/19/cncpt/ | Oracle 약관 |
+| Use The Index, Luke! — SQL performance | Web | https://use-the-index-luke.com/ | 학습용 |
+| ISO/IEC 9075 SQL Standard (Parts 1-14) | Spec | https://www.iso.org/standard/76583.html | ISO 유료 |
+| Berenson et al. — A Critique of ANSI SQL Isolation Levels (SIGMOD 1995) | Paper | https://dl.acm.org/doi/10.1145/223784.223785 | ACM |
+| Jim Gray — The Transaction Concept (1981) | Paper | https://jimgray.azurewebsites.net/papers/thetransactionconcept.pdf | 역사 자료 |
+| E. F. Codd — A Relational Model of Data for Large Shared Data Banks (1970) | Paper | https://dl.acm.org/doi/10.1145/362384.362685 | ACM — 관계형 모델 시조 |
+
+---
+
 ## 관련 항목
 
 - [이전: DDL(Data Definition Language)](2_1_1_DDL_Data_Definition_Language.md)
