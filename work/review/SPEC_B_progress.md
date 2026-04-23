@@ -1,6 +1,6 @@
 # Spec B 진척
 
-마지막 업데이트: 2026-04-23 (Batch 4 완료 반영)
+마지막 업데이트: 2026-04-23 (Batch 5 완료 반영)
 
 ## Phase 0
 - [x] sources_library.yaml (37 sources)
@@ -17,7 +17,7 @@
 - [x] batch 2 (10/10) — Task 12 ✅ (10개 commit, fixup 0)
 - [x] batch 3 (10/10) — Task 13 ✅ (10개 commit, fixup 0)
 - [x] batch 4 (10/10) — Task 14 ✅ (10개 commit, fixup 0)
-- [ ] batch 5 (0/10) — Task 15
+- [x] batch 5 (10/10) — Task 15 ✅ (10개 commit, fixup 0)
 - [ ] batch 6 (0/10) — Task 16
 - [ ] batch 7 (0/9) — Task 17
 
@@ -66,7 +66,17 @@
 | s2/2_2_1_재사용 | development | done | 98.3 | 8 | 6 | 47c5f13 |
 | s3/2_1_3_DCL | database | done | 80.8 | 10 | 5+ | e2ae5e5 |
 | s1/2_1_2_소프트웨어_아키텍처_개념 | development | done | 80.6 | 12 | 6+ | ddfb457 |
-| (Batch 5~7 대상 29 topics) | — | pending | — | — | — | — |
+| s2/2_2_2_모듈화_기법 | development | done | 81.4 | 8 | 11 | ccd7cf9 |
+| s3/2_1_4_TCL | database | done | 82.0 | 12 | 15 | 681dbb0 |
+| s1/2_2_1_객체지향_OOP_이해 | development | done | 80.2 | 12 | 11 | 699c256 |
+| s2/2_2_3_결합도 | development | done | 80.1 | 8 | 6 | ee40781 |
+| s3/2_2_1_집합연산자 | database | done | 80.8 | 8 | 12 | ec31c8d |
+| s1/2_2_2_디자인패턴_개념 | development | done | 81.0 | 10 | 6 | b1b968e |
+| s2/2_2_4_응집도 | development | done | 84.7 | 9 | 6 | eaf3d69 |
+| s3/2_2_2_조인_서브쿼리 | database | done | 83.2 | 10 | 9 | 766e881 |
+| s1/3_1_1_통합개발환경_IDE_도구_활용 | development | done | 83.0 | 8 | 6+ | e52cae7 |
+| s2/2_3_1_UI_프레임워크 | development | done | 84.8 | 9 | 17 | b4b2d9a |
+| (Batch 6~7 대상 19 topics) | — | pending | — | — | — | — |
 
 **Batch 1 메모**: interleave 순서(system → network → development → database)로 10개 생성, 1 fixup. Batch 2부터는 interleaved_order의 다음 인덱스부터.
 
@@ -75,6 +85,8 @@
 **Batch 3 메모** (2026-04-23): 10/10 완료, fixup 0. 평균 84 KB(s3/1_2_5 제약조건 107.8 KB 최대), 평균 mermaid 9.7, 평균 sources 10. posix_threads(9699919799) 404 1건 — 해당 topic(s2/1_3_3)은 나머지 5 source로 진행 성공.
 
 **Batch 4 메모** (2026-04-23): 10/10 완료, fixup 0. 평균 88 KB, 평균 mermaid 9.4, 평균 sources 9. owasp_top10 redirect(실내용 없음) 건 — s3/2_1_3_DCL, s1/2_1_2_아키텍처 두 topic에서 제외하고 5 source로 진행. 2026-04-21 DOCKER_HUB API rate limit 이슈 없음.
+
+**Batch 5 메모** (2026-04-23): 10/10 완료, fixup 0. 평균 82 KB, 평균 mermaid 9.4, 평균 sources 10. posix_threads(9699919799) 404 2건 — s1/2_2_1_OOP·s1/2_2_2_디자인패턴 두 topic에서 제외하고 5 source로 진행.
 
 ## Fixup queue
 - (SPEC_B_fixup_queue.md 참조)
