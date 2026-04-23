@@ -1,6 +1,6 @@
 # Spec B 진척
 
-마지막 업데이트: 2026-04-23 (Batch 6 완료 반영)
+마지막 업데이트: 2026-04-23 (Batch 7 완료 · **Spec B 70/70 완주**)
 
 ## Phase 0
 - [x] sources_library.yaml (37 sources)
@@ -19,7 +19,7 @@
 - [x] batch 4 (10/10) — Task 14 ✅ (10개 commit, fixup 0)
 - [x] batch 5 (10/10) — Task 15 ✅ (10개 commit, fixup 0)
 - [x] batch 6 (10/10) — Task 16 ✅ (10개 commit, fixup 0)
-- [ ] batch 7 (0/9) — Task 17
+- [x] batch 7 (9/9) — Task 17 ✅ (9개 commit, fixup 0) — **Spec B 완주**
 
 ## Per-topic 상태 (70)
 
@@ -86,7 +86,29 @@
 | s1/3_1_4_통합테스트 | development | done | 94.7 | 10 | 25+ | 309130a |
 | s2/2_4_2_API | development | done | 83.5 | 9 | 21 | 3665b29 |
 | s3/3_3_2_프로시저_오류처리_이해 | database | done | 81.3 | 9 | 6 | fa35bfe |
-| (Batch 7 대상 9 topics) | — | pending | — | — | — | — |
+| s1/3_1_5_애플리케이션_결함_관리 | development | done | 82.0 | 10 | 13 | ffd2e4e |
+| s2/2_4_3_인터페이스_이해 | development | done | 80.2 | 10 | 5+ | 0f58adf |
+| s3/3_4_1_쿼리_성능_측정_도구 | database | done | 83.5 | 10 | 10 | e83ca99 |
+| s1/3_2_1_UI_UX_개념 | development | done | 81.0 | 10 | 6+ | 8666132 |
+| s1/3_2_2_UI_테스트_기법 | development | done | 80.0 | 8 | 15+ | c59d9f8 |
+| s1/3_3_1_소스코드_검증_기법 | development | done | 82.7 | 8 | 15+ | 62fdf5d |
+| s1/3_3_2_형상관리 | development | done | 81.0 | 9 | 11 | 53e068f |
+| s1/3_3_3_애플리케이션_빌드 | development | done | 81.3 | 8 | 6+ | 2a2de29 |
+| s1/3_3_4_애플리케이션_배포_도구 | development | done | 80.2 | 10 | 5 | 15caaf0 |
+
+## 🎉 Spec B 70/70 완주 실측 (2026-04-23)
+
+| 지표 | 값 | 비고 |
+|---|---:|---|
+| Total files | 70 | outline 3 + detail 70 + other 13 = verify 86/86 ✓ |
+| Total size | 5.7 MB | 70 주제 L3 |
+| 평균 KB/topic | 83.0 KB | 목표 80-150 KB 범위 |
+| min · max KB | 78.2 / 105.3 | 모든 주제 80KB± 수렴 |
+| Total Mermaid | 661 | 기존 + 신규 합계 |
+| Total 연습문제 | 692 | 기존 + 신규 합계 |
+| Total batch | 7 | POC + 10×6 + 9 = 70 |
+| Total fixup | 1 | Batch 1 s1/1_1_3 §9 분량 보강 1건 |
+| External source 이슈 | 2종 | posix_threads 404 (5건), owasp_top10 redirect (5건) — 모두 5+ source 로 우회 완주 |
 
 **Batch 1 메모**: interleave 순서(system → network → development → database)로 10개 생성, 1 fixup. Batch 2부터는 interleaved_order의 다음 인덱스부터.
 
@@ -99,6 +121,8 @@
 **Batch 5 메모** (2026-04-23): 10/10 완료, fixup 0. 평균 82 KB, 평균 mermaid 9.4, 평균 sources 10. posix_threads(9699919799) 404 2건 — s1/2_2_1_OOP·s1/2_2_2_디자인패턴 두 topic에서 제외하고 5 source로 진행.
 
 **Batch 6 메모** (2026-04-23): 10/10 완료, fixup 0. 평균 86 KB, 평균 mermaid 9, 평균 sources 13. owasp_top10 redirect 이슈 s2/2_4_1·s2/2_4_2에서 5 source로 우회, posix_threads 404 s1/3_1_2에서 5 source로 우회. 중간 subagent 1건 stream timeout — 재시도 성공.
+
+**Batch 7 메모** (2026-04-23): 9/9 완료, fixup 0. 평균 81 KB, 평균 mermaid 9.2, 평균 sources 10. owasp_top10 redirect 3건 (s1/3_1_5, s2/2_4_3, s1/3_3_1, s1/3_3_4) — 모두 5 source로 우회. **마지막 Batch — Spec B 완주 달성**.
 
 ## Fixup queue
 - (SPEC_B_fixup_queue.md 참조)
