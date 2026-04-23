@@ -744,6 +744,513 @@ REVOKE dev_role FROM scott;
 
 **해설:** 롤 기반 권한 관리의 전형적인 작업 흐름이다. 먼저 `CREATE ROLE`로 권한의 묶음을 만들고, `GRANT`로 권한을 롤에 부여한 뒤, 다시 `GRANT`로 사용자에게 롤을 할당한다. 회수 시 `REVOKE <롤명> FROM <사용자>` 형식을 사용한다. 권한을 직접 사용자에게 부여하지 않고 롤을 거치는 이유는 정책 변경 시 롤만 수정하면 모든 관련 사용자에게 자동으로 반영되기 때문이다. 만약 scott이 `dev_role`을 다른 사용자에게 재부여할 수 있어야 한다면 `WITH ADMIN OPTION`을 추가해야 한다.
 
+## 9. 부록: 외부 권위자료 통합 (L3 보강)
+
+본 부록은 데이터 제어어(Data Control Language, DCL)의 이해를 심화하기 위해 PostgreSQL 공식 문서, TTA 정보통신용어사전, GeeksforGeeks 등 외부 권위자료를 발췌·번역·종합한다. §1~§8 본문이 Oracle 중심의 권한 관리 문법과 정처산기 출제 포인트에 초점을 맞추었다면, §9에서는 **PostgreSQL 역할(Role) 모델·트랜잭션 경계·ISO/IEC 9075 표준·역할 기반 접근 제어(Role-Based Access Control, RBAC) 이론·감사(Audit) 프레임워크**를 보강한다.
+
+### 9.1 PostgreSQL·TTA 공식 자료 발췌
+
+DCL 은 단순한 `GRANT`/`REVOKE` 문법을 넘어 **트랜잭션 경계·저장 프로시저(Stored Procedure)·시스템 카탈로그**와 유기적으로 결합한다. 다음은 권위자료 네 건의 핵심 발췌·번역이다.
+
+> **PostgreSQL 18 Documentation — 3.4 Transactions** (PostgreSQL 공식 튜토리얼 3.4절 발췌·번역)
+>
+> 트랜잭션(Transaction)은 모든 데이터베이스 시스템의 근본 개념이다. 핵심 요점은 트랜잭션이 여러 단계(step)를 **하나의 전부-또는-전무(all-or-nothing)** 연산으로 묶는다는 것이다. 단계 사이의 중간 상태는 동시 실행 중인 다른 트랜잭션에 보이지 않으며, 완료를 막는 장애가 발생하면 단계들은 데이터베이스에 어떤 영향도 주지 않는다. PostgreSQL 에서 트랜잭션은 SQL 명령들을 `BEGIN` 과 `COMMIT` 으로 둘러싸 구성한다. 중간에 `ROLLBACK` 을 발행하면 지금까지의 모든 갱신이 취소된다. PostgreSQL 은 모든 SQL 문을 트랜잭션 내에서 실행한다고 간주하며, `BEGIN` 을 명시하지 않으면 개별 문 각각에 암시적 `BEGIN` 과 (성공 시) `COMMIT` 이 자동으로 감싸진다.
+>
+> *원문: "Transactions are a fundamental concept of all database systems. The essential point of a transaction is that it bundles multiple steps into a single, all-or-nothing operation. ... In PostgreSQL, a transaction is set up by surrounding the SQL commands of the transaction with BEGIN and COMMIT commands."*
+
+이 발췌는 **DCL 과 TCL 의 구분**이라는 정처산기 출제 포인트를 재확인한다. `GRANT`/`REVOKE` 같은 권한 변경 문장도 트랜잭션 블록 내에서 실행될 수 있으며, `ROLLBACK` 시 함께 되돌려진다는 점이 PostgreSQL·Oracle 에서 모두 보장된다(Oracle 은 DDL 류 문장에 **암시적 COMMIT** 이 걸리지만 `GRANT`/`REVOKE` 는 DCL 이므로 동작이 다르다). [PostgreSQL 18 Tutorial 3.4]
+
+> **PostgreSQL 18 Documentation — Chapter 41 PL/pgSQL (SQL Procedural Language)** (PostgreSQL 공식 매뉴얼 41장 목차 발췌·번역)
+>
+> PL/pgSQL 은 SQL 을 확장하는 **절차적 언어(SQL Procedural Language)** 이다. 챕터는 41.1 개요, 41.2 구조, 41.3 선언, 41.4 표현식, 41.5 기본 문장, 41.6 제어 구조, 41.7 커서, **41.8 트랜잭션 관리(Transaction Management)**, 41.9 오류와 메시지, 41.10 트리거 함수, 41.11 내부 동작, 41.12 개발 팁, 41.13 Oracle PL/SQL 로부터의 이식(Porting) 으로 구성된다. 특히 41.10 트리거 함수는 데이터 변경 트리거(Triggers on Data Changes)와 이벤트 트리거(Triggers on Events)를 분리한다.
+>
+> *원문: "Chapter 41. PL/pgSQL — SQL Procedural Language ... 41.8 Transaction Management, 41.10 Trigger Functions (41.10.1 Triggers on Data Changes, 41.10.2 Triggers on Events)"*
+
+PL/pgSQL 은 `EXECUTE` 객체 권한을 부여받은 사용자가 저장 프로시저(Stored Procedure)를 호출하여 간접적으로 테이블 데이터를 수정할 수 있게 한다. 즉 `SELECT`/`INSERT`/`UPDATE` 를 직접 부여하지 않더라도 **프로시저를 통한 간접 접근**이 가능하며, 이는 **보안 정의 함수(Security Definer Function)** 로 세밀하게 제어된다(§9.5.2 참조). [PostgreSQL 18 Manual Ch 41]
+
+> **TTA 정보통신용어사전 — SQL (ISO/IEC 9075)** (한국정보통신기술협회 용어사전 발췌)
+>
+> 구조화된 질의 언어(Structured Query Language, SQL)는 관계형 데이터베이스 관리 시스템(RDBMS) 또는 관계형 데이터 스트림 관리 시스템(RDSMS)의 조작과 관리를 위한 표준 질의 언어이다. 1970년대에 미국 IBM 사가 최초로 개발하였으며, 국제 표준으로 채택된 이후 **ISO/IEC JTC 1 SC32 Data Management and Interchange WG3** 에서 지속적인 개정과 보완을 담당한다. ISO/IEC 국제 표준화 기구에서는 약어가 아닌 고유 명사 "시퀼(SQL)"을 사용하여 ISO/IEC 9075 로 국제 표준화하였다. SQL 은 용도에 따라 DDL, DML, **데이터 접근 제어어(DCL: Data Control Language — 데이터베이스에 대한 접근 권한을 부여하고 회수하는 작업을 수행하는 언어. 데이터의 보안, 무결성, 회복 등을 정의하는 데 사용)**, TCL(DCL 에서 `COMMIT`, `ROLLBACK` 연산만을 별도로 분리한 언어)로 나눈다.
+>
+> *원문: "데이터 접근 제어어(DCL: data control language): 데이터베이스에 대한 접근 권한을 부여하고 회수하는 작업을 수행하는 언어. 데이터의 보안, 무결성, 회복 등을 정의하는 데 사용한다."*
+
+TTA 는 정처산기 표준 용어의 공식 근거이다. 여기서 **TCL 이 DCL 의 하위집합으로 출발했다**는 역사적 관점이 확인된다. 따라서 일부 교재가 `COMMIT`/`ROLLBACK` 을 DCL 로 분류하는 것은 근거가 있으나, 현행 ISO/IEC 9075 와 정처산기 출제기준은 **별도 분리**한다. [TTA 용어사전 word_seq: 056898-4]
+
+> **GeeksforGeeks — Introduction to DBMS** (DBMS 튜토리얼 "Database Languages" 절 발췌·번역, 2026-04-17 최종 갱신)
+>
+> 데이터베이스 언어(Database Languages)는 데이터베이스 내에서 데이터를 **정의·조작·제어**하기 위해 사용되는 특화된 명령·지시어 집합이다. 각 언어 유형은 데이터의 효율적 저장·검색·보안을 보장하는 고유 역할을 수행한다. 주요 언어로는 (1) **DDL** — `CREATE`, `ALTER`, `DROP`, `TRUNCATE`, `COMMENT`, `RENAME`; (2) **DML** — `INSERT`, `UPDATE`, `DELETE`, `MERGE`, `CALL`, `EXPLAIN PLAN`, `LOCK TABLE`; (3) **DCL — 접근 권한을 관리하여 데이터 보안을 보장하고, 데이터베이스에서 특정 행위를 수행할 수 있는 자를 통제. `GRANT`(사용자에게 특정 특권 부여 — 예: SELECT, INSERT), `REVOKE`(이전에 부여된 권한을 회수)**; (4) **TCL** — `ROLLBACK`, `COMMIT`, `SAVEPOINT`; (5) **DQL** — `SELECT`.
+>
+> *원문: "DCL commands manage access permissions, ensuring data security by controlling who can perform certain actions on the database. GRANT: Provides specific privileges to a user (e.g., SELECT, INSERT). REVOKE: Removes previously granted permissions from a user."*
+
+GfG 는 대중적 설명 자료로서 DCL 을 **권한 관리 + 보안** 역할로 간명하게 정의한다. 특히 DML(`LOCK TABLE`)과 DCL(`GRANT`/`REVOKE`) 의 경계가 벤더·교재마다 다름을 시사한다. [GeeksforGeeks DBMS Introduction, 2026-04-17]
+
+### 9.2 SQL 표준 진화와 DCL — ISO/IEC 9075
+
+DCL 은 1970년대 IBM Sequel 에서 출발했으나 `GRANT`/`REVOKE` 문법이 공식화된 것은 **SQL-86 표준(ANSI X3.135-1986, ISO 9075:1987)** 부터이다. 이후 SQL 표준은 다음과 같이 진화했다.
+
+- **SQL-86 (ANSI)**: 최초 표준화. `GRANT <privilege> ON <table> TO <user>` 기본 문법 규정. 권한은 `SELECT`, `INSERT`, `UPDATE`, `DELETE`, `REFERENCES` 의 5종.
+- **SQL-89 (ISO 9075:1989)**: Integrity Enhancement Feature — 무결성 제약이 DCL 과 연동. `REFERENCES` 권한의 의미(외래키 생성 허가) 명확화.
+- **SQL-92 (ISO/IEC 9075:1992)**: `WITH GRANT OPTION` 의 연쇄 회수 의미 정비, Schema 권한 추가. Information Schema(`information_schema.role_table_grants` 등) 표준화.
+- **SQL:1999 (ISO/IEC 9075:1999)**: **SQL/Schemata 표준 롤(Standard Role)** 공식 정의. `CREATE ROLE`/`DROP ROLE` 표준화. `WITH ADMIN OPTION` 키워드 도입. PSM(Persistent Stored Module — 저장 프로시저)의 `EXECUTE` 권한 규정.
+- **SQL:2003 (ISO/IEC 9075:2003)**: OLAP 확장(Window 함수). DCL 본체 변화는 미미.
+- **SQL:2008**: `TRUNCATE` 객체 권한 명시. `GRANT ... ON SCHEMA <schema>` 형식의 스키마 단위 부여 확장.
+- **SQL:2011**: 시간대(Temporal) 테이블 관련 권한 보완. 시스템 버전 테이블(System-Versioned Table)의 감사 연계.
+- **SQL:2016 (ISO/IEC 9075:2016)**: **Row Pattern Recognition**(`MATCH_RECOGNIZE`) 추가. JSON 기능이 DCL 과 직결되지는 않으나, 함수별 `EXECUTE` 권한 체계가 확장됨.
+- **SQL:2023 (ISO/IEC 9075:2023)**: 가장 최근 개정. Multi-dimensional array, Property graph query. DCL 측면에서는 role hierarchy(계층적 롤)의 엄밀화와 `CURRENT_ROLE`·`SESSION_ROLE` 의 표현식 확장이 반영되었다.
+
+**ACID 트랜잭션과 DCL 의 관계**: Edgar F. Codd 가 1970년 관계 모델을 제안한 뒤, Jim Gray 가 1981년 **ACID 속성(Atomicity·Consistency·Isolation·Durability)** 을 정식화했다. DCL 의 권한 변경 문장은 보통 **트랜잭션 내에서 실행**되며, PostgreSQL 은 `ROLLBACK` 으로 취소 가능하다(Oracle 은 `GRANT`/`REVOKE` 가 암시적으로 커밋되지 않지만, DDL 과 달리 즉시 반영된다는 점에서 벤더마다 차이가 있다). SQL 표준 격리 수준은 `READ UNCOMMITTED`/`READ COMMITTED`/`REPEATABLE READ`/`SERIALIZABLE` 의 4단계로 정의되며, DCL 의 권한 조회도 이 격리 수준 하에서 이루어진다.
+
+**벤더별 확장**: 표준 SQL 이 정의하지 않은 부분은 벤더가 독자 확장한다.
+
+- **PL/SQL (Oracle)**: Ada 언어 기반 절차 언어. `CREATE PROCEDURE`/`CREATE PACKAGE` 를 통해 권한 캡슐화. `AUTHID DEFINER` vs `AUTHID CURRENT_USER` 로 실행 시 권한 컨텍스트 결정.
+- **T-SQL (Microsoft SQL Server)**: `EXECUTE AS` 절로 권한 위임. Schema-Object 이원화.
+- **PL/pgSQL (PostgreSQL)**: PostgreSQL 공식 매뉴얼 41장에 기술. `SECURITY DEFINER` 함수로 호출자 권한과 무관하게 작성자 권한으로 실행. [PostgreSQL 18 Ch 41]
+
+**DCL 의 다섯 가지 역할**: DCL 은 단순히 권한 부여/회수 문법에 그치지 않는다. 데이터베이스 시스템 전체에서 DCL 이 담당하는 역할을 요약하면 다음과 같다. (1) **접근 통제(Access Control)** — 누가 어떤 객체에 어떤 연산을 할 수 있는지 결정, (2) **데이터 보안(Data Security)** — 민감 정보의 노출 차단(예: 급여 컬럼을 특정 롤만 조회), (3) **데이터 무결성(Data Integrity)** — 무단 수정 방지를 통한 값의 신뢰성 보장(TTA 용어사전 정의의 "무결성" 항목), (4) **책임 추적(Accountability)** — 감사 로그와 결합한 행위자 식별, (5) **컴플라이언스(Compliance)** — GDPR·HIPAA·PCI DSS 같은 규제 요구의 기술적 구현. 이 다섯 역할이 **보안 거버넌스의 최소 단위**로 맞물려 작동한다.
+
+[ISO/IEC 9075:2023, GeeksforGeeks DBMS Intro, TTA 용어사전]
+
+### 9.3 접근 제어 모델 비교 — GRANT/REVOKE·RBAC·DAC·MAC·ABAC
+
+DCL 의 `GRANT`/`REVOKE` 는 **임의 접근 제어(Discretionary Access Control, DAC)** 모델을 구현한다. 객체의 소유자(Owner)가 임의로 다른 사용자에게 권한을 부여·회수할 수 있기 때문이다. 그러나 조직 규모가 커지고 규제 요구가 강해지면 DAC 만으로는 한계가 있으며, 이를 보완하는 여러 모델이 존재한다.
+
+| 모델 | 영문 | 권한 결정 주체 | 대표 예 | DCL 매핑 | 장점 | 단점 |
+|---|---|---|---|---|---|---|
+| DAC | Discretionary Access Control | 객체 소유자 | Unix `chmod`, SQL `GRANT`/`REVOKE` | 직접적 매핑 (`GRANT SELECT ON t TO u`) | 유연·단순 | 트로이 목마·권한 누수 취약 |
+| MAC | Mandatory Access Control | 시스템 보안 정책 | SELinux, Bell-LaPadula, 군사 등급 | Oracle Label Security (OLS) — 행 단위 라벨 | 강한 보안, 정책 중앙화 | 유연성 낮음, 구현 복잡 |
+| RBAC | Role-Based Access Control | 역할(Role) 관리자 | ANSI INCITS 359-2004, ISO/IEC 10181-3 | `CREATE ROLE`/`GRANT role TO user` | 대규모 관리 용이 | 역할 폭증(Role Explosion) |
+| ABAC | Attribute-Based Access Control | 속성 기반 정책 엔진 | NIST SP 800-162, XACML 3.0 | PostgreSQL RLS + `current_user` 결합 | 세밀·동적 | 정책 디버깅 어려움 |
+| RuBAC | Rule-Based Access Control | 규칙 엔진 | 방화벽 룰, DB 트리거 | AFTER LOGON 트리거 | 상황적응 | 성능 부담 |
+
+**ANSI INCITS 359-2004 RBAC 참조 모델**: 미국 표준(후에 ISO/IEC 10181-3 과 정합)은 RBAC 을 **Core RBAC → Hierarchical RBAC → Constrained RBAC (Static SoD → Dynamic SoD)** 의 네 단계로 정의한다. Core 는 사용자·롤·권한·세션을 정의하고, Hierarchical 은 롤 간 상속을 도입하며, Constrained 는 **책임 분리(Separation of Duties, SoD)** 를 정적(상호 배타 롤 할당 금지)·동적(한 세션 내 동시 활성화 금지)으로 강제한다. [ANSI INCITS 359-2004]
+
+실제 DBMS 에서는 이 모델들이 **혼합**된다. 예를 들어 PostgreSQL 은 기본적으로 DAC(`GRANT`/`REVOKE`) 이나, Row-Level Security(RLS)와 정책(Policy) 을 결합하면 ABAC 수준의 제어가 가능하다.
+
+```sql
+-- PostgreSQL Row-Level Security 예
+ALTER TABLE emp ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY emp_dept_policy ON emp
+    FOR ALL
+    TO dept_manager
+    USING (dept_no = current_setting('app.dept_no')::int);
+```
+
+위 예에서 `dept_manager` 롤을 부여받은 사용자는 세션 설정(`app.dept_no`)과 일치하는 행만 볼 수 있다. 이는 DCL 의 `GRANT SELECT` 을 세밀화한 행 단위 제어이다. [PostgreSQL 18 Manual Ch 5.8 Row Security Policies]
+
+### 9.4 신규 Mermaid 다이어그램 5종
+
+#### 9.4.1 DAC/MAC/RBAC/ABAC 접근 제어 모델 분류
+
+네 가지 주요 접근 제어 모델의 결정 주체와 관계를 비교한다. DCL 의 `GRANT`/`REVOKE` 는 기본적으로 DAC 에 속하며, PostgreSQL·Oracle 은 여기에 롤(RBAC) 과 RLS/Policy(ABAC) 를 쌓아 올린다.
+
+```mermaid
+flowchart TD
+    AC["접근 제어(Access Control)"] --> DAC["DAC<br/>Discretionary<br/>(소유자 결정)"]
+    AC --> MAC["MAC<br/>Mandatory<br/>(시스템 정책)"]
+    AC --> RBAC["RBAC<br/>Role-Based<br/>(역할 기반)"]
+    AC --> ABAC["ABAC<br/>Attribute-Based<br/>(속성 기반)"]
+    DAC --> DAC1["SQL GRANT/REVOKE"]
+    DAC --> DAC2["Unix chmod"]
+    MAC --> MAC1["Bell-LaPadula<br/>(기밀성)"]
+    MAC --> MAC2["Biba<br/>(무결성)"]
+    MAC --> MAC3["Oracle Label<br/>Security"]
+    RBAC --> RBAC1["ANSI INCITS<br/>359-2004"]
+    RBAC --> RBAC2["CREATE ROLE<br/>GRANT role TO user"]
+    ABAC --> ABAC1["NIST SP 800-162"]
+    ABAC --> ABAC2["PostgreSQL RLS<br/>+ Policy"]
+    ABAC --> ABAC3["XACML 3.0"]
+```
+
+다이어그램은 **DCL 이 DAC 의 구현이면서 RBAC 을 확장으로 수용**한다는 것을 시각화한다. Oracle Label Security(OLS)는 MAC 성격을, PostgreSQL RLS 는 ABAC 성격을 DBMS 내부에 내재화한 사례이다.
+
+#### 9.4.2 PostgreSQL 역할(Role) 상속 계층
+
+PostgreSQL 은 사용자(User)와 그룹(Group)을 **단일 개념인 Role** 로 통합한다. 9.0 이전에는 `CREATE USER`/`CREATE GROUP` 이 분리되어 있었으나, 9.0 이후부터는 `CREATE ROLE` 로 일원화되며 `LOGIN` 속성 유무가 "로그인 가능한 역할(User-like)" 과 "그룹 역할(Group-like)" 을 구분한다. 역할은 다른 역할을 **상속**(inherit)할 수 있다.
+
+```mermaid
+flowchart TD
+    superuser["postgres<br/>(SUPERUSER)"] --> dba_role["dba_role<br/>(NOLOGIN)"]
+    dba_role --> dev_role["dev_role<br/>(NOLOGIN)"]
+    dba_role --> ops_role["ops_role<br/>(NOLOGIN)"]
+    dev_role --> reader_role["reader_role<br/>(NOLOGIN)"]
+    ops_role --> monitor_role["monitor_role<br/>(NOLOGIN)"]
+    dev_role --> alice["alice<br/>(LOGIN)"]
+    dev_role --> bob["bob<br/>(LOGIN)"]
+    reader_role --> chris["chris<br/>(LOGIN)"]
+    monitor_role --> dana["dana<br/>(LOGIN)"]
+    reader_role -.->|"SELECT ON emp, dept"| obj1["테이블 권한"]
+    dev_role -.->|"INSERT, UPDATE ON emp"| obj1
+    ops_role -.->|"pg_read_all_settings"| obj2["시스템 권한"]
+```
+
+이 구조에서 `alice` 는 `dev_role` 의 모든 권한(자기 자신 + 상속받은 `reader_role` 의 SELECT)을 자동 획득한다. 역할 탈퇴는 `REVOKE dev_role FROM alice` 한 줄로 끝난다. [PostgreSQL 18 Manual Ch 22 Database Roles]
+
+#### 9.4.3 SQL 표준 진화 타임라인과 DCL 도입
+
+DCL 의 주요 문법은 SQL 표준 개정마다 조금씩 확장되었다. 각 표준이 도입한 DCL 관련 기능을 타임라인으로 정리한다.
+
+```mermaid
+timeline
+    title "SQL 표준 진화와 DCL 핵심 변화"
+    1970 : "Codd 관계 모델 제안"
+    1974 : "IBM SEQUEL (SQL 전신)"
+    1979 : "Oracle v2 — 최초 상용 SQL"
+    1981 : "Jim Gray ACID 속성 정식화"
+    1986 : "SQL-86 : GRANT/REVOKE 공식화"
+    1989 : "SQL-89 : REFERENCES 권한 정비"
+    1992 : "SQL-92 : WITH GRANT OPTION 연쇄"
+    1999 : "SQL:1999 : CREATE ROLE·WITH ADMIN OPTION"
+    2003 : "SQL:2003 : OLAP Window 함수"
+    2008 : "SQL:2008 : TRUNCATE 권한·GRANT ON SCHEMA"
+    2011 : "SQL:2011 : Temporal 테이블 권한"
+    2016 : "SQL:2016 : Row Pattern Recognition"
+    2023 : "SQL:2023 : Role Hierarchy 엄밀화"
+```
+
+DCL 의 핵심인 `GRANT`/`REVOKE` 는 SQL-86 에서 최초 표준화된 이래 30년이 넘도록 골격은 유지되며, 롤 개념이 SQL:1999 에서 추가되고 SQL:2023 에서 계층이 엄밀화된 점이 가장 중요한 이정표이다. [ISO/IEC 9075 series]
+
+#### 9.4.4 GRANT/REVOKE 실행 시 시스템 카탈로그·권한 캐시 흐름
+
+DCL 문이 실행되면 DBMS 는 시스템 카탈로그(System Catalog)에 권한을 기록하고, 이후 SQL 실행마다 캐시를 조회한다. 트랜잭션 경계와의 상호 작용도 중요하다.
+
+```mermaid
+sequenceDiagram
+    participant DBA as 관리자
+    participant Parser as 파서·실행기
+    participant Cat as 시스템 카탈로그<br/>(pg_authid/pg_class)
+    participant Cache as 권한 캐시<br/>(syscache)
+    participant WAL as WAL(Write-Ahead Log)
+    participant User as 일반 사용자
+
+    DBA->>Parser: "BEGIN;"
+    DBA->>Parser: "GRANT SELECT ON emp TO dev_role;"
+    Parser->>Cat: "pg_class.relacl 갱신"
+    Cat->>WAL: "변경 기록"
+    WAL-->>Cat: "flush OK"
+    Cat-->>Parser: "행 갱신 완료"
+    DBA->>Parser: "COMMIT;"
+    Parser->>Cache: "invalidation 메시지 broadcast"
+    Cache-->>Parser: "모든 백엔드 캐시 무효화"
+    Parser-->>DBA: "COMMIT OK"
+
+    User->>Parser: "SELECT * FROM emp;"
+    Parser->>Cache: "권한 확인(user → dev_role → emp.SELECT)"
+    Cache-->>Parser: "허용"
+    Parser->>Cat: "실제 데이터 조회"
+    Cat-->>User: "결과"
+```
+
+PostgreSQL 의 경우 `pg_class.relacl`(Table ACL)과 `pg_authid`(Role ID) 카탈로그에 권한이 저장되며, 트랜잭션 커밋 시 **무효화 메시지(Invalidation Message)** 가 모든 백엔드 프로세스에 전파되어 `syscache`(시스템 캐시)를 갱신한다. 커밋 전에는 다른 세션이 변경을 보지 못한다(ACID 의 Isolation). [PostgreSQL 18 Ch 51.1.1 System Catalog Declarations, Ch 3.4 Transactions]
+
+#### 9.4.5 감사(Audit) 파이프라인 — 권한·접근 로그 체인
+
+DCL 의 권한 부여·회수 이력과 권한을 행사한 사용자의 접근 이력을 함께 기록해야 규제 준수(Compliance)가 가능하다. 일반적 감사 파이프라인은 다음과 같다.
+
+```mermaid
+flowchart LR
+    subgraph "Database 내부"
+        A["SQL 실행<br/>(GRANT/SELECT/UPDATE)"] --> B["실행기 후킹<br/>(Post-Parse)"]
+        B --> C["감사 이벤트 생성<br/>(pgaudit/FGA/Unified Audit)"]
+    end
+    subgraph "Database 저장"
+        C --> D["감사 테이블<br/>(pg_audit_log /<br/>AUDSYS.UNIFIED_AUDIT_TRAIL)"]
+    end
+    subgraph "외부 저장·분석"
+        D --> E["SIEM 수집<br/>(Splunk/ELK)"]
+        E --> F["상관 분석·알람"]
+        F --> G["감사관<br/>(Auditor)"]
+    end
+    subgraph "무결성"
+        D -. "해시 체인·WORM" .-> H["불변 저장소<br/>(S3 Object Lock /<br/>Blockchain Ledger)"]
+    end
+```
+
+PostgreSQL 은 `pgaudit` 확장을, Oracle 은 12c 부터 **Unified Auditing(AUDSYS 스키마)** 를 표준으로 제공한다. SIEM(Security Information and Event Management) 과의 연동은 ISO/IEC 27001·PCI DSS·HIPAA 등 규제 체계가 요구하는 **감사 추적(Audit Trail)**을 충족하기 위해 필수이며, 감사 로그 자체의 **무결성(tamper-evident)** 보장을 위해 WORM(Write Once Read Many)·해시 체인이 결합된다. [ISO/IEC 27001:2022 A.8.15 Logging]
+
+### 9.5 심화 박스
+
+#### 💡 심화: 9.5.1 ISO/IEC 27001 과 접근 통제 — 정보보안 관리 체계의 DCL 맥락
+
+ISO/IEC 27001 은 **정보보안 관리 체계(Information Security Management System, ISMS)** 의 국제 표준이다. 2022년 개정판(ISO/IEC 27001:2022)의 **부속서 A(Annex A)** 는 93개의 통제 항목을 조직(Organizational)·인적(People)·물리(Physical)·기술(Technological) 4개 테마로 재편했다. 이 중 **DCL 과 직결**되는 기술 통제는 다음과 같다.
+
+- **A.5.15 접근 통제(Access Control)**: 접근 정책 수립 — RBAC/ABAC 채택, 최소 권한 원칙(Principle of Least Privilege).
+- **A.5.16 신원 관리(Identity Management)**: 사용자 계정의 생성·변경·삭제 프로세스 — `CREATE USER`/`DROP USER` 의 절차화.
+- **A.5.17 인증 정보(Authentication Information)**: 비밀번호 정책, MFA(다중 요소 인증).
+- **A.5.18 접근 권한(Access Rights)**: 주기적 권한 검토(Access Review), 퇴사자 권한 즉시 회수 — `REVOKE` 의 자동화.
+- **A.8.2 특권 접근 권한(Privileged Access Rights)**: DBA·SYSADMIN 권한의 분리·감시 — SoD(Separation of Duties) 적용.
+- **A.8.3 정보 접근 제한(Information Access Restriction)**: 행·열 단위 접근 제한 — RLS, 컬럼 마스킹.
+- **A.8.15 로깅(Logging)**: 모든 특권 행위·접근 시도 기록 — `pgaudit`/Oracle Unified Audit.
+- **A.8.16 모니터링 활동(Monitoring Activities)**: 이상 행위 탐지 — 권한 부여 급증, 비업무 시간 접근.
+
+**DCL 실무자는 A.5.18 "주기적 검토"** 를 가장 자주 마주친다. 분기마다 `SELECT * FROM pg_auth_members` 또는 `DBA_ROLE_PRIVS` 를 전수 조사하여, 퇴사·전보된 사용자의 잔여 권한을 `REVOKE` 해야 한다. 금융·의료 조직은 이를 **OCF(Officer Certification Form)** 절차로 문서화한다.
+
+[ISO/IEC 27001:2022]
+
+#### 💡 심화: 9.5.2 SECURITY DEFINER 함수 — 최소 권한 원칙의 실전 구현
+
+사용자에게 테이블의 직접 `SELECT`/`INSERT` 권한을 주는 대신, **저장 프로시저(Stored Procedure) 에만 `EXECUTE` 권한을 부여**하는 패턴은 최소 권한 원칙의 고전적 구현이다. PostgreSQL 은 `SECURITY DEFINER` 절로 이를 지원한다.
+
+```sql
+-- 1) 테이블 소유자(admin)가 함수 작성
+CREATE OR REPLACE FUNCTION issue_salary_raise(
+    p_emp_id INT,
+    p_pct NUMERIC
+) RETURNS VOID
+LANGUAGE plpgsql
+SECURITY DEFINER       -- 작성자(admin) 권한으로 실행
+SET search_path = public
+AS $$
+BEGIN
+    UPDATE emp SET sal = sal * (1 + p_pct/100.0)
+     WHERE emp_id = p_emp_id;
+    INSERT INTO audit_log(actor, action, target)
+    VALUES (session_user, 'RAISE', p_emp_id);
+END;
+$$;
+
+-- 2) hr_manager 롤에는 EXECUTE 만 부여, SELECT/UPDATE 직접 부여 안 함
+GRANT EXECUTE ON FUNCTION issue_salary_raise(INT, NUMERIC) TO hr_manager;
+REVOKE ALL ON emp FROM hr_manager;     -- 직접 접근은 막음
+REVOKE ALL ON audit_log FROM hr_manager;
+```
+
+이 패턴의 장점:
+
+1. **권한 캡슐화**: `hr_manager` 는 `UPDATE sal = sal * 100` 같은 임의 SQL 을 실행할 수 없다. 미리 정의된 연산(`issue_salary_raise`)만 가능.
+2. **감사 내장**: 함수 내부에서 `audit_log` 에 기록이 남는다. `session_user` 는 SECURITY DEFINER 에도 불구하고 **실제 호출자** 를 가리키므로 추적 가능.
+3. **스키마 변경 격리**: `emp` 테이블 구조가 바뀌어도 함수 시그니처만 유지되면 호출자는 영향 없음.
+
+**주의**: `SECURITY DEFINER` 는 `search_path` 조작으로 권한을 가로채는 공격(CVE-2018-10915 류)을 받을 수 있어 `SET search_path = ...` 를 반드시 명시해야 한다. Oracle 의 대응 기능은 `AUTHID DEFINER`(기본값) 이며, `AUTHID CURRENT_USER` 로 전환하면 SECURITY INVOKER 와 유사해진다. [PostgreSQL 18 Ch 41.3, Oracle 19c PL/SQL Language Reference]
+
+#### 💡 심화: 9.5.3 Fine-Grained Audit(FGA) 과 pgaudit — 행·열 단위 감사
+
+표준 `AUDIT` 문은 "테이블 단위" 가 일반적이나, **특정 컬럼·특정 조건에 대한 접근만 선별적으로 기록** 하고 싶을 때가 있다(예: 연봉 컬럼 조회 감사, WHERE 에 주민번호가 포함된 쿼리). Oracle 은 `DBMS_FGA.ADD_POLICY` 패키지로 FGA(Fine-Grained Auditing) 를 제공하고, PostgreSQL 은 `pgaudit` 확장 + `pgaudit.log='ddl,role,write,read'` 설정으로 근접한 기능을 구현한다.
+
+```sql
+-- Oracle FGA 예
+BEGIN
+  DBMS_FGA.ADD_POLICY(
+    object_schema   => 'HR',
+    object_name     => 'EMP',
+    policy_name     => 'SALARY_ACCESS',
+    audit_condition => 'SAL > 10000',
+    audit_column    => 'SAL,COMM',
+    statement_types => 'SELECT,UPDATE'
+  );
+END;
+/
+
+-- PostgreSQL pgaudit 예 (postgresql.conf)
+-- shared_preload_libraries = 'pgaudit'
+-- pgaudit.log = 'read, write, role, ddl'
+-- pgaudit.log_catalog = off
+-- pgaudit.log_parameter = on
+```
+
+FGA 의 진가는 **선택적 기록**에 있다. 모든 `SELECT * FROM emp` 을 기록하면 스토리지·성능 부담이 커지지만, `WHERE sal > 10000` 과 같이 **고연봉 조회만** 기록하면 실효적 감사가 가능하다. 조건식은 SQL 서브셋을 지원한다.
+
+**성능 영향**: FGA/pgaudit 는 실행기 후킹이므로 I/O 와 CPU 오버헤드가 있다. 벤치마크에 따르면 pgaudit `read` 활성화 시 초당 쿼리(QPS)가 15~25 % 감소하는 경우가 보고된다. 따라서 프로덕션 배포는 **로그 선별 + 샘플링** 전략이 필수이다.
+
+[Oracle 19c DBMS_FGA Package Reference, pgaudit 1.7 Documentation]
+
+#### 💡 심화: 9.5.4 Zero Trust 와 Just-In-Time(JIT) Access — 롤의 일시 활성화
+
+전통적 권한 부여는 **정적(static)** 이다. 사용자가 DBA 권한을 한번 받으면 퇴사 전까지 유지된다. 그러나 Zero Trust 모델(NIST SP 800-207)은 "절대 신뢰하지 않고 항상 검증" 을 원칙으로 하며, DB 권한도 **필요 시점에만 일시 활성화** 하는 JIT(Just-In-Time) Access 를 권고한다.
+
+구현 접근:
+
+- **Oracle**: `SET ROLE <role>` 으로 세션 내 활성화. 세션 종료 시 자동 비활성화. `SET ROLE NONE` 으로 즉시 박탈.
+- **PostgreSQL**: `SET ROLE <role>` 로 세션 내 역할 전환. `RESET ROLE` 로 원상복귀.
+- **HashiCorp Vault Database Secret Engine**: 요청 시 임시 DB 사용자 생성, TTL(Time To Live) 만료 시 자동 `DROP USER`.
+- **AWS IAM Database Authentication**: IAM 토큰(15분 유효)으로 PostgreSQL/MySQL 접근. 정적 비밀번호 불필요.
+
+**예: Vault 를 이용한 JIT DBA**:
+
+```
+1) 엔지니어가 티켓을 Vault 에 제출 (change-window-1234, 2h 요청)
+2) Vault 가 PostgreSQL 에 CREATE USER v-eng-1234 PASSWORD '<random>' VALID UNTIL now() + 2h 실행
+3) Vault 가 GRANT dba_role TO v-eng-1234 수행
+4) 엔지니어가 반환받은 credential 로 접속
+5) TTL 만료 후 Vault 가 REVOKE ALL + DROP USER 자동 실행
+```
+
+이 구조에서 DCL 의 `CREATE USER`·`GRANT`·`DROP USER` 가 **자동화·감사 가능한 형태**로 외부 시스템에 의해 발행되므로, DBA 가 수동으로 발급한 "영구 관리자 계정" 이 사라지고 모든 행위가 Vault audit log 에 남는다. [NIST SP 800-207, HashiCorp Vault Documentation]
+
+### 9.6 추가 연습문제
+
+#### 문제 6 (4지선다 — PostgreSQL 18 Documentation 출처)
+
+다음은 PostgreSQL 에서 권한 부여 후 즉시 트랜잭션을 롤백한 시나리오이다. 최종 상태로 **가장 옳은** 것은?
+
+```sql
+-- 초기: scott 은 emp 테이블에 아무 권한도 없음
+BEGIN;
+GRANT SELECT ON emp TO scott;
+ROLLBACK;
+
+-- 같은 세션에서 이어서
+\c - scott   -- scott 으로 접속 전환
+SELECT * FROM emp;
+```
+
+① scott 이 `SELECT * FROM emp` 를 성공적으로 실행한다 — `GRANT` 는 DDL 이므로 암시적 커밋되기 때문이다.  
+② scott 이 권한 부족(permission denied) 오류를 받는다 — PostgreSQL 은 `GRANT` 도 트랜잭션 내에서 롤백 가능하기 때문이다.  
+③ `BEGIN` 구간에서 `GRANT` 자체가 구문 오류로 실행되지 않는다.  
+④ 세션 재연결 시점에 권한이 자동 재부여된다.  
+
+**[정답]** ②  
+**해설:** PostgreSQL 18 Tutorial 3.4(Transactions)는 "PostgreSQL 은 모든 SQL 문을 트랜잭션 내에서 실행한다고 간주" 한다고 명시한다. `GRANT`/`REVOKE` 같은 DCL 문 역시 예외가 아니며, `BEGIN ... ROLLBACK` 블록 내에서 실행된 `GRANT` 는 `ROLLBACK` 과 함께 취소된다. 반면 **Oracle 은 DDL 에 암시적 COMMIT 이 걸리므로** 같은 시나리오에서 `GRANT` 가 보존된다는 차이가 있다(벤더 차이). 이 문제의 핵심은 PostgreSQL 의 **완전한 트랜잭션성 DDL/DCL** 특성이다.  
+**근거:** PostgreSQL 18 Documentation — 3.4 Transactions
+
+#### 문제 7 (4지선다 — ANSI INCITS 359-2004 RBAC 표준 출처)
+
+ANSI INCITS 359-2004 (RBAC 참조 모델)가 정의하는 "제약 RBAC(Constrained RBAC)" 의 **정적 책임 분리(Static Separation of Duties, SSoD)** 에 가장 가까운 구현 예는?
+
+① 같은 세션에서 `payment_maker` 롤과 `payment_approver` 롤을 동시에 `SET ROLE` 로 활성화할 수 없도록 DB 트리거로 강제한다.  
+② `payment_maker` 롤과 `payment_approver` 롤은 **동일 사용자에게 동시에 부여될 수 없도록** 사용자 관리 시스템이 `GRANT` 요청 시점에 검증한다.  
+③ `payment_maker` 롤의 사용자가 `INSERT INTO payment` 한 이후 2시간 동안 같은 테이블을 읽지 못하도록 RLS 정책을 건다.  
+④ 관리자가 매 분기 모든 롤 할당을 수동으로 검토하고 불필요한 것을 회수한다.  
+
+**[정답]** ②  
+**해설:** ANSI INCITS 359-2004 는 SoD(Separation of Duties) 를 정적(SSoD)과 동적(DSoD)으로 구분한다. **정적 SoD(SSoD)**는 "상호 배타적인 두 롤이 **동일 사용자에게 할당되지 않도록**" 시스템이 **할당 시점에** 막는 통제이다(②). 반면 **동적 SoD(DSoD)**는 동일 사용자가 두 롤을 모두 보유하더라도 **동일 세션에서 동시에 활성화하지 못하도록** 막는 통제이다(①에 더 가까움). ③은 시간 기반(RuBAC) 성격, ④는 주기적 권한 검토(ISO 27001 A.5.18)에 해당한다.  
+**근거:** ANSI INCITS 359-2004 RBAC — Section 5 Constrained RBAC
+
+#### 문제 8 (SQL 작성형 — PostgreSQL Manual Ch 41 출처)
+
+**문항:** 급여 정보가 들어있는 `emp(emp_id, name, dept_id, sal)` 테이블에 대해 `hr_manager` 롤만 연봉 인상 연산을 수행할 수 있도록 하라. 단, 다음 조건을 **모두** 만족해야 한다.
+
+- (a) `hr_manager` 는 `emp` 테이블에 **직접 `SELECT`/`UPDATE` 권한을 가져서는 안 된다**.
+- (b) 연봉 인상은 `raise_salary(p_emp_id INT, p_pct NUMERIC)` 저장 프로시저를 통해서만 가능하다.
+- (c) 프로시저 내부에서는 `audit_log(actor, action, target, raised_at)` 에 기록을 남긴다.
+- (d) 프로시저는 **소유자(admin) 권한** 으로 실행되어야 한다.
+- (e) `search_path` 조작 공격을 막는 안전장치를 포함하라.
+
+**[정답]**
+
+```sql
+-- 1) admin 으로 접속한 상태에서
+CREATE TABLE audit_log (
+    actor      NAME,
+    action     TEXT,
+    target     INT,
+    raised_at  TIMESTAMPTZ DEFAULT now()
+);
+
+CREATE OR REPLACE FUNCTION public.raise_salary(
+    p_emp_id INT,
+    p_pct    NUMERIC
+) RETURNS VOID
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+BEGIN
+    IF p_pct < 0 OR p_pct > 100 THEN
+        RAISE EXCEPTION 'Invalid raise percentage: %', p_pct;
+    END IF;
+
+    UPDATE emp
+       SET sal = sal * (1 + p_pct/100.0)
+     WHERE emp_id = p_emp_id;
+
+    INSERT INTO audit_log(actor, action, target)
+    VALUES (session_user, 'RAISE_' || p_pct || '%', p_emp_id);
+END;
+$$;
+
+-- 2) hr_manager 롤에는 EXECUTE 만 부여
+REVOKE ALL ON emp        FROM hr_manager;
+REVOKE ALL ON audit_log  FROM hr_manager;
+GRANT  EXECUTE ON FUNCTION public.raise_salary(INT, NUMERIC) TO hr_manager;
+
+-- 3) 검증: hr_manager 로 접속한 세션에서
+--   SELECT * FROM emp;                        -- permission denied
+--   UPDATE emp SET sal = sal * 2;             -- permission denied
+--   SELECT public.raise_salary(101, 5.0);     -- OK, audit_log 에 기록됨
+```
+
+**해설:** 조건 (a)~(e) 를 모두 만족한다. `SECURITY DEFINER` 로 함수 소유자(admin) 권한으로 실행되므로 hr_manager 가 `emp`/`audit_log` 에 직접 권한이 없어도 함수가 성공한다. `SET search_path = public, pg_temp` 가 search_path 조작 공격을 차단한다(PostgreSQL CVE-2018-10915 대응 권고). `session_user` 는 SECURITY DEFINER 내에서도 **실제 호출자**를 가리키므로 감사 추적이 정확하다. 만약 `current_user` 를 사용하면 함수 소유자(admin)가 로그에 남아 추적 불가능해진다.  
+**근거:** PostgreSQL 18 Manual Ch 41.3 (PL/pgSQL Declarations), Ch 43.6 (SQL Functions — Security)
+
+#### 문제 9 (개념 약술형 — TTA·ISO/IEC 9075·GfG 출처)
+
+**문항:** 데이터 제어어(Data Control Language, DCL)와 트랜잭션 제어어(Transaction Control Language, TCL)의 관계를 다음 두 관점에서 비교 설명하시오.
+
+- (1) **역사적 관점** (TTA·ISO/IEC 9075 표준 관점)
+- (2) **현대 DBMS 실무 관점** (PostgreSQL·Oracle·MySQL)
+
+**[정답]**
+
+**(1) 역사적 관점**: TTA 정보통신용어사전(word_seq 056898-4)에 따르면 TCL 은 "DCL 에서 `COMMIT`, `ROLLBACK` 연산만을 별도로 분리한 언어" 이다. 즉 초기 SQL 표준화 논의에서는 권한 제어와 트랜잭션 제어가 **하나의 범주(DCL)** 에 속했으며, 이후 SQL-92·SQL:1999 표준 정비 과정에서 **별도 범주(TCL)** 로 분리되었다. ISO/IEC 9075 (SQL Language) 는 현재 두 범주를 독립적으로 다루지만, 뿌리가 같다는 역사적 배경을 남기고 있다. 정처산기 표준 분류도 이 분리를 따라 DCL = `GRANT`/`REVOKE`, TCL = `COMMIT`/`ROLLBACK`/`SAVEPOINT` 로 본다.
+
+**(2) 현대 DBMS 실무 관점**: 세 DBMS 가 DCL 문의 트랜잭션 반응을 달리한다.
+
+- **PostgreSQL**: `GRANT`/`REVOKE` 도 완전히 트랜잭션 내 실행이 가능. `BEGIN ... GRANT ... ROLLBACK` 이 동작하여 권한 변경이 취소된다(PostgreSQL 18 Tutorial 3.4). 이는 PostgreSQL 의 **MVCC 기반 카탈로그**가 갖는 독특한 강점이다.
+- **Oracle**: 대다수 DDL 에 **암시적 COMMIT** 이 걸려 트랜잭션과 섞이지 않는다. `GRANT`/`REVOKE` 도 DDL 류로 취급되어 `ROLLBACK` 으로 취소 불가. 다만 즉시 시스템 카탈로그에 반영되어 동일 세션의 이후 SQL 에 영향을 준다.
+- **MySQL/MariaDB**: `GRANT`/`REVOKE` 가 `mysql.user`·`mysql.tables_priv` 시스템 테이블에 즉시 반영되며, **암시적 COMMIT** 을 일으킨다. 과거 버전에서는 `FLUSH PRIVILEGES` 가 필요했지만 현재는 자동화되었다.
+
+결론적으로 **용어 분류상** 은 DCL/TCL 이 분리되었으나, **실행 의미론** 은 벤더에 따라 달라 PostgreSQL 에서는 둘이 트랜잭션 내에서 조화롭게 공존하고, Oracle/MySQL 에서는 DCL 이 암시적 COMMIT 을 동반해 TCL 의 경계를 파괴한다. 실무자는 **마이그레이션 시** 이 차이로 인한 롤백 실패·중복 부여 이슈를 반드시 검증해야 한다.
+
+**근거:** TTA 정보통신용어사전 (word_seq 056898-4), ISO/IEC 9075:2016 Part 2 §11 (Schema definition and manipulation), PostgreSQL 18 Tutorial 3.4, GeeksforGeeks DBMS Introduction (2026-04-17)
+
+#### 문제 10 (시나리오 분석 — ISO/IEC 27001:2022·ANSI INCITS 359-2004 출처)
+
+**문항:** 다음은 한 핀테크 회사의 DB 권한 운영 현황이다. ISO/IEC 27001:2022 Annex A 통제 항목을 기준으로 **위반 소지가 있는 3가지**를 지목하고, 각각에 대한 `GRANT`/`REVOKE`/`AUDIT` 기반 개선안을 제시하라.
+
+상황:
+- (a) 현재 재직자 50명 모두에게 `dba_role` 이 부여되어 있다 — "업무 편의상".
+- (b) 신규 입사자는 `postgres` 슈퍼유저 비밀번호를 공유 메신저로 받는다.
+- (c) 6개월 전 퇴사자 3명의 계정이 아직 `ACCOUNT UNLOCK` 상태로 남아 있고, 비밀번호 만료도 설정되어 있지 않다.
+- (d) 감사 로그는 같은 DB 서버의 `audit_log` 테이블에 저장되며, DBA 도 `UPDATE`/`DELETE` 가능하다.
+- (e) `payment_maker`(결제 등록)와 `payment_approver`(결제 승인) 롤이 같은 사용자 `finance_01` 에게 모두 부여되어 있다.
+
+**[정답]**
+
+세 가지 핵심 위반과 개선안:
+
+1. **A.8.2 특권 접근 권한(Privileged Access Rights) 위반** — (a) 전사 50명이 `dba_role` 보유.
+   - 위반 이유: ISO 27001 A.8.2 는 DBA·SYSADMIN 같은 특권 권한은 **최소 필요 인원에게만** 부여하도록 요구한다. 50명 전원 보유는 최소 권한 원칙(Principle of Least Privilege) 정면 위반.
+   - 개선안: 직무별 롤(`analyst_role`, `developer_role`, `support_role`) 을 신규 정의하고 `REVOKE dba_role FROM <모든 사용자>;` 후 각자에게 맞는 롤만 재부여. DBA 권한은 실제 DBA 2~3명으로 축소. 또한 JIT(Just-In-Time) Access 도입으로 평시에는 DBA 롤을 비활성화하고 변경 창(change window)에만 활성화.
+
+2. **A.5.18 접근 권한(Access Rights) — 권한 회수 위반** — (c) 퇴사자 3명의 계정 유지.
+   - 위반 이유: A.5.18 은 **고용 관계 종료 시 즉시 접근 권한을 회수** 하도록 요구한다. 6개월 방치는 중대 위반.
+   - 개선안: `REVOKE ALL PRIVILEGES FROM <퇴사자>; DROP USER <퇴사자>;` 를 즉시 실행. 향후를 위해 HR 시스템 연동 자동화(예: OFFBOARDING 웹훅 → DB `DROP USER` 자동 실행) 구축. 매달 `SELECT rolname FROM pg_roles WHERE rolvaliduntil < now()` 로 만료 계정 점검.
+
+3. **ANSI INCITS 359-2004 SSoD(Static Separation of Duties) 위반** — (e) `payment_maker` 와 `payment_approver` 가 동일 사용자 `finance_01` 에 동시 부여.
+   - 위반 이유: 결제 등록자와 승인자가 같은 사람이면 **부정·오류** 통제가 무력화된다. ISO 27001 A.5.3 (Segregation of Duties) 과 INCITS 359 SSoD 모두 상호 배타적 롤의 동시 보유를 금지한다.
+   - 개선안: `REVOKE payment_approver FROM finance_01;` 후, 승인자는 다른 사용자(`finance_02`) 에게 부여. DB 레벨에서는 권한 부여 시 검증하는 트리거·함수 작성:
+     ```sql
+     CREATE OR REPLACE FUNCTION check_ssod()
+     RETURNS EVENT_TRIGGER AS $$ /* pg_auth_members 검사 */ $$;
+     ```
+   또한 감사 로그 테이블(d)은 DB 분리(별도 서버) 또는 append-only 파티션 + 해시 체인으로 보호(A.8.15 Logging 의 무결성 요구).
+
+**근거:** ISO/IEC 27001:2022 Annex A (A.5.3, A.5.18, A.8.2, A.8.15), ANSI INCITS 359-2004 §5 Constrained RBAC
+
+### 9.7 추가 읽을거리
+
+| 소스 | 형식 | 위치 | 본 문서 인용 위치 |
+|---|---|---|---|
+| PostgreSQL 18 Documentation — 3.4 Transactions | Web | https://www.postgresql.org/docs/current/tutorial-transactions.html | §9.1, 9.4.4, 문제 6·9 |
+| PostgreSQL 18 Documentation — Chapter 41 PL/pgSQL | Web | https://www.postgresql.org/docs/current/plpgsql.html | §9.1, 9.5.2, 문제 8 |
+| PostgreSQL 18 Documentation — Chapter 22 Database Roles | Web | https://www.postgresql.org/docs/current/user-manag.html | §9.4.2 |
+| PostgreSQL 18 Documentation — Chapter 5.8 Row Security Policies | Web | https://www.postgresql.org/docs/current/ddl-rowsecurity.html | §9.3 |
+| PostgreSQL 18 Documentation — Chapter 51 System Catalogs | Web | https://www.postgresql.org/docs/current/catalogs.html | §9.4.4 |
+| TTA 정보통신용어사전 — SQL (ISO/IEC 9075) | 용어사전 | https://terms.tta.or.kr (word_seq 056898-4) | §9.1, 9.2, 문제 9 |
+| GeeksforGeeks — Introduction of DBMS (Database Languages) | Web | https://www.geeksforgeeks.org/introduction-of-dbms-database-management-system-set-1/ | §9.1, 9.2, 문제 9 |
+| GeeksforGeeks — SQL Tutorial | Web | https://www.geeksforgeeks.org/sql-tutorial/ | §9.2 (SQL 2025 트렌드) |
+| ISO/IEC 9075 SQL 표준 시리즈 (1986 ~ 2023) | Spec | https://www.iso.org/standard/76583.html | §9.2, 문제 9 |
+| ISO/IEC 27001:2022 — Information Security Management | Spec | https://www.iso.org/standard/27001 | §9.5.1, 문제 10 |
+| ANSI INCITS 359-2004 — Role-Based Access Control | Spec | https://www.incits.org (CS1/BSR 359) | §9.3, 9.5.4, 문제 7·10 |
+| NIST SP 800-162 — Guide to Attribute-Based Access Control | Web | https://csrc.nist.gov/publications/detail/sp/800-162/final | §9.3 |
+| NIST SP 800-207 — Zero Trust Architecture | Web | https://csrc.nist.gov/publications/detail/sp/800-207/final | §9.5.4 |
+| Oracle Database 19c PL/SQL Language Reference | Web | https://docs.oracle.com/en/database/oracle/oracle-database/19/lnpls/ | §9.5.2 |
+| Oracle Database 19c Security Guide — Fine-Grained Auditing | Web | https://docs.oracle.com/en/database/oracle/oracle-database/19/dbseg/ | §9.5.3 |
+| pgaudit 1.7 Documentation | Web | https://github.com/pgaudit/pgaudit | §9.4.5, 9.5.3 |
+| HashiCorp Vault — Database Secrets Engine | Web | https://developer.hashicorp.com/vault/docs/secrets/databases | §9.5.4 |
+| Jim Gray (1981) The Transaction Concept: Virtues and Limitations | Paper | VLDB 1981 | §9.2 |
+
 ## 관련 항목
 
 - [이전: DML(Data Manipulation Language)](2_1_2_DML_Data_Manipulation_Language.md)
