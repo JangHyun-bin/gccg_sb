@@ -1,6 +1,6 @@
 # Spec B 진척
 
-마지막 업데이트: 2026-04-23 (Batch 3 완료 반영)
+마지막 업데이트: 2026-04-23 (Batch 4 완료 반영)
 
 ## Phase 0
 - [x] sources_library.yaml (37 sources)
@@ -16,7 +16,7 @@
 - [x] batch 1 (10/10) — Task 11 ✅ (10개 commit + 1 fixup)
 - [x] batch 2 (10/10) — Task 12 ✅ (10개 commit, fixup 0)
 - [x] batch 3 (10/10) — Task 13 ✅ (10개 commit, fixup 0)
-- [ ] batch 4 (0/10) — Task 14
+- [x] batch 4 (10/10) — Task 14 ✅ (10개 commit, fixup 0)
 - [ ] batch 5 (0/10) — Task 15
 - [ ] batch 6 (0/10) — Task 16
 - [ ] batch 7 (0/9) — Task 17
@@ -56,13 +56,25 @@
 | s1/1_3_2_개발도구_설치 | development | done | 82.3 | 11 | 6 | bb78c34 |
 | s2/1_3_4_프로토타입 | development | done | 81.8 | 8 | 7 | 1fca23c |
 | s3/1_3_1_물리_데이터저장소 | database | done | 80.9 | 13 | 14 | 5197ca0 |
-| (Batch 4~7 대상 39 topics) | — | pending | — | — | — | — |
+| s1/1_3_3_라이브러리_패키지_설치 | development | done | 84.6 | 8 | 17+ | 3612b72 |
+| s2/2_1_1_개발환경_구축 | development | done | 101.3 | 9 | 6 | 8614aa3 |
+| s3/2_1_1_DDL | database | done | 80.0 | 9 | 6 | 47484e2 |
+| s1/1_3_4_소프트웨어_버전관리_도구_설치 | development | done | 86.5 | 12 | 6+ | 8263669 |
+| s2/2_1_2_서버_프레임워크_이해 | development | done | 89.0 | 9 | 8 | 4aadcaf |
+| s3/2_1_2_DML | database | done | 94.9 | 7 | 14 | af1dc06 |
+| s1/2_1_1_설계_모델링_개념 | development | done | 80.5 | 10 | 15 | c44d5f9 |
+| s2/2_2_1_재사용 | development | done | 98.3 | 8 | 6 | 47c5f13 |
+| s3/2_1_3_DCL | database | done | 80.8 | 10 | 5+ | e2ae5e5 |
+| s1/2_1_2_소프트웨어_아키텍처_개념 | development | done | 80.6 | 12 | 6+ | ddfb457 |
+| (Batch 5~7 대상 29 topics) | — | pending | — | — | — | — |
 
 **Batch 1 메모**: interleave 순서(system → network → development → database)로 10개 생성, 1 fixup. Batch 2부터는 interleaved_order의 다음 인덱스부터.
 
 **Batch 2 메모** (2026-04-21): 10/10 완료, fixup 0. 평균 82 KB, 평균 mermaid 10.4, 평균 sources 11. 모든 파일 invariants 통과(size 80-150KB, mermaid ≥8, 신규 문제 5, verify ✓).
 
 **Batch 3 메모** (2026-04-23): 10/10 완료, fixup 0. 평균 84 KB(s3/1_2_5 제약조건 107.8 KB 최대), 평균 mermaid 9.7, 평균 sources 10. posix_threads(9699919799) 404 1건 — 해당 topic(s2/1_3_3)은 나머지 5 source로 진행 성공.
+
+**Batch 4 메모** (2026-04-23): 10/10 완료, fixup 0. 평균 88 KB, 평균 mermaid 9.4, 평균 sources 9. owasp_top10 redirect(실내용 없음) 건 — s3/2_1_3_DCL, s1/2_1_2_아키텍처 두 topic에서 제외하고 5 source로 진행. 2026-04-21 DOCKER_HUB API rate limit 이슈 없음.
 
 ## Fixup queue
 - (SPEC_B_fixup_queue.md 참조)
