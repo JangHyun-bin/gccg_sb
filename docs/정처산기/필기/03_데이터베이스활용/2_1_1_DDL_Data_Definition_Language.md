@@ -598,6 +598,477 @@ CREATE TABLE STUDENT (
 
 해설: 요구사항의 각 항목이 어떤 제약조건과 자료형으로 표현되는지 확인하자. 학번은 고정 길이이므로 `CHAR(9)`, 이름·이메일은 가변 길이이므로 `VARCHAR2`를 사용한다. "NULL을 허용하지 않는다"는 `NOT NULL`, "유일해야 한다"는 `UNIQUE`, "값의 목록을 제한한다"는 `CHECK`, "기본값"은 `DEFAULT`, "다른 테이블 참조"는 `FOREIGN KEY ... REFERENCES`로 표현된다. 참조 테이블이 먼저 존재해야 FK가 유효하다는 점도 기억해 두자.
 
+## 9. 부록: 외부 권위자료 통합 (L3 보강)
+
+본 §9는 본문 §1~§8의 수험 중심 설명을 "표준 문서가 실제로 뭐라고 쓰는지"라는 관점에서 한 겹 더 얹어 두는 보강 부록이다. 단순히 시험용 키워드를 외우는 것을 넘어 PostgreSQL 공식 매뉴얼 · ANSI/ISO SQL 표준 · GeeksforGeeks 교재 · TTA 용어사전 등 원전에서 DDL이 어떻게 정의되는지를 발췌·번역하고, 데이터베이스(Database) 도메인의 핵심 개념(인덱스·정규형·PL/pgSQL·트랜잭셔널 DDL)을 함께 시각화한다. 본문 §1~§8은 수험 관점에 최적화되어 있어 "그래서 실제 표준이 뭐라고 하는가"를 바로 연결하기 어렵다. §9는 그 연결 고리 역할을 한다.
+
+### 9.1 PostgreSQL · ANSI SQL · GfG 핵심 발췌
+
+본 절에서는 PostgreSQL 18 공식 매뉴얼 4개 챕터(Ch 5 Data Definition, Ch 11 Indexes, Ch 41 PL/pgSQL)와 GeeksforGeeks DBMS/SQL 튜토리얼에서 DDL 관련 원문을 발췌·번역한다. 각 블록은 "원문 · 번역 · 해설"의 3단 구조를 따른다.
+
+#### 9.1.1 PostgreSQL Manual — Chapter 5.1 Table Basics
+
+> **PostgreSQL 18 Manual — §5.1 Table Basics** (PostgreSQL 18.3 공식 문서 발췌·번역)
+>
+> 관계형 데이터베이스(Relational Database)의 테이블은 종이 위의 표와 매우 유사하다. 이는 행(Row)과 열(Column)로 구성되며, 열의 개수와 순서는 고정되어 있고 각 열은 이름을 갖는다. 행의 개수는 가변적이며, 현재 저장된 데이터 양을 반영한다. SQL은 테이블 내 행의 순서를 보장하지 않으며, 정렬(Sorting)을 명시적으로 요청하지 않는 한 테이블을 읽을 때 행이 임의의 순서로 나타날 수 있다. 또한 SQL은 행에 고유 식별자(Unique Identifier)를 부여하지 않으므로, 완전히 동일한 여러 행이 한 테이블에 존재할 수도 있다. 이는 SQL의 수학적 모델(집합 이론)의 결과이지만 일반적으로 바람직하지 않으며, 이후 장에서 이 문제를 다루는 방법(기본 키 제약 등)을 설명한다.
+>
+> *원문: "A table in a relational database is much like a table on paper: It consists of rows and columns. The number and order of the columns is fixed, and each column has a name. The number of rows is variable — it reflects how much data is stored at a given moment. SQL does not make any guarantees about the order of the rows in a table."*
+
+이 원문은 본문 §1에서 설명한 "DDL이 만드는 것은 데이터가 아니라 틀(Structure)"이라는 주장을 표준 문서 차원에서 확인시켜준다. 특히 "SQL은 행에 고유 식별자를 부여하지 않는다"라는 문구는 기본 키(Primary Key, PK) 제약조건이 왜 필요한지를 설명하는 원전 근거가 된다. 관계형 모델이 수학적으로는 "중복 행 허용"을 전제하기 때문에, 실무에서 이를 막으려면 DDL 선언 단계에서 PK·UNIQUE 제약을 명시해야만 한다 [PostgreSQL 18 §5.1].
+
+#### 9.1.2 PostgreSQL Manual — Chapter 11.2 Index Types
+
+> **PostgreSQL 18 Manual — §11.2 Index Types** (PostgreSQL 18.3 공식 문서 발췌·번역)
+>
+> PostgreSQL은 여러 종류의 인덱스를 제공한다: B-tree, Hash, GiST, SP-GiST, GIN, BRIN, 그리고 확장 모듈인 bloom이다. 각 인덱스 유형은 서로 다른 유형의 인덱싱 가능한 절(Indexable Clause)에 가장 적합한 서로 다른 알고리즘을 사용한다. 기본적으로 `CREATE INDEX` 명령은 B-tree 인덱스를 생성하며, 이는 가장 일반적인 상황에 적합하다. 다른 인덱스 유형은 `USING` 키워드 다음에 인덱스 유형 이름을 작성하여 선택한다. 예를 들어 Hash 인덱스를 생성하려면 `CREATE INDEX name ON table USING HASH (column)` 형식을 사용한다.
+>
+> *원문: "PostgreSQL provides several index types: B-tree, Hash, GiST, SP-GiST, GIN, BRIN, and the extension bloom. Each index type uses a different algorithm that is best suited to different types of indexable clauses. By default, the CREATE INDEX command creates B-tree indexes, which fit the most common situations."*
+
+본문 §5.7에서 언급한 `CREATE INDEX`는 시험 범위상 "B-tree 유일/비유일" 정도만 다뤘지만, 실제 PostgreSQL은 6종 + 확장 모듈을 지원한다. 특히 **B-tree는 등호·범위 연산자(`<`, `<=`, `=`, `>=`, `>`)와 `BETWEEN`·`IN`·`IS NULL`·전방 일치 `LIKE 'foo%'`에 사용 가능**하지만, 후방 일치 `LIKE '%bar'`에는 사용할 수 없다는 점이 실무 최적화의 핵심 원칙이다 [PostgreSQL 18 §11.2.1]. Hash 인덱스는 등호 비교(`=`)만 가능하고, GIN은 배열·JSON·전문 검색, BRIN은 물리 정렬이 상관된 시계열 데이터에 최적이다 [PostgreSQL 18 §11.2.2~§11.2.6]. 시험에서 "인덱스가 있는데 왜 Seq Scan이 나오는가?"라는 질문의 답은 대부분 "사용한 연산자가 해당 인덱스 유형과 맞지 않는다"이다.
+
+#### 9.1.3 PostgreSQL Manual — Chapter 41 PL/pgSQL
+
+> **PostgreSQL 18 Manual — Chapter 41 PL/pgSQL** (PostgreSQL 18.3 공식 문서 발췌·번역)
+>
+> PL/pgSQL은 PostgreSQL 데이터베이스 시스템을 위한 적재 가능한(Loadable) 절차적 언어(Procedural Language)다. PL/pgSQL의 설계 목표는 함수·프로시저·트리거를 작성할 수 있고, 제어 구조(Control Structure)를 언어에 추가하며, 복잡한 계산(Complex Computation)을 수행하고, SQL 함수를 상속받으며, 서버에서 사용할 수 있는 모든 데이터 타입·연산자·함수를 그대로 사용할 수 있는 프로시저 언어를 만드는 것이었다. PL/pgSQL은 플랜 캐싱(Plan Caching)과 `CREATE FUNCTION`·`CREATE PROCEDURE` DDL로 관리된다.
+>
+> *원문: "PL/pgSQL is a loadable procedural language for the PostgreSQL database system. Design goals: create a loadable procedural language that can be used to create functions, procedures and triggers, add control structures to the SQL language, can perform complex computations, inherits all user-defined types, functions, and operators."*
+
+PL/pgSQL은 Oracle PL/SQL과 문법적으로 매우 유사한 벤더 확장이지만, PostgreSQL 특유의 **트랜잭셔널 DDL**(§9.5.1 참고) 특성 덕분에 `CREATE FUNCTION` · `CREATE PROCEDURE` 같은 DDL을 트랜잭션 안에서 실행하고 `ROLLBACK`으로 되돌릴 수 있다는 고유한 장점을 갖는다 [PostgreSQL 18 Ch 41.1]. 시험에서는 "PL/SQL은 Oracle, PL/pgSQL은 PostgreSQL, T-SQL은 SQL Server"라는 매핑만 기억하면 되지만, 실무에서는 이 세 언어의 트랜잭션·커밋 처리 방식이 미묘하게 달라 포팅(Porting) 시 유의해야 한다.
+
+#### 9.1.4 GeeksforGeeks — Database Languages
+
+> **GeeksforGeeks DBMS Tutorial — Database Languages** (2026-04-17 갱신)
+>
+> 데이터베이스 언어(Database Language)는 데이터베이스 내에서 데이터를 정의·조작·제어하는 데 사용되는 특수한 명령과 지시의 집합이다. 각 언어 유형은 데이터베이스 관리에서 고유한 역할을 수행하며, 데이터의 효율적 저장·검색·보안을 보장한다. 주요 데이터베이스 언어는 DDL(Data Definition Language) — `CREATE` · `ALTER` · `DROP` · `TRUNCATE` · `COMMENT` · `RENAME`, DML(Data Manipulation Language) — `INSERT` · `UPDATE` · `DELETE` · `MERGE` · `CALL` · `EXPLAIN PLAN` · `LOCK TABLE`, DCL(Data Control Language) — `GRANT` · `REVOKE`, TCL(Transaction Control Language) — `ROLLBACK` · `COMMIT` · `SAVEPOINT`, 그리고 DQL(Data Query Language) — `SELECT`의 5종으로 분류된다.
+>
+> *원문: "Database languages are specialized sets of commands and instructions used to define, manipulate and control data within a database. Each language type plays a distinct role in database management."*
+
+본문 §4.1은 "DDL 5명령(CREATE · ALTER · DROP · RENAME · TRUNCATE)"을 강조했지만, GeeksforGeeks는 여기에 **`COMMENT`**(데이터 사전에 주석 추가)를 DDL에 포함한다 [GfG — DBMS Intro]. 이는 분류 경계가 교재마다 약간씩 다른 전형적인 예로, 시험에서는 주로 "CREATE/ALTER/DROP"의 3종 핵심에서 출제된다. 또한 GfG는 `EXPLAIN PLAN` · `LOCK TABLE`을 DML로 분류하는데, 이는 Oracle 교재의 전통적 분류를 따른 것이다. 반대로 ANSI/ISO SQL 표준은 이러한 구분 자체가 표준 용어가 아니며, "실행 목적에 따른 관례적 분류"일 뿐이라는 점도 기억해야 한다.
+
+### 9.2 ANSI/ISO SQL 표준 진화와 DDL
+
+ANSI/ISO SQL 표준(ISO/IEC 9075)은 1986년 SQL-86(ANSI X3.135-1986)으로 최초 제정된 이래 지금까지 9차례 개정되었다. DDL은 SQL의 가장 오래된 구성 요소이며, 표준의 각 판마다 새로운 DDL 명령·객체·제약이 추가되어 왔다. 이 절에서는 SQL-86부터 SQL:2023까지 DDL의 표준 진화를 정리한다.
+
+**SQL-86(SQL1)**은 `CREATE TABLE` · `CREATE VIEW` · `CREATE INDEX`(사실은 구현 정의)와 기본 5개 데이터 타입(`CHAR`, `NUMERIC`, `DECIMAL`, `INTEGER`, `SMALLINT`, `FLOAT`)을 정의했다. 당시에는 외래키(Foreign Key, FK)·참조 무결성·제약조건 이름 부여가 없었고, `ALTER TABLE`조차 표준화되지 않아 구현체마다 문법이 달랐다. **SQL-89**는 참조 무결성을 표준화했고, `PRIMARY KEY` · `FOREIGN KEY` · `UNIQUE` · `CHECK` · `DEFAULT`의 5대 제약이 표준에 편입되었다 [ANSI X3.135-1989].
+
+**SQL-92(SQL2)**는 현대 SQL의 모습을 확립한 분기점이다. `CREATE SCHEMA` · `CREATE DOMAIN` · `CREATE ASSERTION` · `CREATE CHARACTER SET` · `CREATE COLLATION` · `CREATE TRANSLATION` 같은 다양한 객체가 표준화되었고, 특히 본문 §5.1에서 인용한 `CREATE SCHEMA AUTHORIZATION` 형식이 여기서 기원한다. 또한 외부 조인(`LEFT OUTER JOIN`), `CASE` 표현식, `VARCHAR(n)`, 확장 `CHECK`, `CONNECT`/`DISCONNECT` 등이 모두 SQL-92의 산물이다 [ANSI X3.135-1992].
+
+**SQL:1999(SQL3)**는 객체-관계형 확장이 중심이었다. `CREATE TYPE`(사용자 정의 타입, User-Defined Type, UDT) · `CREATE TRIGGER` · `CREATE ROLE`이 새로 추가되었고, 재귀 공통 테이블 식 `WITH RECURSIVE`, BOOLEAN 데이터 타입, 배열·행·LOB 타입이 표준화되었다. **SQL:2003**은 시퀀스 객체(`CREATE SEQUENCE`)·IDENTITY 컬럼·`MERGE` 문·윈도우 함수(`OVER`)·XML 타입을 표준화했다. 본문 §5.7에서 다룬 `MERGE`가 바로 이 판부터 공식 DML로 편입된 것이다 [ISO/IEC 9075:2003].
+
+**SQL:2008**은 `TRUNCATE TABLE`을 드디어 공식 표준으로 편입했다(그 전까지는 사실상 벤더 확장). 본문 §4.3의 "TRUNCATE는 DDL"이라는 명제는 SQL:2008에서 표준화된 것이다. **SQL:2011**은 시간 테이블(Temporal Table) — `PERIOD FOR SYSTEM_TIME` · `AS OF` 절 — 을 도입했다. **SQL:2016**은 JSON 지원·다형 테이블 함수(Polymorphic Table Function, PTF)·행 패턴 매칭(`MATCH_RECOGNIZE`)을 추가했고, 가장 최근인 **SQL:2023**은 `CREATE TABLE LIKE`·속성 그래프(Property Graph)·다차원 배열 표준화·`ANY_VALUE` 집계·`GREATEST`/`LEAST` 함수를 포함한다 [ISO/IEC 9075:2023].
+
+한편 **표준 vs 벤더 확장**의 간극은 DDL에서 특히 크다. Oracle의 `VARCHAR2`(본문 §5.8 참고) · `NUMBER(p, s)` · `CREATE SYNONYM` · `CREATE DATABASE LINK`는 표준에 없는 Oracle 전용 DDL이며, SQL Server의 `CREATE PROCEDURE ... AS BEGIN ... END` · PostgreSQL의 `CREATE INDEX CONCURRENTLY` · MySQL의 `AUTO_INCREMENT`도 모두 벤더 확장이다. 정처산기 시험은 대체로 "Oracle + SQL-92" 관습을 따르므로 `VARCHAR2` · `NUMBER(10, 2)` · `DEFAULT SYSDATE` 같은 Oracle 문법이 표준처럼 제시된다는 점에 유의해야 한다.
+
+**ACID 트랜잭션 모델**도 SQL 표준의 핵심 개념이다. Codd가 1981년 제안한 ACID(Atomicity · Consistency · Isolation · Durability)는 SQL-92에서 4개 격리수준(`READ UNCOMMITTED` · `READ COMMITTED` · `REPEATABLE READ` · `SERIALIZABLE`)으로 표준화되었다. DDL은 대부분의 RDBMS에서 묵시적 커밋을 일으키므로 트랜잭션 경계와 밀접하게 연관되며(본문 §5.6 참고), PostgreSQL만이 예외적으로 DDL도 트랜잭션에 포함할 수 있다(§9.5.1 참고) [ISO/IEC 9075:1992 §4.28].
+
+**SQL 격리수준과 이상 현상**을 표로 정리하면 다음과 같다.
+
+| 격리수준 | Dirty Read | Non-repeatable Read | Phantom Read | Lost Update | 성능 |
+|---|---|---|---|---|---|
+| `READ UNCOMMITTED` | 허용 | 허용 | 허용 | 허용 | 최고 |
+| `READ COMMITTED` (PostgreSQL · Oracle 기본) | 차단 | 허용 | 허용 | 허용 | 높음 |
+| `REPEATABLE READ` (MySQL InnoDB 기본) | 차단 | 차단 | 허용(표준)·차단(InnoDB) | 일부 차단 | 중간 |
+| `SERIALIZABLE` | 차단 | 차단 | 차단 | 차단 | 낮음 |
+
+PostgreSQL은 `REPEATABLE READ`를 사실상 스냅샷 격리(Snapshot Isolation)로 구현하여 팬텀 리드까지 차단하며, `SERIALIZABLE`은 SSI(Serializable Snapshot Isolation)로 구현된다. 이로 인해 PostgreSQL의 격리수준은 이론적인 ANSI 모델보다 한 단계 더 강한 보장을 제공한다 [PostgreSQL 18 §13.2 Transaction Isolation]. DDL은 원칙적으로 모든 격리수준과 독립적이지만, 장시간 실행되는 `ALTER TABLE`은 MVCC 체인을 길게 만들어 성능에 영향을 줄 수 있다.
+
+### 9.3 CREATE/ALTER/DROP · TRUNCATE · RENAME 상세 비교
+
+본문 §4.1은 DDL 5명령의 개요를 제시했고 §4.3은 `TRUNCATE`와 `DELETE`·`DROP`을 비교했다. 여기서는 그 비교를 PostgreSQL · Oracle · MySQL · SQL Server의 네 DBMS 관점에서 확장하여 각 명령이 어떤 시스템 효과를 일으키는지, 그리고 표준과 어떻게 다른지를 한눈에 볼 수 있는 종합 비교표를 제공한다. 이 표는 특히 실무 배포 스크립트 작성 시 체크리스트로 활용할 수 있다.
+
+| 명령 | 대상 객체 | 락(Lock) 수준 | 트랜잭셔널 | 묵시 커밋 | 롤백 | WAL/REDO | 표준 여부 |
+|---|---|---|---|---|---|---|---|
+| `CREATE TABLE` | 스키마 객체 | ACCESS EXCLUSIVE (PostgreSQL) · 없음(Oracle은 DDL 잠금) | PostgreSQL ✓ / Oracle ✗ / MySQL 8.0+ Atomic DDL · SQL Server ✓ | Oracle · MySQL(암묵적) | PostgreSQL 가능, 타 DBMS 불가 | 최소 로깅 | SQL-86 표준 |
+| `ALTER TABLE ... ADD COLUMN` | 테이블 | ACCESS EXCLUSIVE (PostgreSQL 11+ NULL 추가는 빠름) | PostgreSQL ✓ | Oracle · MySQL | PostgreSQL 가능 | 컬럼 추가만 최소 로깅 | SQL-92 표준 |
+| `ALTER TABLE ... DROP COLUMN` | 테이블 | ACCESS EXCLUSIVE | PostgreSQL ✓ | Oracle · MySQL | PostgreSQL 가능 | 카탈로그만 수정(물리 공간은 지연 회수) | SQL-92 표준 |
+| `DROP TABLE` | 스키마 객체 | ACCESS EXCLUSIVE | PostgreSQL ✓ | Oracle · MySQL | PostgreSQL 가능 (타 DBMS는 Flashback/휴지통) | 최소 로깅 | SQL-86 표준 |
+| `TRUNCATE TABLE` | 테이블 | ACCESS EXCLUSIVE (PostgreSQL) · ROW EXCLUSIVE (MySQL) | PostgreSQL ✓ / Oracle ✗ | Oracle · MySQL · SQL Server | PostgreSQL 가능 | 최소 로깅(테이블 전체 재할당) | SQL:2008 표준 |
+| `RENAME` / `ALTER TABLE RENAME TO` | 테이블 · 컬럼 · 인덱스 | ACCESS EXCLUSIVE | PostgreSQL ✓ | Oracle · MySQL | PostgreSQL 가능 | 카탈로그만 수정 | SQL-92 표준 |
+| `CREATE INDEX CONCURRENTLY` | 인덱스 | SHARE UPDATE EXCLUSIVE (DML 허용) | PostgreSQL 전용 ✗ (트랜잭션 불가) | ✓(PostgreSQL) | 중단 시 INVALID 인덱스 남음 | 두 번 테이블 스캔 | 벤더 확장 |
+
+이 표의 핵심 함의는 세 가지다. 첫째, **PostgreSQL은 거의 모든 DDL이 트랜잭셔널**이다. 이는 $\textit{타 RDBMS}$와 크게 다른 특징으로, 마이그레이션 스크립트를 하나의 큰 트랜잭션으로 감싸 원자적으로 적용할 수 있게 해준다. 둘째, `CREATE INDEX CONCURRENTLY`는 역으로 트랜잭션에 포함할 수 없는 유일한 예외인데, 이는 다른 세션의 DML과 교차하며 두 번 테이블을 스캔해야 하기 때문이다 [PostgreSQL 18 §11.6]. 셋째, **TRUNCATE는 SQL:2008에서 표준화**되었지만 각 DBMS의 묵시 커밋·트랜잭션 처리는 여전히 상이하다.
+
+**참조 동작(Referential Action) 비교** — `ON DELETE`·`ON UPDATE` 뒤에 올 수 있는 5가지 옵션을 DBMS별로 비교하면 다음과 같다.
+
+| 옵션 | 의미 | PostgreSQL | Oracle | MySQL(InnoDB) | SQL Server |
+|---|---|---|---|---|---|
+| `CASCADE` | 부모 변경을 자식에 전파 | ✓ | ✓ | ✓ | ✓ |
+| `SET NULL` | 자식 FK를 NULL로 설정 (자식 컬럼이 NULL 허용 필요) | ✓ | ✓ | ✓ | ✓ |
+| `SET DEFAULT` | 자식 FK를 DEFAULT 값으로 설정 | ✓ | ✓ (12c+) | ✓(구문만, 실제로는 RESTRICT처럼 동작) | ✓ |
+| `RESTRICT` | 자식이 참조 중이면 변경 거부 (즉시 검사) | ✓ | ✗ | ✓ | ✗ |
+| `NO ACTION` | 변경 후 트랜잭션 끝에서 검사 (기본값) | ✓ | ✓ (기본) | ✓ | ✓ (기본) |
+
+이 표에서 특히 **Oracle은 `RESTRICT`를 지원하지 않고 `NO ACTION`이 기본**이라는 점을 기억해야 한다. 시험 지문에서 "Oracle에서 `ON DELETE RESTRICT`로 선언한다"는 지문은 사실상 거짓이며, Oracle은 `NO ACTION`만 허용한다 [Oracle 19c SQL Language Reference §Referential]. PostgreSQL은 `RESTRICT`와 `NO ACTION`을 모두 지원하되, 전자는 즉시 검사, 후자는 트랜잭션 말미 검사로 미묘한 차이가 있다 [PostgreSQL 18 §5.4.5].
+
+### 9.4 신규 Mermaid 다이어그램 5종
+
+본문 §3.2에서는 DDL 객체의 계층 관계를 클래스 다이어그램으로 보여줬다. 여기서는 데이터베이스 도메인의 고유한 5가지 관점을 추가로 시각화한다. 각 다이어그램은 "수험생 관점"이 아닌 "실무·표준 관점"에서 그려졌다는 점이 핵심이다.
+
+#### 9.4.1 ER → 릴레이션 변환 (erDiagram)
+
+ER 모델(Entity-Relationship Model)의 개체·속성·관계를 관계형 릴레이션으로 변환하는 과정은 정보처리기사·산업기사 필기의 단골 출제 주제이다. 아래 `erDiagram`은 "사원(Employee) — 부서(Department)" 관계를 실제 DDL로 변환한 결과를 보여준다. N:1 관계는 자식 측(Employee)에 FK를 추가하고, M:N 관계는 별도의 교차 테이블(Bridge Table)을 만든다.
+
+```mermaid
+erDiagram
+    DEPARTMENT ||--o{ EMPLOYEE : "소속(1:N)"
+    EMPLOYEE }o--o{ PROJECT : "할당(M:N)"
+    EMPLOYEE ||--o{ EMP_PROJECT : "참여"
+    PROJECT  ||--o{ EMP_PROJECT : "할당"
+
+    DEPARTMENT {
+        CHAR(4) DEPT_ID PK
+        VARCHAR(50) DEPT_NAME
+        VARCHAR(100) LOCATION
+    }
+    EMPLOYEE {
+        CHAR(7) EMP_NO PK
+        VARCHAR(30) EMP_NAME
+        CHAR(4) DEPT_ID FK
+        NUMBER SALARY
+        DATE HIRE_DATE
+    }
+    PROJECT {
+        CHAR(5) PROJ_ID PK
+        VARCHAR(100) PROJ_NAME
+        DATE START_DATE
+    }
+    EMP_PROJECT {
+        CHAR(7) EMP_NO PK "FK"
+        CHAR(5) PROJ_ID PK "FK"
+        NUMBER ROLE
+    }
+```
+
+M:N 관계인 "사원 — 프로젝트"는 교차 테이블 `EMP_PROJECT`로 분해되며, 이 테이블의 기본 키는 `(EMP_NO, PROJ_ID)` 복합 키이다. 본문 §5.1.3에서 "복합 키는 반드시 테이블 수준으로 선언"해야 한다고 했는데, 그 구체적 예가 바로 이 교차 테이블이다 [PostgreSQL 18 §5.4.5].
+
+#### 9.4.2 정규화 단계 (비정규형 → BCNF)
+
+정규화(Normalization)는 함수 종속(Functional Dependency, FD)을 근거로 테이블을 분해하여 삽입·갱신·삭제 이상(Anomaly)을 제거하는 기법이다. 아래 `flowchart LR`은 비정규형부터 BCNF까지의 각 단계에서 어떤 이상이 제거되는지를 시각화한다.
+
+```mermaid
+flowchart LR
+    UNF["비정규형<br/>(Unnormalized Form)<br/>반복 그룹·복합 속성"] --> NF1["1NF<br/>원자 값(Atomic)"]
+    NF1 --> NF2["2NF<br/>부분 함수 종속 제거"]
+    NF2 --> NF3["3NF<br/>이행 함수 종속 제거"]
+    NF3 --> BCNF["BCNF<br/>(Boyce-Codd)<br/>모든 결정자가 후보 키"]
+    BCNF --> NF4["4NF<br/>다치 종속 제거"]
+    NF4 --> NF5["5NF<br/>조인 종속 제거"]
+
+    NF1 -.제거.-> A1["반복 그룹 이상"]
+    NF2 -.제거.-> A2["부분 종속 이상"]
+    NF3 -.제거.-> A3["이행 종속 이상"]
+    BCNF -.제거.-> A4["결정자 종속 이상"]
+```
+
+1NF는 "각 속성이 원자값을 가져야 한다"는 조건이며, 전화번호를 쉼표로 묶어 하나의 컬럼에 저장하는 형태가 대표적 위반 사례이다. 2NF는 "부분 함수 종속 제거"로, 복합 키의 일부에만 종속되는 속성을 분리한다. 3NF는 "이행 함수 종속 제거"로, 키가 아닌 속성이 다른 키 아닌 속성에 종속되는 경우를 분리한다. BCNF는 "모든 결정자(Determinant)가 후보 키여야 한다"는 더 엄격한 조건이며, 3NF와 BCNF가 다른 드문 경우가 "다중 후보 키 + 겹침"일 때 발생한다. 4NF·5NF는 다치 종속(Multi-Valued Dependency, MVD)과 조인 종속(Join Dependency)을 다루며 실무에서는 드물다 [GfG — Normal Forms in DBMS].
+
+#### 9.4.3 B-Tree 인덱스 구조
+
+B-Tree(정확히는 B+Tree)는 PostgreSQL의 기본 인덱스 유형이다 [PostgreSQL 18 §11.2.1]. 루트 노드 → 내부 노드 → 리프 노드로 구성되며, 리프 노드에만 실제 데이터(또는 TID·RowID)가 저장된다. 아래 `flowchart TD`는 3단계 B+Tree 구조를 시각화한다.
+
+```mermaid
+flowchart TD
+    ROOT["Root Node<br/>(키: 50, 100)"]
+    ROOT --> IN1["Internal<br/>(키: 20, 35)"]
+    ROOT --> IN2["Internal<br/>(키: 70, 85)"]
+    ROOT --> IN3["Internal<br/>(키: 120, 150)"]
+
+    IN1 --> L1["Leaf<br/>10, 15 → TID"]
+    IN1 --> L2["Leaf<br/>25, 30 → TID"]
+    IN1 --> L3["Leaf<br/>40, 45 → TID"]
+    IN2 --> L4["Leaf<br/>55, 60 → TID"]
+    IN2 --> L5["Leaf<br/>75, 80 → TID"]
+    IN2 --> L6["Leaf<br/>90, 95 → TID"]
+    IN3 --> L7["Leaf<br/>110, 115 → TID"]
+    IN3 --> L8["Leaf<br/>130, 140 → TID"]
+    IN3 --> L9["Leaf<br/>160, 180 → TID"]
+
+    L1 -.연결.-> L2
+    L2 -.연결.-> L3
+    L3 -.연결.-> L4
+    L4 -.연결.-> L5
+    L5 -.연결.-> L6
+```
+
+B+Tree의 핵심은 **(1) 모든 리프가 같은 깊이**에 있어 조회 성능이 균일하고, **(2) 리프 노드들이 이중 연결 리스트로 이어져** 있어 범위 스캔(`WHERE age BETWEEN 20 AND 40`)이 효율적이며, **(3) 등호·범위·전방 일치·`IS NULL` 검색 모두 지원**한다는 점이다 [PostgreSQL 18 §11.2.1]. 반대로 후방 일치(`LIKE '%bar'`)는 어떤 B+Tree로도 가속할 수 없으며, 이때는 `pg_trgm` + GIN 인덱스가 필요하다.
+
+#### 9.4.4 DDL 트랜잭션과 묵시적 커밋 (sequenceDiagram)
+
+본문 §5.6은 "DDL 앞뒤로 묵시적 커밋이 발생한다"고 설명했다. 아래 `sequenceDiagram`은 Oracle · MySQL의 전통적 묵시 커밋 모델과 PostgreSQL의 트랜잭셔널 DDL 모델을 대조하여 시각화한다.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant U as 사용자 세션
+    participant T as 트랜잭션 매니저
+    participant C as 카탈로그
+
+    Note over U,C: (a) Oracle / MySQL — 묵시 커밋
+    U->>T: INSERT INTO t VALUES (...)
+    T-->>U: OK (미커밋)
+    U->>T: CREATE TABLE u (...)
+    T->>T: 묵시적 COMMIT (직전 INSERT 확정)
+    T->>C: 카탈로그 갱신
+    T->>T: 묵시적 COMMIT (DDL 확정)
+    T-->>U: "Table created"
+
+    Note over U,C: (b) PostgreSQL — 트랜잭셔널 DDL
+    U->>T: BEGIN
+    U->>T: INSERT INTO t VALUES (...)
+    U->>T: CREATE TABLE u (...)
+    T->>C: 카탈로그 갱신 (트랜잭션 안)
+    U->>T: ROLLBACK
+    T->>C: 카탈로그 복원 (DDL 취소)
+    T-->>U: "ROLLBACK" (INSERT · CREATE 모두 취소)
+```
+
+이 대조가 중요한 이유는 시험에서 "DDL은 롤백 가능한가?"라는 질문의 답이 **DBMS에 따라 다르다**는 점이다. 정처산기 시험은 주로 Oracle 관습을 따르므로 "사실상 불가"가 정답이지만, 실무에서는 PostgreSQL 마이그레이션 도구(Flyway · Liquibase · Alembic)가 이 트랜잭셔널 DDL 특성을 적극 활용한다 [PostgreSQL 18 Ch 13].
+
+#### 9.4.5 CREATE TABLE 실행 파이프라인과 옵티마이저
+
+본문 §3.3의 시퀀스 다이어그램은 `CREATE TABLE`의 실행 흐름을 보여줬다. 여기서는 그것을 확장하여 SQL 실행의 전체 파이프라인(파서 → 분석기 → 옵티마이저 → 실행기)이 DDL과 DML에서 어떻게 다른지를 시각화한다.
+
+```mermaid
+flowchart TD
+    SQL["SQL 입력<br/>(CREATE / SELECT / INSERT)"]
+    SQL --> P["Parser<br/>(구문 분석)"]
+    P --> A["Analyzer<br/>(의미 분석·객체명 확인)"]
+    A --> BR{"문장 유형"}
+
+    BR -->|DDL| DDL_PATH["DDL Processor<br/>(카탈로그 직접 갱신)"]
+    DDL_PATH --> CAT["시스템 카탈로그<br/>pg_class · pg_attribute"]
+    DDL_PATH --> COMMIT_D["묵시적 COMMIT<br/>(Oracle) 또는 트랜잭션 유지(PG)"]
+
+    BR -->|DML| RW["Rewriter<br/>(뷰·규칙 확장)"]
+    RW --> PLAN["Planner / Optimizer<br/>(Cost-Based)"]
+    PLAN --> STAT["통계 정보 참조<br/>pg_stats · ANALYZE"]
+    PLAN --> EXEC["Executor<br/>(실행 계획 실행)"]
+    EXEC --> DATA["힙·인덱스 접근"]
+```
+
+**DDL과 DML의 파이프라인 차이**는 다음과 같다. DDL은 옵티마이저를 거치지 않고 **직접 카탈로그를 갱신**하는 반면, DML은 **Rewriter(뷰·규칙 전개) → Planner(비용 기반 최적화) → Executor**의 3단계를 거친다. 이 때문에 DDL은 실행 계획이 없고 `EXPLAIN` 대상도 아니다. 또한 옵티마이저는 통계 정보(PostgreSQL의 경우 `pg_stats`, Oracle의 경우 `DBA_TAB_STATISTICS`)를 참조하여 비용을 계산하므로, `CREATE INDEX` 후에는 반드시 `ANALYZE`를 실행하여 옵티마이저가 새 인덱스를 고려하도록 유도해야 한다 [PostgreSQL 18 §14.2].
+
+### 9.5 심화 박스
+
+#### 9.5.1 심화: PostgreSQL 트랜잭셔널 DDL
+
+PostgreSQL의 가장 독특한 특성 중 하나는 **거의 모든 DDL이 트랜잭션 안에서 실행되며 `ROLLBACK` 가능**하다는 점이다. 이는 MVCC(Multi-Version Concurrency Control) 구현과 시스템 카탈로그 자체가 일반 테이블로 구현되어 있기 때문에 가능하다. Oracle · MySQL · SQL Server는 DDL 실행 시 암묵적 커밋을 강제하므로 이 기능을 제공할 수 없다. 예를 들어 아래 트랜잭션은 PostgreSQL에서만 동작한다.
+
+```sql
+BEGIN;
+CREATE TABLE trial (id SERIAL PRIMARY KEY, name TEXT);
+INSERT INTO trial (name) VALUES ('test');
+ALTER TABLE trial ADD COLUMN email TEXT;
+-- 문제 발견 → 전체 롤백
+ROLLBACK;
+-- trial 테이블 자체가 존재하지 않음 (카탈로그 복원)
+```
+
+이 특성 덕분에 PostgreSQL은 **Flyway · Liquibase · Alembic** 같은 마이그레이션 도구에서 "스크립트가 실패하면 전체 스키마 변경을 원자적으로 되돌릴 수 있는" 유일한 RDBMS로 평가된다. 단, 예외가 하나 있는데 바로 **`CREATE INDEX CONCURRENTLY`**이다. 이 명령은 다른 세션의 DML을 차단하지 않기 위해 두 번 테이블을 스캔하는데, 이 과정이 단일 트랜잭션 안에 들어갈 수 없어 트랜잭션 밖에서만 실행된다 [PostgreSQL 18 §11.6].
+
+#### 9.5.2 심화: MVCC와 스냅샷 격리
+
+PostgreSQL · Oracle · SQL Server가 모두 채택한 **MVCC(Multi-Version Concurrency Control)**는 "읽는 쪽은 쓰는 쪽을 차단하지 않고, 쓰는 쪽도 읽는 쪽을 차단하지 않는다"는 원칙에 기반한다. 각 행은 버전 정보(`xmin`, `xmax`)를 가지며, 트랜잭션은 시작 시점의 스냅샷(Snapshot)을 기준으로 데이터를 본다. 이를 통해 `READ COMMITTED` 수준에서 팬텀(Phantom)·넌리피터블 리드(Non-repeatable Read) 중 일부를 해소하고, `REPEATABLE READ`(PostgreSQL에서는 실제로 Snapshot Isolation)·`SERIALIZABLE`(SSI: Serializable Snapshot Isolation) 격리를 효율적으로 구현한다.
+
+DDL과 MVCC의 상호작용은 미묘하다. `CREATE TABLE`은 카탈로그(`pg_class`)에 새 튜플을 INSERT하는 것이고, `DROP TABLE`은 UPDATE + DELETE이다. 이 모든 것이 MVCC 규칙을 따르기 때문에 트랜잭션 안에서 DDL을 자유롭게 섞어 쓸 수 있다 [PostgreSQL 18 §13.2].
+
+#### 9.5.3 심화: ALTER TABLE...USING과 LOCKING
+
+PostgreSQL의 `ALTER TABLE ... ALTER COLUMN ... SET DATA TYPE ... USING ...`는 강력하지만 위험한 명령이다. `USING` 절로 데이터 변환 표현식을 지정할 수 있으나, 이 명령은 **`ACCESS EXCLUSIVE` 락**을 획득하여 해당 테이블의 모든 DML(SELECT 포함)을 차단하고 **전체 테이블을 재작성**한다. 수천만 행 테이블에서는 수 시간의 다운타임이 발생할 수 있다.
+
+실무에서는 이를 회피하기 위해 "새 컬럼 추가 → 백그라운드 데이터 마이그레이션 → 애플리케이션 전환 → 기존 컬럼 DROP"의 4단계 Expand-Contract 패턴을 사용한다. PostgreSQL 11+는 컬럼 추가 시 `DEFAULT` 값이 있어도 테이블 재작성을 하지 않는 최적화(fast default)를 도입하여 이 패턴의 필요성을 일부 완화했다 [PostgreSQL 18 §14.9].
+
+#### 9.5.4 심화: 분산 DDL과 Two-Phase Commit
+
+분산 RDBMS(CockroachDB · Google Spanner · Citus)는 DDL을 여러 노드에 걸쳐 원자적으로 실행해야 한다. 이때 사용되는 프로토콜이 **2PC(Two-Phase Commit)**이다. Prepare 단계에서 각 노드가 "DDL을 적용할 준비가 되었다"고 투표하고, Commit 단계에서 코디네이터가 최종 커밋을 지시한다. 이는 본문 §5.6에서 "DDL은 트랜잭션 경계에서 자동 커밋된다"고 한 설명의 분산 버전이라 할 수 있다.
+
+반면 NoSQL(MongoDB · Cassandra)은 "스키마리스(Schemaless)" 또는 "유동 스키마"를 채택하여 DDL의 필요성 자체를 줄이거나 없애고, BASE(Basically Available, Soft state, Eventually consistent) 모델로 가용성을 우선시한다. 이는 ACID 기반 DDL과 철학적으로 반대되는 접근이다.
+
+NewSQL 진영(CockroachDB · Google Spanner · YugabyteDB · TiDB)은 이 두 진영의 장점을 모두 취하려 한다. 분산 확장성(NoSQL의 장점)과 강한 일관성·ACID·표준 SQL(RDBMS의 장점)을 동시에 제공하며, 내부적으로는 Raft·Paxos 같은 합의 알고리즘과 Hybrid Logical Clock(HLC)·Truetime을 사용하여 분산 트랜잭션을 직렬화한다. DDL 역시 이 합의 계층 위에서 실행되므로 "하나의 노드에서 `CREATE TABLE`을 실행하면 전체 클러스터에 원자적으로 반영"되는 것이 가능하다 [CockroachDB Docs — Online Schema Changes].
+
+#### 9.5.5 심화: CREATE TYPE · CREATE DOMAIN · 스키마 확장
+
+PostgreSQL은 SQL:1999 이후 표준화된 `CREATE TYPE`·`CREATE DOMAIN` 명령을 충실히 구현한다. 이는 정처산기 출제 범위를 벗어나지만, 실무 스키마 설계에서는 매우 유용한 DDL이다.
+
+- **`CREATE DOMAIN`**: 기존 타입에 `CHECK` · `DEFAULT` · `NOT NULL`을 미리 바인딩한 "제약이 강화된 타입 별칭". 예: `CREATE DOMAIN email AS VARCHAR(255) CHECK (VALUE ~ '^[^@]+@[^@]+\.[^@]+$')`.
+- **`CREATE TYPE ... AS ENUM`**: 열거형 타입. 예: `CREATE TYPE grade AS ENUM ('A', 'B', 'C', 'D', 'F')`. CHECK 제약보다 성능이 좋고 ORDER BY가 선언 순서대로 동작한다.
+- **`CREATE TYPE ... AS (...)`**: 복합(Composite) 타입. 예: `CREATE TYPE address AS (street TEXT, city TEXT, zip CHAR(5))`.
+- **`CREATE TYPE ... AS RANGE`**: 범위 타입. 예: `CREATE TYPE timerange AS RANGE (SUBTYPE = timestamp)`.
+
+이러한 확장 타입은 PostgreSQL이 "Object-Relational DBMS(ORDBMS)"로 불리는 이유이며, 순수 관계형을 넘어 객체지향 특성을 일부 수용한 설계다 [PostgreSQL 18 §43 User-Defined Types].
+
+#### 9.5.6 심화: 통계·옵티마이저 · ANALYZE
+
+DDL로 테이블과 인덱스를 만들었다고 해서 옵티마이저가 즉시 최적 경로를 찾는 것은 아니다. 옵티마이저는 **통계 정보(Statistics)**를 참조하여 비용을 계산하는데, 이 통계가 없거나 오래되면 비효율적인 실행 계획이 선택된다. PostgreSQL은 `pg_stats` 시스템 뷰에 히스토그램·최빈값(MCV)·NULL 비율·선택도(Selectivity)를 저장하며, 이를 갱신하려면 `ANALYZE` 명령을 실행해야 한다.
+
+```sql
+-- 특정 테이블 통계 갱신
+ANALYZE orders;
+
+-- 전체 DB 통계 갱신(autovacuum이 하지만 수동 실행 가능)
+ANALYZE;
+
+-- VACUUM과 함께(디스크 정리 + 통계 갱신)
+VACUUM ANALYZE orders;
+```
+
+실무에서 "인덱스를 만들었는데 EXPLAIN에서 여전히 Seq Scan이 나온다"라는 문제의 80%는 **통계 미갱신** 또는 **비용 추정이 Seq Scan이 더 싸다고 판단**했기 때문이다. 대용량 데이터 로드 후에는 반드시 `ANALYZE`를 실행해야 한다 [PostgreSQL 18 §14.2 Statistics Used by the Planner].
+
+### 9.6 추가 연습문제
+
+#### 문제 6 (4지선다 — PostgreSQL 18 Manual 출처)
+
+다음 중 PostgreSQL의 인덱스 유형에 대한 설명으로 **옳지 않은 것**은?
+
+① B-tree 인덱스는 `<`, `<=`, `=`, `>=`, `>` 연산자와 `BETWEEN`·`IN`·`IS NULL`·전방 일치 `LIKE 'foo%'`에 사용할 수 있다.  
+② Hash 인덱스는 32비트 해시 코드를 저장하며 등호(`=`) 비교에만 사용할 수 있다.  
+③ GIN 인덱스는 배열·JSON 같은 다중 구성 요소를 가진 데이터에 적합한 역인덱스(Inverted Index)이다.  
+④ BRIN 인덱스는 컬럼의 임의 순서 값에 대해 최소/최대값을 유지하므로 물리 정렬과 무관하게 효율적이다.
+
+**[정답]** ④  
+**해설:** BRIN(Block Range INdex)은 "물리적으로 인접한 블록 범위에 대해 최소/최대값 요약"을 저장하는 인덱스다. 따라서 **컬럼 값이 테이블의 물리 순서와 잘 상관되어 있을 때만** 효율적이다. 시계열·로그 데이터처럼 시간 순으로 쌓이는 테이블에 적합하며, 임의 순서에 대해서는 거의 도움이 되지 않는다. ①·②·③은 모두 PostgreSQL 공식 문서의 기술과 일치한다.  
+**근거:** PostgreSQL 18 Manual §11.2.6 (BRIN)
+
+#### 문제 7 (4지선다 — ANSI SQL 표준 출처)
+
+다음 SQL 기능이 표준에 도입된 판(Version)을 올바르게 짝지은 것은?
+
+① `CREATE VIEW` — SQL:1999, `MERGE` — SQL-92  
+② `CREATE TRIGGER` — SQL:1999, `TRUNCATE TABLE` — SQL:2008  
+③ `WITH RECURSIVE` — SQL-92, `CREATE DOMAIN` — SQL:1999  
+④ JSON 지원 — SQL:2003, IDENTITY 컬럼 — SQL-92
+
+**[정답]** ②  
+**해설:** `CREATE VIEW`는 SQL-86부터 존재했고, `MERGE`는 SQL:2003에서 표준화되었다(①은 반대). `CREATE TRIGGER`는 SQL:1999, `TRUNCATE TABLE`은 SQL:2008에서 정식 표준이 되었다(②가 정답). `WITH RECURSIVE`는 SQL:1999, `CREATE DOMAIN`은 SQL-92에 속한다(③은 반대). JSON 지원은 SQL:2016, IDENTITY 컬럼은 SQL:2003에 추가되었다(④는 틀림). 시험 빈도는 낮지만 연대순 매칭은 깊이 있는 문제에서 종종 등장한다.  
+**근거:** ISO/IEC 9075:2008 Part 2 (SQL/Foundation) §18 TRUNCATE TABLE
+
+#### 문제 8 (약술형 — 정규화)
+
+**문항:** 아래 비정규형 테이블 `STUDENT_COURSE`를 1NF → 2NF → 3NF로 단계별 분해하시오.
+
+```
+STUDENT_COURSE (
+    학번,
+    이름,
+    학과코드,
+    학과명,
+    수강과목들 (예: "DB, OS, Network" — 쉼표 구분),
+    과목별_점수 (예: "DB:85, OS:90, Network:75")
+)
+```
+
+**[정답]**
+
+**1NF 변환** — 반복 그룹 제거, 원자 값 보장:
+
+```sql
+CREATE TABLE STUDENT_COURSE_1NF (
+    학번 CHAR(7) NOT NULL,
+    이름 VARCHAR2(30),
+    학과코드 CHAR(4),
+    학과명 VARCHAR2(50),
+    과목 VARCHAR2(10) NOT NULL,
+    점수 NUMBER(3),
+    CONSTRAINT PK_SC_1NF PRIMARY KEY (학번, 과목)
+);
+```
+
+**2NF 변환** — 부분 함수 종속 제거. `{학번}` → `{이름, 학과코드, 학과명}`은 기본 키의 일부(학번)에만 의존하므로 분리:
+
+```sql
+CREATE TABLE STUDENT (
+    학번 CHAR(7) NOT NULL,
+    이름 VARCHAR2(30),
+    학과코드 CHAR(4),
+    학과명 VARCHAR2(50),
+    CONSTRAINT PK_STUDENT PRIMARY KEY (학번)
+);
+
+CREATE TABLE ENROLLMENT (
+    학번 CHAR(7) NOT NULL,
+    과목 VARCHAR2(10) NOT NULL,
+    점수 NUMBER(3),
+    CONSTRAINT PK_ENROLL PRIMARY KEY (학번, 과목),
+    CONSTRAINT FK_ENROLL_STU FOREIGN KEY (학번) REFERENCES STUDENT(학번)
+);
+```
+
+**3NF 변환** — 이행 함수 종속 제거. `학번 → 학과코드 → 학과명`은 이행 종속이므로 학과 테이블로 분리:
+
+```sql
+CREATE TABLE DEPARTMENT (
+    학과코드 CHAR(4) NOT NULL,
+    학과명 VARCHAR2(50) NOT NULL,
+    CONSTRAINT PK_DEPT PRIMARY KEY (학과코드)
+);
+
+CREATE TABLE STUDENT (
+    학번 CHAR(7) NOT NULL,
+    이름 VARCHAR2(30),
+    학과코드 CHAR(4),
+    CONSTRAINT PK_STUDENT PRIMARY KEY (학번),
+    CONSTRAINT FK_STUDENT_DEPT FOREIGN KEY (학과코드) REFERENCES DEPARTMENT(학과코드)
+);
+
+CREATE TABLE ENROLLMENT (
+    학번 CHAR(7) NOT NULL,
+    과목 VARCHAR2(10) NOT NULL,
+    점수 NUMBER(3),
+    CONSTRAINT PK_ENROLL PRIMARY KEY (학번, 과목),
+    CONSTRAINT FK_ENROLL_STU FOREIGN KEY (학번) REFERENCES STUDENT(학번)
+);
+```
+
+해설: 각 단계에서 제거된 이상은 1NF에서는 "반복 그룹 이상"(한 셀에 여러 값), 2NF에서는 "부분 종속 이상"(학번만으로 결정되는 이름·학과정보가 여러 행에 중복), 3NF에서는 "이행 종속 이상"(학과코드 → 학과명이 학생 테이블에 중복)이다. 시험에서는 "다음 중 3NF이지만 BCNF가 아닌 경우는?" 같은 고난도 변형도 출제되므로 각 정규형의 정확한 조건을 외워 두어야 한다.  
+**근거:** PostgreSQL 18 Manual §5.1 Table Basics + GfG Normal Forms in DBMS
+
+#### 문제 9 (4지선다 — 트랜잭셔널 DDL)
+
+다음 중 **PostgreSQL 18**에서만 가능하고 Oracle 19c · MySQL 8.0 · SQL Server 2022에서는 불가능한 DDL 처리 동작은?
+
+① `CREATE TABLE` 실행 시 자동 커밋이 발생한다.  
+② `ALTER TABLE ADD COLUMN` 후 `ROLLBACK`으로 트랜잭션 전체(DDL 포함)를 되돌린다.  
+③ `DROP TABLE`은 해당 테이블의 인덱스·제약조건·권한을 함께 제거한다.  
+④ `TRUNCATE TABLE`은 `WHERE` 절을 사용할 수 없다.
+
+**[정답]** ②  
+**해설:** PostgreSQL은 거의 모든 DDL이 트랜잭셔널이어서 `BEGIN ... DDL ... ROLLBACK`으로 DDL을 되돌릴 수 있다. Oracle · MySQL · SQL Server는 DDL 실행 시 묵시적 커밋이 강제되므로 롤백 불가다. ①은 Oracle · MySQL에서 참이지만 PostgreSQL에서는 거짓이므로 "모든 DBMS에서 공통"은 아니다. ③·④는 표준 DDL 동작으로 모든 DBMS에서 동일하다. 따라서 PostgreSQL 고유 동작은 ②이다.  
+**근거:** PostgreSQL 18 Manual Ch 13 Concurrency Control + Oracle 19c Concepts §10.1
+
+#### 문제 10 (약술형 — DDL 파이프라인)
+
+**문항:** `CREATE TABLE ORDERS (...)`를 실행할 때 DBMS 내부에서 수행되는 단계를 (1) 구문 분석 → (2) 의미 분석 → (3) 카탈로그 갱신 → (4) 스토리지 할당 → (5) 제약조건 등록 → (6) 커밋의 6단계로 나누어 각 단계에서 일어나는 일을 간단히 설명하시오.
+
+**[정답]**
+
+1. **구문 분석(Parser)**: SQL 텍스트를 토큰화하여 예약어·식별자·리터럴로 분리하고, CREATE TABLE 문법에 맞는지 검증한다. 예: `(`, `)`, `,` 같은 구두점의 균형, 컬럼 정의의 순서 등을 확인한다. 오류 시 ORA-00942, 42P01 같은 SQLSTATE를 반환한다.
+2. **의미 분석(Analyzer)**: 객체 이름 중복 여부(동일 스키마에 같은 이름의 테이블이 이미 있는가), 데이터 타입 유효성(`VARCHAR2(5000)`처럼 DBMS 최대값 초과는 거부), 사용자 권한(CREATE TABLE 권한이 있는가)을 검사한다.
+3. **카탈로그 갱신**: 시스템 카탈로그 테이블 — PostgreSQL의 `pg_class`, `pg_attribute`, `pg_constraint` · Oracle의 `DBA_TABLES`, `DBA_TAB_COLUMNS`, `DBA_CONSTRAINTS` — 에 새 테이블의 메타데이터를 INSERT한다.
+4. **스토리지 할당**: 새 테이블의 힙(Heap) 공간·초기 익스텐트를 스토리지 매니저가 할당한다. PostgreSQL은 `data/base/<oid>` 디렉터리에 파일을 생성하고, Oracle은 테이블스페이스의 초기 세그먼트를 할당한다.
+5. **제약조건 등록**: `PRIMARY KEY`·`UNIQUE` 제약에 대해 암묵적 유일 인덱스를 생성하고, `FOREIGN KEY`는 참조 테이블 존재 여부를 검사한 뒤 제약조건 메타데이터를 `pg_constraint`에 등록한다. `CHECK`는 컴파일된 표현식 형태로 저장된다.
+6. **커밋**: Oracle · MySQL은 묵시적 COMMIT으로 DDL 효과를 즉시 영속화한다. PostgreSQL은 트랜잭션이 명시적으로 BEGIN된 경우 COMMIT 시까지 대기하고, 아닌 경우 자동 커밋한다.
+
+이 6단계는 DDL의 모든 명령에 공통 적용되며, DML이 지나가는 Rewriter·Planner·Executor 단계를 완전히 건너뛴다. 따라서 DDL은 `EXPLAIN` 대상이 아니며 실행 계획도 없다.  
+**근거:** PostgreSQL 18 Manual §52.1 + GfG DBMS Intro (Components of DBMS)
+
+### 9.7 추가 읽을거리
+
+| 소스 | 형식 | 위치 |
+|---|---|---|
+| PostgreSQL 18 Documentation — Ch 5 Data Definition | Web | https://www.postgresql.org/docs/current/ddl.html |
+| PostgreSQL 18 Documentation — Ch 11 Indexes | Web | https://www.postgresql.org/docs/current/indexes-types.html |
+| PostgreSQL 18 Documentation — Ch 41 PL/pgSQL | Web | https://www.postgresql.org/docs/current/plpgsql.html |
+| Oracle Database 19c SQL Language Reference | Web | https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/ |
+| Oracle Database 19c Concepts Guide | Web | https://docs.oracle.com/en/database/oracle/oracle-database/19/cncpt/ |
+| ANSI SQL Standard (ISO/IEC 9075) | Spec | https://www.iso.org/standard/76583.html |
+| ANSI SQL:2008 (TRUNCATE 표준화) | Spec | https://www.iso.org/standard/38640.html |
+| ANSI SQL:2016 (JSON 지원) | Spec | https://www.iso.org/standard/63555.html |
+| GeeksforGeeks — DBMS Tutorial | Web | https://www.geeksforgeeks.org/introduction-of-dbms-database-management-system-set-1/ |
+| GeeksforGeeks — SQL Tutorial | Web | https://www.geeksforgeeks.org/sql-tutorial/ |
+| Use The Index, Luke! — SQL Performance Guide | Web | https://use-the-index-luke.com |
+| TTA 정보통신용어사전 | Web | https://terms.tta.or.kr |
+
 ## 관련 항목
 
 - [이전: 물리 데이터저장소](1_3_1_물리_데이터저장소.md)
