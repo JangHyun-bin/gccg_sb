@@ -71,3 +71,9 @@ a { color: var(--color-accent); text-decoration: none; }
 a:hover { text-decoration: underline; }
 
 code, pre { font-family: var(--font-mono); }
+
+/* 폰에서만 보이는 요소 (769px 이상에선 숨김) */
+.mobile-only { display: inline-flex; }
+@media (min-width: 769px) {
+  .mobile-only { display: none !important; }
+}
