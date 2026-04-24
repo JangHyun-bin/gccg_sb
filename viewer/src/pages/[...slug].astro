@@ -1,0 +1,53 @@
+---
+import { getCollection, render } from 'astro:content';
+import ShellLayout from '~/layouts/ShellLayout.astro';
+import { toUrlPath } from '~/lib/path-mapping';
+
+export async function getStaticPaths() {
+  const all = await getCollection('docs');
+  // MVP scope: 정처산기 필기 generated topics only.
+  // 독학사 (Spec C) and 정처산기 실기 (Spec D) routed in future phases.
+  return all
+    .filter((e) => e.data.subject === '정처산기'
+      && e.data.track === '필기'
+      && e.data.status === 'generated'
+      && !!e.data.slug)
+    .map((entry) => ({
+      params: {
+        slug: toUrlPath(entry.data.subject, entry.data.track, entry.data.slug!),
+      },
+      props: { entry },
+    }));
+}
+
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+const fm = entry.data;
+---
+<ShellLayout title={fm.title}>
+  <div slot="header" style="padding: 12px 16px">
+    <strong>{fm.title}</strong>
+  </div>
+  <div slot="sidebar" style="padding: 12px">
+    <small>{fm.subject} · {fm.track} · 과목 {fm.과목번호}</small>
+  </div>
+  <article class="reader">
+    <header>
+      <small style="color: var(--color-fg-muted)">
+        {fm.과목} · {fm.대영역} · {fm.중영역}
+      </small>
+      <h1>{fm.title}</h1>
+    </header>
+    <Content />
+  </article>
+  <div slot="aside">
+    <strong style="font-size:12px">📑 이 페이지 목차</strong>
+    <ul style="list-style:none;padding:0;margin:8px 0;font-size:12px">
+      {headings.filter((h) => h.depth <= 3).map((h) => (
+        <li style={`padding: 2px 0; padding-left: ${(h.depth - 2) * 8}px`}>
+          <a href={`#${h.slug}`}>{h.text}</a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</ShellLayout>
