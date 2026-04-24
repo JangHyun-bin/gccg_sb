@@ -1,0 +1,41 @@
+---
+import ShellLayout from '~/layouts/ShellLayout.astro';
+import Header from '~/components/Header.astro';
+import MobileHeader from '~/components/MobileHeader.astro';
+import Footer from '~/components/Footer.astro';
+import ThemeToggle from '~/components/islands/ThemeToggle.svelte';
+import FontSizeControl from '~/components/islands/FontSizeControl.svelte';
+---
+<ShellLayout title="설정">
+  <MobileHeader title="설정" />
+  <Header slot="header">
+    <div slot="actions" style="font-size:12px;opacity:.7">설정</div>
+  </Header>
+  <article class="reader">
+    <h1>설정</h1>
+    <section class="settings__group">
+      <h2>테마</h2>
+      <p class="settings__desc">밝음 / 어두움 / 시스템 따라감을 순환합니다.</p>
+      <div class="settings__control"><ThemeToggle client:load /></div>
+    </section>
+    <section class="settings__group">
+      <h2>글자 크기</h2>
+      <p class="settings__desc">본문 글자 크기를 3단계로 조절합니다.</p>
+      <div class="settings__control"><FontSizeControl client:load /></div>
+    </section>
+    <Footer />
+  </article>
+</ShellLayout>
+
+<style>
+  .settings__group {
+    margin: var(--space-8) 0;
+    padding: var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-sidebar-bg);
+  }
+  .settings__group h2 { margin: 0 0 var(--space-2); border: none; padding: 0; }
+  .settings__desc { color: var(--color-fg-muted); font-size: 13px; margin-bottom: var(--space-3); }
+  .settings__control { display: flex; gap: var(--space-2); align-items: center; }
+</style>
