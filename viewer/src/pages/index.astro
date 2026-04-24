@@ -4,6 +4,7 @@ import type { CollectionEntry } from 'astro:content';
 import ShellLayout from '~/layouts/ShellLayout.astro';
 import SubjectTree from '~/components/SubjectTree.astro';
 import Header from '~/components/Header.astro';
+import MobileHeader from '~/components/MobileHeader.astro';
 import Footer from '~/components/Footer.astro';
 import ThemeToggle from '~/components/islands/ThemeToggle.svelte';
 import FontSizeControl from '~/components/islands/FontSizeControl.svelte';
@@ -83,6 +84,7 @@ const subjectUrlFor = (gwaNo: number) => {
 };
 ---
 <ShellLayout title="홈">
+  <MobileHeader title="GCCG Study Viewer" isHome={true} />
   <Header slot="header">
     <div slot="actions" style="display:flex;gap:8px;align-items:center">
       <SearchModal client:idle />
