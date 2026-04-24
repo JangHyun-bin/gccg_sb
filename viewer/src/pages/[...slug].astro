@@ -11,6 +11,7 @@ import RelatedList from '~/components/RelatedList.astro';
 import { toUrlPath } from '~/lib/path-mapping';
 import ThemeToggle from '~/components/islands/ThemeToggle.svelte';
 import FontSizeControl from '~/components/islands/FontSizeControl.svelte';
+import RecentList from '~/components/islands/RecentList.svelte';
 
 export async function getStaticPaths() {
   const all = await getCollection('docs');
@@ -32,11 +33,25 @@ export async function getStaticPaths() {
 const { entry } = Astro.props;
 const { Content, headings } = await render(entry);
 const fm = entry.data;
+
+const allEntries = await getCollection('docs');
+const titleMap: Record<string, string> = {};
+const urlMap: Record<string, string> = {};
+for (const e of allEntries) {
+  if (!e.data.slug) continue;
+  titleMap[e.data.slug] = e.data.title;
+  try {
+    urlMap[e.data.slug] = '/' + toUrlPath(e.data.subject, e.data.track, e.data.slug);
+  } catch {
+    // skip unsupported subject/track combinations
+  }
+}
 ---
 <ShellLayout title={fm.title}>
   <Header slot="header">
     <div slot="actions" style="display:flex;gap:8px;align-items:center">
       <FontSizeControl client:idle />
+      <RecentList titleMap={titleMap} urlMap={urlMap} client:idle />
       <ThemeToggle client:load />
     </div>
   </Header>
@@ -56,3 +71,14 @@ const fm = entry.data;
     <PageTOC headings={headings} />
   </div>
 </ShellLayout>
+<script is:inline define:vars={{ slug: fm.slug }}>
+  try {
+    const raw = localStorage.getItem('gccg:recent');
+    const list = raw ? JSON.parse(raw) : [];
+    const filtered = list.filter((x) => x.slug !== slug);
+    filtered.unshift({ slug, visitedAt: Date.now() });
+    if (filtered.length > 10) filtered.length = 10;
+    localStorage.setItem('gccg:recent', JSON.stringify(filtered));
+    localStorage.setItem('gccg:storage-version', '1');
+  } catch (e) {}
+</script>
