@@ -29,6 +29,12 @@
     else document.removeEventListener('keydown', onEsc);
     return () => document.removeEventListener('keydown', onEsc);
   });
+
+  $effect(() => {
+    if (typeof document === 'undefined') return;
+    if (open) document.body.dataset.chromeLock = '1';
+    else delete document.body.dataset.chromeLock;
+  });
 </script>
 
 <button class="tsh__trigger" onclick={toggle} aria-expanded={open}>📑 목차</button>
