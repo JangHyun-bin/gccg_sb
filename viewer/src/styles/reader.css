@@ -28,15 +28,33 @@
   background: var(--color-code-bg); padding: var(--space-4); border-radius: var(--radius-md);
   overflow-x: auto; margin: 0 0 var(--space-4); position: relative;
 }
+/* 와이드 테이블(컬럼 많은 경우)은 내부에서 가로 스크롤되도록 처리.
+   body { overflow-x: hidden } 때문에 페이지 전체 스크롤은 불가능한 상태이므로,
+   테이블 자체에 display: block + overflow-x: auto 로 sliding 허용. */
 .reader table {
-  border-collapse: collapse; margin: 0 0 var(--space-4); width: 100%;
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-collapse: collapse;
+  margin: 0 0 var(--space-4);
+  width: max-content;
+  min-width: 100%;
 }
 .reader th, .reader td {
   border: 1px solid var(--color-border); padding: var(--space-2) var(--space-3);
   text-align: left;
+  white-space: normal;
+  word-break: keep-all;
 }
 .reader th { background: var(--color-sidebar-bg); font-weight: 600; }
 .reader svg { max-width: 100%; height: auto; }
+
+/* 모바일에선 테이블 폭을 살짝 줄여 가독성 확보 */
+@media (max-width: 640px) {
+  .reader table { font-size: 0.9em; }
+  .reader th, .reader td { padding: var(--space-2); }
+}
 
 /* Shiki dual-theme: 기본 light 사용, dark 모드에선 dark 테마 활성화 */
 [data-theme='dark'] .reader .shiki,
