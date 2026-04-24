@@ -91,7 +91,11 @@
 
   onMount(() => {
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener('gccg:open-search', openModal);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('gccg:open-search', openModal);
+    };
   });
 
   function openModal() {
