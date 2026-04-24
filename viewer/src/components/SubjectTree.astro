@@ -9,7 +9,7 @@ const { currentSlug } = Astro.props;
 const all: CollectionEntry<'docs'>[] = await getCollection('docs');
 const entries: DocEntry[] = all
   .filter((e) => e.data.subject === '정처산기'
-    && e.data.track === '필기'
+    && (e.data.track === '필기' || e.data.track === '실기')
     && e.data.status === 'generated'
     && !!e.data.slug)
   .map((e) => ({
