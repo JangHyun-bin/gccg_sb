@@ -12,6 +12,7 @@ import { toUrlPath } from '~/lib/path-mapping';
 import ThemeToggle from '~/components/islands/ThemeToggle.svelte';
 import FontSizeControl from '~/components/islands/FontSizeControl.svelte';
 import RecentList from '~/components/islands/RecentList.svelte';
+import BookmarkButton from '~/components/islands/BookmarkButton.svelte';
 
 export async function getStaticPaths() {
   const all = await getCollection('docs');
@@ -50,6 +51,7 @@ for (const e of allEntries) {
 <ShellLayout title={fm.title}>
   <Header slot="header">
     <div slot="actions" style="display:flex;gap:8px;align-items:center">
+      <BookmarkButton slug={fm.slug} client:visible />
       <FontSizeControl client:idle />
       <RecentList titleMap={titleMap} urlMap={urlMap} client:idle />
       <ThemeToggle client:load />
