@@ -106,3 +106,67 @@
 @media (min-width: 769px) {
   .pagebar { display: none; }
 }
+
+/* ========== MobileHeader (폰 전용) ========== */
+@media (max-width: 768px) {
+  .mhdr {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-top: var(--safe-top);
+    padding-left: calc(8px + var(--safe-left));
+    padding-right: calc(8px + var(--safe-right));
+    height: calc(var(--mobile-hdr-h) + var(--safe-top));
+    background: var(--color-bg);
+    color: var(--color-fg);
+    border-bottom: 1px solid var(--color-border);
+    z-index: 50;
+    transition: transform 200ms ease-out;
+  }
+  body[data-chrome='hidden'] .mhdr {
+    transform: translateY(calc(-1 * (var(--mobile-hdr-h) + var(--safe-top))));
+  }
+  .mhdr__back {
+    background: transparent;
+    color: inherit;
+    border: none;
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 8px 10px;
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .mhdr__logo {
+    font-weight: 700;
+    color: inherit;
+    text-decoration: none;
+    padding: 8px 10px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .mhdr__title {
+    flex: 1;
+    font-size: 16px;
+    font-weight: 600;
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .mhdr__spacer { width: 44px; }
+
+  /* 폰에서는 기존 상단 헤더(.shell__header) 숨기고 MobileHeader만 사용 */
+  .shell__header { display: none; }
+  /* 본문 상단 여백: mhdr 높이 + safe-top */
+  .shell__main { padding-top: calc(var(--mobile-hdr-h) + var(--safe-top)); }
+}
+
+@media (min-width: 769px) {
+  .mhdr { display: none; }
+}
