@@ -5,6 +5,7 @@ import SubjectTree from '~/components/SubjectTree.astro';
 import Header from '~/components/Header.astro';
 import Breadcrumb from '~/components/Breadcrumb.astro';
 import Footer from '~/components/Footer.astro';
+import PageTOC from '~/components/PageTOC.astro';
 import { toUrlPath } from '~/lib/path-mapping';
 
 export async function getStaticPaths() {
@@ -43,13 +44,6 @@ const fm = entry.data;
     <Footer />
   </article>
   <div slot="aside">
-    <strong style="font-size:12px">📑 이 페이지 목차</strong>
-    <ul style="list-style:none;padding:0;margin:8px 0;font-size:12px">
-      {headings.filter((h) => h.depth <= 3).map((h) => (
-        <li style={`padding: 2px 0; padding-left: ${(h.depth - 2) * 8}px`}>
-          <a href={`#${h.slug}`}>{h.text}</a>
-        </li>
-      ))}
-    </ul>
+    <PageTOC headings={headings} />
   </div>
 </ShellLayout>
