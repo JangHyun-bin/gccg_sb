@@ -21,6 +21,12 @@
   let index: any = null;
   let meta: Record<string, MetaItem> = {};
 
+  $effect(() => {
+    if (typeof document === 'undefined') return;
+    if (open) document.body.dataset.chromeLock = '1';
+    else delete document.body.dataset.chromeLock;
+  });
+
   async function ensureLoaded() {
     if (loaded || loading) return;
     loading = true;

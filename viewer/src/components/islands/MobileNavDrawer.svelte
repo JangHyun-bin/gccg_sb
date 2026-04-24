@@ -19,13 +19,16 @@
   $effect(() => {
     if (open) {
       document.body.style.overflow = 'hidden';
+      document.body.dataset.chromeLock = '1';
       document.addEventListener('keydown', onEsc);
     } else {
       document.body.style.overflow = '';
+      delete document.body.dataset.chromeLock;
       document.removeEventListener('keydown', onEsc);
     }
     return () => {
       document.body.style.overflow = '';
+      delete document.body.dataset.chromeLock;
       document.removeEventListener('keydown', onEsc);
     };
   });
