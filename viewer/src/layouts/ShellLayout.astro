@@ -6,6 +6,7 @@ import '~/styles/mobile.css';
 import MermaidRenderer from '~/components/islands/MermaidRenderer.svelte';
 import UpdateToast from '~/components/islands/UpdateToast.svelte';
 import TabBar from '~/components/TabBar.astro';
+import ScrollChrome from '~/components/islands/ScrollChrome.svelte';
 
 interface Props {
   title: string;
@@ -38,7 +39,7 @@ const { title, description } = Astro.props;
       })();
     </script>
   </head>
-  <body>
+  <body data-chrome="visible">
     <div class="shell">
       <header class="shell__header">
         <slot name="header" />
@@ -57,6 +58,7 @@ const { title, description } = Astro.props;
       </nav>
     </div>
     <TabBar />
+    <ScrollChrome client:load />
     <MermaidRenderer client:load />
     <UpdateToast client:idle />
     <style>
