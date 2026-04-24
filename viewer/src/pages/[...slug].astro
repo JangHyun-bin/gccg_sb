@@ -62,7 +62,12 @@ const nextUrl = slugToUrl(fm.next);
       중영역={fm.중영역} 중영역번호={fm.중영역번호} />
     <h1>{fm.title}</h1>
     <Content />
-    <RelatedList subject={fm.subject} track={fm.track} related={fm.related ?? []} />
+    <RelatedList
+      subject={fm.subject}
+      track={fm.track}
+      related={fm.related ?? []}
+      relatedPilgi={fm.related_pilgi ?? []}
+    />
     <PrevNextBar subject={fm.subject} track={fm.track} prev={fm.prev} next={fm.next} />
     <Footer />
   </article>

@@ -1,35 +1,63 @@
 ---
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { toUrlPath } from '~/lib/path-mapping';
+import { BookOpen, Link as LinkIcon } from '@lucide/svelte';
 
 interface Props {
   subject: string;
   track: string;
   related: string[];
+  relatedPilgi?: string[];
 }
-const { subject, track, related } = Astro.props;
+const { subject, track, related, relatedPilgi = [] } = Astro.props;
 
 const all: CollectionEntry<'docs'>[] = await getCollection('docs');
-const items = related
-  .map((fn) => {
-    const base = fn.replace(/\.md$/, '');
-    const e = all.find((x) => x.data.slug === base);
-    return e ? { slug: e.data.slug!, title: e.data.title } : null;
-  })
-  .filter((x): x is { slug: string; title: string } => x !== null);
+
+function resolveSlug(raw: string): { slug: string; title: string; subject: string; track: string } | null {
+  const base = raw.replace(/\.md$/, '');
+  const e = all.find((x) => x.data.slug === base);
+  if (!e) return null;
+  return {
+    slug: e.data.slug!,
+    title: e.data.title,
+    subject: e.data.subject,
+    track: e.data.track,
+  };
+}
+
+const relatedItems = related.map(resolveSlug).filter((x): x is NonNullable<typeof x> => x !== null);
+const pilgiItems = relatedPilgi.map(resolveSlug).filter((x): x is NonNullable<typeof x> => x !== null);
+
+function urlOf(i: { subject: string; track: string; slug: string }): string {
+  try {
+    return '/' + toUrlPath(i.subject, i.track, i.slug);
+  } catch {
+    return '#';
+  }
+}
 ---
-{items.length > 0 && (
-  <aside class="rl">
-    <strong>🔗 관련 항목</strong>
+{pilgiItems.length > 0 && (
+  <aside class="rl rl--pilgi">
+    <strong><BookOpen size={14} strokeWidth={2} /> 관련 필기 개념</strong>
     <ul>
-      {items.map((i) => (
-        <li>
-          <a href={'/' + toUrlPath(subject, track, i.slug)}>{i.title}</a>
-        </li>
+      {pilgiItems.map((i) => (
+        <li><a href={urlOf(i)}>{i.title}</a></li>
       ))}
     </ul>
   </aside>
 )}
+
+{relatedItems.length > 0 && (
+  <aside class="rl">
+    <strong><LinkIcon size={14} strokeWidth={2} /> 관련 항목</strong>
+    <ul>
+      {relatedItems.map((i) => (
+        <li><a href={urlOf(i)}>{i.title}</a></li>
+      ))}
+    </ul>
+  </aside>
+)}
+
 <style>
   .rl {
     margin: var(--space-6) 0;
@@ -39,7 +67,16 @@ const items = related
     font-size: 13px;
     border: 1px solid var(--color-border);
   }
-  .rl strong { display: block; margin-bottom: var(--space-2); }
+  .rl--pilgi {
+    border-color: var(--color-accent);
+    background: var(--color-accent-bg);
+  }
+  .rl strong {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: var(--space-2);
+  }
   .rl ul { list-style: none; padding: 0; margin: 0; }
   .rl li { padding: 2px 0; }
   .rl a { color: var(--color-accent); text-decoration: none; }
