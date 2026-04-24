@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "tsx scripts/check-links.mjs && astro build && tsx scripts/build-search-index.mjs",
+    "build": "node scripts/link-docs.mjs && tsx scripts/check-links.mjs && astro build && tsx scripts/build-search-index.mjs",
     "preview": "astro preview",
     "check": "astro sync && astro check && tsc --noEmit",
     "test": "vitest run",
