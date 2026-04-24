@@ -170,3 +170,24 @@
 @media (min-width: 769px) {
   .mhdr { display: none; }
 }
+
+/* ========== 본문 여백 (탭바/페이지바 가림 방지) ========== */
+@media (max-width: 768px) {
+  /* 토픽 페이지: 탭바 + 페이지바 + safe-bottom */
+  body:has(.pagebar) .reader {
+    padding-bottom: calc(
+      var(--mobile-pagebar-h)
+      + var(--mobile-tabbar-h)
+      + var(--safe-bottom)
+      + var(--space-6)
+    );
+  }
+  /* 기타 페이지(홈/북마크/설정 등): 탭바 + safe-bottom */
+  body:not(:has(.pagebar)) .reader {
+    padding-bottom: calc(
+      var(--mobile-tabbar-h)
+      + var(--safe-bottom)
+      + var(--space-6)
+    );
+  }
+}
