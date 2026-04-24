@@ -1,24 +1,256 @@
 ---
+import { getCollection } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
 import ShellLayout from '~/layouts/ShellLayout.astro';
 import SubjectTree from '~/components/SubjectTree.astro';
 import Header from '~/components/Header.astro';
+import Footer from '~/components/Footer.astro';
 import ThemeToggle from '~/components/islands/ThemeToggle.svelte';
 import FontSizeControl from '~/components/islands/FontSizeControl.svelte';
 import SearchModal from '~/components/islands/SearchModal.svelte';
+import RecentList from '~/components/islands/RecentList.svelte';
+import { buildTree, type DocEntry } from '~/lib/tree-builder';
+import { toUrlPath } from '~/lib/path-mapping';
+
+const all = (await getCollection('docs')) as CollectionEntry<'docs'>[];
+const generated = all.filter(
+  (e) => e.data.subject === '정처산기' && e.data.track === '필기' && e.data.status === 'generated' && !!e.data.slug,
+);
+
+// 통계
+const countBySubject = new Map<number, { 과목: string; count: number }>();
+for (const e of generated) {
+  const no = e.data.과목번호 ?? 0;
+  const gwa = e.data.과목 ?? '';
+  const cur = countBySubject.get(no);
+  if (cur) cur.count += 1;
+  else countBySubject.set(no, { 과목: gwa, count: 1 });
+}
+const subjectStats = [...countBySubject.entries()]
+  .sort(([a], [b]) => a - b)
+  .map(([no, v]) => ({ no, ...v }));
+
+// 각 과목의 첫 topic (빠른 진입)
+const firstTopicByGwa = new Map<number, { slug: string; title: string }>();
+for (const e of generated) {
+  const no = e.data.과목번호 ?? 0;
+  if (!firstTopicByGwa.has(no)) {
+    firstTopicByGwa.set(no, { slug: e.data.slug!, title: e.data.title });
+  } else {
+    // 더 낮은 대영역/중영역/세세번호 순으로 교체
+    const cur = firstTopicByGwa.get(no)!;
+    const curEntry = generated.find((x) => x.data.slug === cur.slug);
+    if (!curEntry) continue;
+    const key = (d: typeof e.data) =>
+      (d.대영역번호 ?? 0) * 10000 + (d.중영역번호 ?? 0) * 100 + (d.세세번호 ?? 0);
+    if (key(e.data) < key(curEntry.data)) {
+      firstTopicByGwa.set(no, { slug: e.data.slug!, title: e.data.title });
+    }
+  }
+}
+
+// tree + url map (모바일용 인라인 트리 렌더 대체)
+const treeEntries: DocEntry[] = generated.map((e) => ({
+  subject: e.data.subject,
+  track: e.data.track,
+  과목: e.data.과목,
+  과목번호: e.data.과목번호,
+  대영역: e.data.대영역,
+  대영역번호: e.data.대영역번호,
+  중영역: e.data.중영역,
+  중영역번호: e.data.중영역번호,
+  세세번호: e.data.세세번호,
+  slug: e.data.slug!,
+  title: e.data.title,
+}));
+const tree = buildTree(treeEntries);
+
+const titleMap: Record<string, string> = {};
+const urlMap: Record<string, string> = {};
+for (const e of all) {
+  if (!e.data.slug) continue;
+  titleMap[e.data.slug] = e.data.title;
+  try {
+    urlMap[e.data.slug] = '/' + toUrlPath(e.data.subject, e.data.track, e.data.slug);
+  } catch {
+    // skip
+  }
+}
+
+const subjectUrlFor = (gwaNo: number) => {
+  const f = firstTopicByGwa.get(gwaNo);
+  return f ? urlMap[f.slug] ?? '#' : '#';
+};
 ---
 <ShellLayout title="홈">
   <Header slot="header">
     <div slot="actions" style="display:flex;gap:8px;align-items:center">
       <SearchModal client:idle />
       <FontSizeControl client:idle />
+      <RecentList titleMap={titleMap} urlMap={urlMap} client:idle />
       <ThemeToggle client:load />
     </div>
   </Header>
   <div slot="sidebar"><SubjectTree /></div>
-  <div class="reader">
-    <h1>홈</h1>
-    <p>ShellLayout이 정상 렌더되고 있습니다. 브라우저 창을 폰 → 태블릿 → 데스크톱 폭으로 조절해 grid 영역 전환 확인.</p>
-  </div>
-  <div slot="aside">[PageTOC placeholder]</div>
-  <div slot="bottom" style="padding: 10px 16px; text-align:center">[prev/next bar placeholder]</div>
+  <article class="reader home">
+    <h1>GCCG Study Viewer</h1>
+    <p class="home__lead">정보처리산업기사 필기 {generated.length}개 세세항목을 L3 깊이로 정리한 학습 자료입니다. 오프라인으로 읽히며 폰·태블릿·데스크톱 모두에서 동일한 콘텐츠를 제공합니다.</p>
+
+    <section class="home__stats">
+      <a class="home__stat" href="/bookmarks">
+        <div class="home__stat-icon">🔖</div>
+        <div class="home__stat-body">
+          <div class="home__stat-title">북마크</div>
+          <div class="home__stat-sub">표시해둔 topic 모아보기</div>
+        </div>
+      </a>
+      <div class="home__stat home__stat--hint">
+        <div class="home__stat-icon">🔍</div>
+        <div class="home__stat-body">
+          <div class="home__stat-title">검색 (Ctrl+K)</div>
+          <div class="home__stat-sub">제목·태그·본문 전문 검색</div>
+        </div>
+      </div>
+    </section>
+
+    <h2>과목</h2>
+    <div class="home__subjects">
+      {subjectStats.map((s) => (
+        <a class="home__subject" href={subjectUrlFor(s.no)}>
+          <div class="home__subject-no">과목 {s.no}</div>
+          <div class="home__subject-name">{s.과목}</div>
+          <div class="home__subject-count">{s.count}개 세세항목</div>
+        </a>
+      ))}
+    </div>
+
+    <h2>전체 트리</h2>
+    <p class="home__tree-hint">아래 인덱스에서 직접 원하는 topic을 클릭하세요. 데스크톱에서는 왼쪽 고정 트리에서도 접근 가능합니다.</p>
+    <nav class="home__tree" aria-label="전체 주제 트리">
+      {tree.map((subj) => (
+        <details open>
+          <summary><strong>{subj.label}</strong></summary>
+          {subj.children?.map((trk) => (
+            <details open>
+              <summary>{trk.label}</summary>
+              {trk.children?.map((gwa) => (
+                <details>
+                  <summary>{gwa.label}</summary>
+                  {gwa.children?.map((dae) => (
+                    <details>
+                      <summary>{dae.label}</summary>
+                      {dae.children?.map((jung) => (
+                        <details>
+                          <summary>{jung.label}</summary>
+                          <ul>
+                            {jung.children?.map((topic) => (
+                              <li><a href={urlMap[topic.slug!] ?? '#'}>{topic.label}</a></li>
+                            ))}
+                          </ul>
+                        </details>
+                      ))}
+                    </details>
+                  ))}
+                </details>
+              ))}
+            </details>
+          ))}
+        </details>
+      ))}
+    </nav>
+
+    <Footer />
+  </article>
 </ShellLayout>
+
+<style>
+  .home__lead {
+    font-size: 1.05rem;
+    color: var(--color-fg-muted);
+    margin-bottom: var(--space-8);
+  }
+  .home__stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: var(--space-3);
+    margin-bottom: var(--space-8);
+  }
+  .home__stat {
+    display: flex;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    text-decoration: none;
+    color: inherit;
+    background: var(--color-sidebar-bg);
+    transition: border-color 0.15s;
+  }
+  .home__stat:hover {
+    border-color: var(--color-accent);
+    text-decoration: none;
+  }
+  .home__stat--hint {
+    opacity: 0.9;
+    cursor: default;
+  }
+  .home__stat-icon { font-size: 1.75rem; line-height: 1; }
+  .home__stat-title { font-weight: 600; margin-bottom: 2px; }
+  .home__stat-sub { font-size: 12px; color: var(--color-fg-muted); }
+
+  .home__subjects {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: var(--space-3);
+    margin-bottom: var(--space-8);
+  }
+  .home__subject {
+    display: block;
+    padding: var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    text-decoration: none;
+    color: inherit;
+    background: var(--color-sidebar-bg);
+    transition: border-color 0.15s, transform 0.1s;
+  }
+  .home__subject:hover {
+    border-color: var(--color-accent);
+    transform: translateY(-2px);
+    text-decoration: none;
+  }
+  .home__subject-no {
+    font-size: 11px;
+    color: var(--color-fg-muted);
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .home__subject-name { font-size: 1.1rem; font-weight: 600; margin-bottom: 4px; }
+  .home__subject-count { font-size: 12px; color: var(--color-accent); }
+
+  .home__tree-hint { color: var(--color-fg-muted); font-size: 13px; margin-bottom: var(--space-4); }
+  .home__tree { font-size: 14px; }
+  .home__tree details { margin: 2px 0; padding-left: var(--space-3); }
+  .home__tree summary {
+    cursor: pointer;
+    padding: 4px 6px;
+    border-radius: 4px;
+    list-style: none;
+  }
+  .home__tree summary::-webkit-details-marker { display: none; }
+  .home__tree summary::before { content: '▸ '; transition: transform 0.1s; }
+  .home__tree details[open] > summary::before { content: '▾ '; }
+  .home__tree summary:hover { background: var(--color-sidebar-bg); }
+  .home__tree ul { list-style: none; padding-left: var(--space-6); margin: 4px 0; }
+  .home__tree li { padding: 3px 0; }
+  .home__tree li a {
+    color: var(--color-accent);
+    text-decoration: none;
+    padding: 2px 6px;
+    border-radius: 3px;
+    display: inline-block;
+  }
+  .home__tree li a:hover { background: var(--color-accent-bg); }
+</style>
