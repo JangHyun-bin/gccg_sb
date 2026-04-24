@@ -8,6 +8,7 @@ import BookmarkList from '~/components/islands/BookmarkList.svelte';
 import ThemeToggle from '~/components/islands/ThemeToggle.svelte';
 import FontSizeControl from '~/components/islands/FontSizeControl.svelte';
 import RecentList from '~/components/islands/RecentList.svelte';
+import SearchModal from '~/components/islands/SearchModal.svelte';
 import { toUrlPath } from '~/lib/path-mapping';
 
 const all = await getCollection('docs');
@@ -26,6 +27,7 @@ for (const e of all) {
 <ShellLayout title="북마크">
   <Header slot="header">
     <div slot="actions" style="display:flex;gap:8px;align-items:center">
+      <SearchModal client:idle />
       <FontSizeControl client:idle />
       <RecentList titleMap={titleMap} urlMap={urlMap} client:idle />
       <ThemeToggle client:load />
