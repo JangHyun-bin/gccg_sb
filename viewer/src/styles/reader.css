@@ -1,6 +1,11 @@
 .reader {
+  width: 100%;
   max-width: var(--content-max-width);
   padding: var(--space-4) var(--space-6);
+  min-width: 0;
+}
+@media (max-width: 640px) {
+  .reader { padding: var(--space-3) var(--space-3); }
 }
 .reader h1 { font-size: 1.875rem; font-weight: 700; margin: 0 0 var(--space-4); }
 .reader h2 { font-size: 1.5rem; font-weight: 700; margin: var(--space-8) 0 var(--space-3);
