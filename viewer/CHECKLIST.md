@@ -92,3 +92,62 @@ pnpm dlx lighthouse http://localhost:4321 --view --form-factor=mobile
 
 항목 완료시 체크 + 발견된 이슈는 `work/review/viewer_mvp_verification.md`에 기록.
 Critical 이슈는 즉시 수정, non-critical은 V2 backlog.
+
+## 8. Mobile UX Polish (iPhone Safari)
+
+Spec `docs/superpowers/specs/2026-04-24-모바일-UX-폴리시-design.md` §9 Success Criteria.
+
+### 하단 탭바
+- [ ] 4탭(📋 목록 / 🔍 검색 / 🔖 북마크 / ⚙︎ 설정) 모두 노출
+- [ ] 현재 페이지에 해당하는 탭 하이라이트 (색상 변화)
+- [ ] "검색" 탭 탭 시 SearchModal 즉시 열림
+- [ ] 탭바 높이 49pt + safe-bottom 반영 (홈 인디케이터에 안 가림)
+- [ ] 데스크톱(≥769px) 에선 탭바 숨김
+
+### Scroll-aware chrome
+- [ ] 아래로 50+ px 스크롤 시 상단 헤더 + 페이지바 + 탭바 모두 200ms 이내 숨김
+- [ ] 위로 30+ px 스크롤 시 즉시 복귀
+- [ ] 최상단(scrollY < 24px) 에선 항상 보임
+- [ ] 📑 목차 시트 열림 중 스크롤 시 탭바 상태 변화 없음 (chrome-lock)
+- [ ] 검색 모달 열림 중 동일 (chrome-lock)
+
+### Safe area
+- [ ] 노치 있는 iPhone (Pro/Max/Plus) 에서 상단 헤더가 상태바 아래
+- [ ] 홈 인디케이터 있는 iPhone 에서 탭바 콘텐츠가 인디케이터 위
+
+### MobileHeader
+- [ ] 토픽/북마크/설정/offline/404 페이지: `←` + 제목 표시
+- [ ] 홈: `GCCG` 로고 + "GCCG Study Viewer" 제목
+- [ ] `←` 탭 시 브라우저 history.back() 동작 (없으면 `/` 폴백)
+- [ ] 제목 길면 … 처리 (ellipsis)
+
+### PageActionBar (토픽 페이지만)
+- [ ] ◀ / 📑 / ☆ / ▶ 4개 버튼 노출
+- [ ] prev/next 없는 체인 끝 토픽에서 해당 버튼 disabled
+- [ ] 📑 탭 → TOCSheet 열림
+- [ ] ☆ 탭 → 북마크 토글, 별 모양 변화
+- [ ] 홈/북마크/검색결과/설정 페이지에서는 PageActionBar 숨김
+
+### 터치 타깃
+- [ ] 모든 탭바 항목 ≥ 44×44 pt
+- [ ] 페이지바 버튼 ≥ 44×44 pt
+- [ ] 헤더 `←` 버튼 ≥ 44×44 pt
+
+### 시스템 폰트
+- [ ] iOS 에서 본문 기본 폰트가 San Francisco / SF Pro 계열로 렌더
+- [ ] Pretendard 는 폴백으로만 사용됨 (한글 자소 일부에서)
+
+### /settings 페이지
+- [ ] 진입 시 탭바의 ⚙︎ 설정 하이라이트
+- [ ] 테마 토글 즉시 반영 (모든 페이지)
+- [ ] 글자 크기 3단계 즉시 반영
+
+### 홈 RecentCards
+- [ ] 방문한 토픽이 1개 이상 있으면 "최근 방문" 카드 노출
+- [ ] 없으면 카드 자체 숨김
+- [ ] 링크 클릭 시 해당 토픽 이동
+
+### 회귀(데스크톱)
+- [ ] 1024px 이상 뷰에서 3단 레이아웃(사이드바/본문/우측패널) 그대로 유지
+- [ ] 데스크톱 헤더에 검색·북마크·테마 토글 여전히 존재
+- [ ] Lighthouse PWA ≥ 이전 점수
