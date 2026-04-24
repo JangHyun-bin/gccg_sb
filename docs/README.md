@@ -5,6 +5,7 @@
 - 원본: `ref/` (PDF, HWP)
 - 파이프라인: `scripts/` (extract → normalize → render → build_index → verify)
 - 뷰어 진입점: `docs/index.json`
+- **웹 뷰어**: https://gccg-sb.vercel.app (PWA, 오프라인 지원, Vercel 자동 배포)
 
 ## 수록 현황
 
