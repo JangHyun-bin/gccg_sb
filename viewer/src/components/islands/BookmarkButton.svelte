@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { Bookmark, BookmarkCheck } from '@lucide/svelte';
   import { getStorage } from '~/lib/storage';
 
   let { slug }: { slug: string } = $props();
@@ -14,7 +15,10 @@
 </script>
 
 <button class="bm" class:on onclick={toggle} aria-label={on ? '북마크 제거' : '북마크 추가'} aria-pressed={on}>
-  {on ? '★' : '☆'} 북마크
+  {#if on}<BookmarkCheck size={14} strokeWidth={2} />
+  {:else}<Bookmark size={14} strokeWidth={2} />
+  {/if}
+  <span>북마크</span>
 </button>
 
 <style>
@@ -27,6 +31,9 @@
     cursor: pointer;
     font-size: 12px;
     font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
   }
   .bm:hover { background: rgba(255,255,255,0.1); }
   .bm.on {

@@ -9,6 +9,7 @@ import Footer from '~/components/Footer.astro';
 import ThemeToggle from '~/components/islands/ThemeToggle.svelte';
 import SearchModal from '~/components/islands/SearchModal.svelte';
 import RecentCards from '~/components/islands/RecentCards.svelte';
+import { Bookmark, Search } from '@lucide/svelte';
 import { buildTree, type DocEntry } from '~/lib/tree-builder';
 import { toUrlPath } from '~/lib/path-mapping';
 
@@ -97,14 +98,14 @@ const subjectUrlFor = (gwaNo: number) => {
 
     <section class="home__stats">
       <a class="home__stat" href="/bookmarks">
-        <div class="home__stat-icon">🔖</div>
+        <div class="home__stat-icon"><Bookmark size={28} strokeWidth={2} /></div>
         <div class="home__stat-body">
           <div class="home__stat-title">북마크</div>
           <div class="home__stat-sub">표시해둔 topic 모아보기</div>
         </div>
       </a>
       <div class="home__stat home__stat--hint">
-        <div class="home__stat-icon">🔍</div>
+        <div class="home__stat-icon"><Search size={28} strokeWidth={2} /></div>
         <div class="home__stat-body">
           <div class="home__stat-title">검색 (Ctrl+K)</div>
           <div class="home__stat-sub">제목·태그·본문 전문 검색</div>
@@ -195,7 +196,7 @@ const subjectUrlFor = (gwaNo: number) => {
     opacity: 0.9;
     cursor: default;
   }
-  .home__stat-icon { font-size: 1.75rem; line-height: 1; }
+  .home__stat-icon { font-size: 1.75rem; line-height: 1; display: inline-flex; align-items: center; color: var(--color-accent); }
   .home__stat-title { font-weight: 600; margin-bottom: 2px; }
   .home__stat-sub { font-size: 12px; color: var(--color-fg-muted); }
 
