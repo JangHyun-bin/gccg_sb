@@ -2,6 +2,7 @@
 import '~/styles/global.css';
 import '~/styles/reader.css';
 import '~/styles/mermaid-theme.css';
+import MermaidRenderer from '~/components/islands/MermaidRenderer.svelte';
 
 interface Props {
   title: string;
@@ -52,38 +53,7 @@ const { title, description } = Astro.props;
         <slot name="bottom" />
       </nav>
     </div>
-    <script type="module">
-      // Mermaid 클라이언트 렌더: pre-mermaid 전략의 <pre class="mermaid"> 요소를 찾아 SVG로 변환.
-      // 페이지에 mermaid 블록이 있을 때만 mermaid 라이브러리를 dynamic import (번들 분리).
-      (async () => {
-        const blocks = document.querySelectorAll('pre.mermaid');
-        if (blocks.length === 0) return;
-        try {
-          const mermaid = (await import('mermaid')).default;
-          mermaid.initialize({
-            startOnLoad: false,
-            theme: document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'default',
-            fontFamily: 'inherit',
-            securityLevel: 'loose',
-          });
-          for (const el of blocks) {
-            try {
-              const src = el.textContent || '';
-              const { svg } = await mermaid.render('mermaid-' + Math.random().toString(36).slice(2), src);
-              const wrapper = document.createElement('div');
-              wrapper.className = 'mermaid-rendered';
-              wrapper.innerHTML = svg;
-              el.replaceWith(wrapper);
-            } catch (err) {
-              el.className = 'mermaid mermaid-error';
-              el.textContent = '⚠ Mermaid 파싱 실패: ' + (err && err.message ? err.message : String(err)).split('\n')[0] + '\n\n' + (el.textContent || '');
-            }
-          }
-        } catch (err) {
-          console.error('Failed to load mermaid:', err);
-        }
-      })();
-    </script>
+    <MermaidRenderer client:load />
     <style>
       .shell {
         display: grid;
