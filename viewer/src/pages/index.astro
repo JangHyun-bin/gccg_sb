@@ -1,12 +1,13 @@
 ---
 import ShellLayout from '~/layouts/ShellLayout.astro';
+import SubjectTree from '~/components/SubjectTree.astro';
 ---
 <ShellLayout title="홈">
   <div slot="header" style="padding: 12px 16px; display:flex; justify-content:space-between; align-items:center">
     <strong>GCCG Study Viewer</strong>
     <span style="font-size:12px;opacity:.7">shell OK</span>
   </div>
-  <div slot="sidebar" style="padding: 12px">[SubjectTree placeholder]</div>
+  <div slot="sidebar"><SubjectTree /></div>
   <div class="reader">
     <h1>홈</h1>
     <p>ShellLayout이 정상 렌더되고 있습니다. 브라우저 창을 폰 → 태블릿 → 데스크톱 폭으로 조절해 grid 영역 전환 확인.</p>
