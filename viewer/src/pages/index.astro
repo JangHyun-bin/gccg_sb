@@ -1,13 +1,16 @@
 ---
+import ShellLayout from '~/layouts/ShellLayout.astro';
 ---
-<!DOCTYPE html>
-<html lang="ko">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>GCCG Study Viewer</title>
-  </head>
-  <body>
-    <h1>GCCG Study Viewer — Foundation OK</h1>
-  </body>
-</html>
+<ShellLayout title="홈">
+  <div slot="header" style="padding: 12px 16px; display:flex; justify-content:space-between; align-items:center">
+    <strong>GCCG Study Viewer</strong>
+    <span style="font-size:12px;opacity:.7">shell OK</span>
+  </div>
+  <div slot="sidebar" style="padding: 12px">[SubjectTree placeholder]</div>
+  <div class="reader">
+    <h1>홈</h1>
+    <p>ShellLayout이 정상 렌더되고 있습니다. 브라우저 창을 폰 → 태블릿 → 데스크톱 폭으로 조절해 grid 영역 전환 확인.</p>
+  </div>
+  <div slot="aside">[PageTOC placeholder]</div>
+  <div slot="bottom" style="padding: 10px 16px; text-align:center">[prev/next bar placeholder]</div>
+</ShellLayout>
