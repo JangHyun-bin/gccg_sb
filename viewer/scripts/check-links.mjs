@@ -30,8 +30,9 @@ for await (const file of walk(DOCS)) {
   const { data } = matter(raw);
   if (!data.slug) continue;
   if (data.status && data.status !== 'generated') continue;
-  // MVP scope: 정처산기 필기만 — 독학사는 서로 다른 체인
-  if (data.subject !== '정처산기' || data.track !== '필기') continue;
+  // MVP scope: 정처산기 필기 + 실기 (Phase 1.3~) — 독학사는 서로 다른 체인
+  if (data.subject !== '정처산기') continue;
+  if (data.track !== '필기' && data.track !== '실기') continue;
   items.push({
     slug: data.slug,
     related: data.related ?? [],
