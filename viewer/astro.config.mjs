@@ -2,10 +2,33 @@ import { defineConfig } from 'astro/config';
 import svelte from '@astrojs/svelte';
 import rehypeMermaid from 'rehype-mermaid';
 import rehypeShiki from '@shikijs/rehype';
+import AstroPWA from '@vite-pwa/astro';
 
 export default defineConfig({
   site: 'https://gccg-sb.vercel.app',
-  integrations: [svelte()],
+  integrations: [
+    svelte(),
+    AstroPWA({
+      registerType: 'autoUpdate',
+      injectRegister: 'inline',
+      manifest: false, // 수동 manifest.webmanifest 사용
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,svg,png,ico,json,woff2}'],
+        maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
+        navigateFallback: '/offline',
+        runtimeCaching: [
+          {
+            urlPattern: /\.(png|jpg|jpeg|svg)$/,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'images',
+              expiration: { maxEntries: 200, maxAgeSeconds: 30 * 24 * 60 * 60 },
+            },
+          },
+        ],
+      },
+    }),
+  ],
   markdown: {
     // Astro의 기본 Shiki가 mermaid 코드블록을 `<pre class="astro-code">`로 감싸서
     // rehype-mermaid가 인식할 수 없게 만든다. 기본 highlighting을 끄고
