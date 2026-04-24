@@ -1,5 +1,5 @@
 ---
-import { getCollection, render } from 'astro:content';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
 import ShellLayout from '~/layouts/ShellLayout.astro';
 import SubjectTree from '~/components/SubjectTree.astro';
 import Header from '~/components/Header.astro';
@@ -19,7 +19,7 @@ import SearchModal from '~/components/islands/SearchModal.svelte';
 import { buildTree, type DocEntry } from '~/lib/tree-builder';
 
 export async function getStaticPaths() {
-  const all = await getCollection('docs');
+  const all: CollectionEntry<'docs'>[] = await getCollection('docs');
   // MVP scope: 정처산기 필기 generated topics only.
   // 독학사 (Spec C) and 정처산기 실기 (Spec D) routed in future phases.
   return all
@@ -39,7 +39,7 @@ const { entry } = Astro.props;
 const { Content, headings } = await render(entry);
 const fm = entry.data;
 
-const allEntries = await getCollection('docs');
+const allEntries: CollectionEntry<'docs'>[] = await getCollection('docs');
 const titleMap: Record<string, string> = {};
 const urlMap: Record<string, string> = {};
 for (const e of allEntries) {

@@ -1,5 +1,5 @@
 ---
-import { getCollection } from 'astro:content';
+import { getCollection, type CollectionEntry } from 'astro:content';
 import { toUrlPath } from '~/lib/path-mapping';
 
 interface Props {
@@ -9,7 +9,7 @@ interface Props {
 }
 const { subject, track, related } = Astro.props;
 
-const all = await getCollection('docs');
+const all: CollectionEntry<'docs'>[] = await getCollection('docs');
 const items = related
   .map((fn) => {
     const base = fn.replace(/\.md$/, '');

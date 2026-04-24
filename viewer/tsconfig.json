@@ -6,7 +6,7 @@
       "~/*": ["src/*"]
     },
     "jsx": "preserve",
-    "types": ["vite/client", "svelte"]
+    "types": ["astro/client", "svelte"]
   },
   "include": ["src/**/*", "tests/**/*", "astro.config.mjs"],
   "exclude": ["dist", "node_modules"]
