@@ -1,0 +1,33 @@
+---
+// 토픽 페이지 전용 하단 액션바 (폰에서만). 탭바 바로 위에 sticky.
+// prev / 📑 목차 / ☆ 북마크 / next 4개 버튼.
+import BookmarkButton from '~/components/islands/BookmarkButton.svelte';
+import TOCSheet from '~/components/islands/TOCSheet.svelte';
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+  prevUrl: string | null;
+  nextUrl: string | null;
+  slug: string;
+  headings: MarkdownHeading[];
+}
+const { prevUrl, nextUrl, slug, headings } = Astro.props;
+---
+<div class="pagebar" role="toolbar" aria-label="페이지 네비게이션">
+  {prevUrl ? (
+    <a class="pagebar__btn" href={prevUrl} aria-label="이전 topic">◀</a>
+  ) : (
+    <span class="pagebar__btn pagebar__btn--disabled" aria-hidden="true">◀</span>
+  )}
+  <span class="pagebar__btn pagebar__btn--slot">
+    <TOCSheet headings={headings} client:load />
+  </span>
+  <span class="pagebar__btn pagebar__btn--slot">
+    <BookmarkButton slug={slug} client:visible />
+  </span>
+  {nextUrl ? (
+    <a class="pagebar__btn" href={nextUrl} aria-label="다음 topic">▶</a>
+  ) : (
+    <span class="pagebar__btn pagebar__btn--disabled" aria-hidden="true">▶</span>
+  )}
+</div>
