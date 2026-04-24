@@ -151,3 +151,47 @@ Spec `docs/superpowers/specs/2026-04-24-모바일-UX-폴리시-design.md` §9 Su
 - [ ] 1024px 이상 뷰에서 3단 레이아웃(사이드바/본문/우측패널) 그대로 유지
 - [ ] 데스크톱 헤더에 검색·북마크·테마 토글 여전히 존재
 - [ ] Lighthouse PWA ≥ 이전 점수
+
+## 9. 실기 track (Spec D)
+
+Spec D 설계 `docs/superpowers/specs/2026-04-24-정처산기-실기-design.md` §12 기준.
+
+### 데이터
+- [ ] `docs/정처산기/실기/` 에 20 topic .md 파일 존재
+- [ ] 모든 파일에 frontmatter `subject: 정처산기, track: 실기, 대영역번호, 중영역번호, slug, related_pilgi` 유효
+- [ ] 모든 파일 크기 60-115 KB 범위 (4-5 수행준거 topic 은 상한 ~115 KB 허용)
+- [ ] 각 topic 의 `related_pilgi` ≥ 2 이고 실제 필기 slug 에 매칭
+
+### 뷰어 통합
+- [ ] Astro 빌드 95 pages (기존 75 + 실기 20)
+- [ ] SubjectTree: 정처산기 > 실기 > 대영역(7) > 중영역(20 leaf)
+- [ ] 실기 topic 페이지 URL: `/jeongcheosangi/silgi/{slug}`
+- [ ] Breadcrumb 에 과목 대신 대영역부터 표시
+- [ ] PageActionBar: prev/next 실기 체인(1_1→…→7_4) 동작, 1_1 은 prev disabled, 7_4 는 next disabled
+- [ ] RelatedList 에 "📘 관련 필기 개념" 섹션이 `관련 항목` 과 분리 노출
+- [ ] 필기 링크 클릭 → 필기 topic 정상 이동
+
+### 검색
+- [ ] search-index.json 에 실기 20 topic 포함 (90 docs)
+- [ ] "운영체제" · "SQL" · "형상관리" · "배포" 등 키워드가 필기·실기 모두 매칭
+- [ ] gzip 크기 < 1.5 MB 유지
+
+### 콘텐츠 품질
+- [ ] 학습 목표 "~할 수 있다" 3-5개
+- [ ] 수행준거별 답안 프레임워크 모두 채워짐 (수행준거 2-5개)
+- [ ] 기출·변형 8-10개, 출처 표기 ("공식 출제기준 X-Y 수행준거 Z 기반 변형")
+- [ ] 실제 기출 직접 인용 0건
+- [ ] 키워드 체크리스트 100개 이상
+- [ ] 연습문제 5-8개 + `<details>` 정답 감춤
+- [ ] SQL topic (5_1·5_2) 는 20+ SQL 코드 블록
+- [ ] 배포 topic (7_*) 은 Dockerfile·K8s manifest·GHA/Jenkinsfile 코드 포함
+
+### 모바일 UX regression
+- [ ] 실기 topic 에서 chrome auto-hide 정상
+- [ ] 탭바 4탭 그대로 (실기 전용 탭 없음 — 홈 트리에서 접근)
+- [ ] PageActionBar 44pt touch target
+
+### 회귀 (필기·데스크톱)
+- [ ] 기존 필기 70 topic URL 모두 정상
+- [ ] 데스크톱 3단 레이아웃 regression 0
+- [ ] 홈 subject 통계 카드는 필기 기준 (변화 없음)
