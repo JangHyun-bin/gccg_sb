@@ -1,0 +1,11 @@
+/* Mermaid SVG들은 rehype-mermaid가 정적 SVG로 삽입함. 기본 stroke/fill을 CSS 변수로 덮어써 다크모드 대응. */
+.reader svg[id^='mermaid-'] {
+  background: transparent;
+}
+
+[data-theme='dark'] .reader svg[id^='mermaid-'] {
+  filter: invert(0.9) hue-rotate(180deg);
+}
+[data-theme='dark'] .reader svg[id^='mermaid-'] image {
+  filter: invert(1) hue-rotate(180deg);
+}
