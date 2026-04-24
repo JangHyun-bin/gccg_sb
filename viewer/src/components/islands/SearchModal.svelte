@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { Search } from '@lucide/svelte';
 
   interface MetaItem {
     slug: string;
@@ -121,7 +122,8 @@
 </script>
 
 <button class="search__trigger" onclick={openModal} aria-label="검색 (Ctrl+K)" title="Ctrl+K">
-  🔍 <span class="search__kbd">Ctrl+K</span>
+  <Search size={14} strokeWidth={2} />
+  <span class="search__kbd">Ctrl+K</span>
 </button>
 
 {#if open}
