@@ -1,6 +1,7 @@
 ---
 // 토픽 페이지 전용 하단 액션바 (폰에서만). 탭바 바로 위에 sticky.
-// prev / 📑 목차 / ☆ 북마크 / next 4개 버튼.
+// prev / 목차 / 북마크 / next 4개 버튼.
+import { ChevronLeft, ChevronRight } from '@lucide/svelte';
 import BookmarkButton from '~/components/islands/BookmarkButton.svelte';
 import TOCSheet from '~/components/islands/TOCSheet.svelte';
 import type { MarkdownHeading } from 'astro';
@@ -15,9 +16,9 @@ const { prevUrl, nextUrl, slug, headings } = Astro.props;
 ---
 <div class="pagebar" role="toolbar" aria-label="페이지 네비게이션">
   {prevUrl ? (
-    <a class="pagebar__btn" href={prevUrl} aria-label="이전 topic">◀</a>
+    <a class="pagebar__btn" href={prevUrl} aria-label="이전 topic"><ChevronLeft size={22} strokeWidth={2} /></a>
   ) : (
-    <span class="pagebar__btn pagebar__btn--disabled" aria-hidden="true">◀</span>
+    <span class="pagebar__btn pagebar__btn--disabled" aria-hidden="true"><ChevronLeft size={22} strokeWidth={2} /></span>
   )}
   <span class="pagebar__btn pagebar__btn--slot">
     <TOCSheet headings={headings} client:load />
@@ -26,8 +27,8 @@ const { prevUrl, nextUrl, slug, headings } = Astro.props;
     <BookmarkButton slug={slug} client:visible />
   </span>
   {nextUrl ? (
-    <a class="pagebar__btn" href={nextUrl} aria-label="다음 topic">▶</a>
+    <a class="pagebar__btn" href={nextUrl} aria-label="다음 topic"><ChevronRight size={22} strokeWidth={2} /></a>
   ) : (
-    <span class="pagebar__btn pagebar__btn--disabled" aria-hidden="true">▶</span>
+    <span class="pagebar__btn pagebar__btn--disabled" aria-hidden="true"><ChevronRight size={22} strokeWidth={2} /></span>
   )}
 </div>

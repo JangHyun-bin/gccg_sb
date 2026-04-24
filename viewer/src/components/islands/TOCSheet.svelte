@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ListTree } from '@lucide/svelte';
   interface Heading { depth: number; slug: string; text: string }
   interface Props { headings?: Heading[] }
   let { headings = [] }: Props = $props();
@@ -37,7 +38,9 @@
   });
 </script>
 
-<button class="tsh__trigger" onclick={toggle} aria-expanded={open}>📑 목차</button>
+<button class="tsh__trigger" onclick={toggle} aria-expanded={open}>
+  <ListTree size={16} strokeWidth={2} /> 목차
+</button>
 
 {#if open}
   <!-- svelte-ignore a11y_click_events_have_key_events -->
@@ -72,6 +75,9 @@
     font-size: 13px;
     font-family: inherit;
     cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
   }
   .tsh__backdrop {
     position: fixed;

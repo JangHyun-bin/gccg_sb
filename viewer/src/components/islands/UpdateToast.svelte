@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { RefreshCw } from '@lucide/svelte';
 
   let show = $state(false);
   let force = $state(false);
@@ -56,7 +57,7 @@
 
 {#if show}
   <div class="toast" class:toast--force={force} role="status" aria-live="polite">
-    <span>🔄 새 버전이 있습니다{force ? ' (업데이트 필요)' : ''}.</span>
+    <span style="display:inline-flex;align-items:center;gap:6px"><RefreshCw size={16} strokeWidth={2} /> 새 버전이 있습니다{force ? ' (업데이트 필요)' : ''}.</span>
     <div class="toast__actions">
       <button onclick={refresh}>새로고침</button>
       {#if !force}<button class="toast__dismiss" onclick={dismiss}>나중에</button>{/if}

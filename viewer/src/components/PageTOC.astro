@@ -1,11 +1,12 @@
 ---
 import type { MarkdownHeading } from 'astro';
+import { ListTree } from '@lucide/svelte';
 interface Props { headings: MarkdownHeading[] }
 const { headings } = Astro.props;
 const items = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
 ---
 <div class="ptoc">
-  <strong class="ptoc__title">📑 이 페이지 목차</strong>
+  <strong class="ptoc__title"><ListTree size={14} strokeWidth={2} /> 이 페이지 목차</strong>
   <ul>
     {items.map((h) => (
       <li class={`ptoc__item ptoc__item--d${h.depth}`}>
@@ -16,7 +17,7 @@ const items = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
 </div>
 <style>
   .ptoc { font-size: 12px; }
-  .ptoc__title { display:block; font-weight: 700; margin-bottom: var(--space-2); }
+  .ptoc__title { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; margin-bottom: var(--space-2); }
   .ptoc ul { list-style:none; padding:0; margin:0; }
   .ptoc__item { padding: 2px 0; }
   .ptoc__item--d3 { padding-left: 8px; color: var(--color-fg-muted); }
