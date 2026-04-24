@@ -38,7 +38,12 @@ const docsCollection = defineCollection({
     // 독학사 출제기준 files
     level: z.string().optional(),
     major: z.string().optional(),
-    source: z.any().optional(),
+    source: z
+      .object({
+        file: z.string(),
+        pages: z.tuple([z.number(), z.number()]).optional(),
+      })
+      .optional(),
     updated_at: z.string().optional(),
     // 실기 file
     검정방법: z.string().optional(),
