@@ -1,6 +1,7 @@
 ---
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { toUrlPath } from '~/lib/path-mapping';
+import { ChevronLeft, ChevronRight } from '@lucide/svelte';
 
 interface Props {
   subject: string;
@@ -26,7 +27,7 @@ const urlFor = (slug: string) => '/' + toUrlPath(subject, track, slug);
   <div class="pn__prev">
     {prevInfo && (
       <a href={urlFor(prevInfo.slug)}>
-        <small>◀ 이전</small>
+        <small><ChevronLeft size={12} strokeWidth={2} /> 이전</small>
         <div>{prevInfo.title}</div>
       </a>
     )}
@@ -34,7 +35,7 @@ const urlFor = (slug: string) => '/' + toUrlPath(subject, track, slug);
   <div class="pn__next">
     {nextInfo && (
       <a href={urlFor(nextInfo.slug)}>
-        <small>다음 ▶</small>
+        <small>다음 <ChevronRight size={12} strokeWidth={2} /></small>
         <div>{nextInfo.title}</div>
       </a>
     )}
@@ -53,6 +54,6 @@ const urlFor = (slug: string) => '/' + toUrlPath(subject, track, slug);
     text-decoration: none;
   }
   .pn a:hover { border-color: var(--color-accent); background: var(--color-sidebar-bg); text-decoration: none; }
-  .pn small { display: block; color: var(--color-fg-muted); font-size: 11px; margin-bottom: 2px; }
+  .pn small { display: inline-flex; align-items: center; gap: 4px; color: var(--color-fg-muted); font-size: 11px; margin-bottom: 2px; }
   .pn__prev:empty, .pn__next:empty { display: none; }
 </style>
