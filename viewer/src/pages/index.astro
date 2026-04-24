@@ -8,6 +8,7 @@ import MobileHeader from '~/components/MobileHeader.astro';
 import Footer from '~/components/Footer.astro';
 import ThemeToggle from '~/components/islands/ThemeToggle.svelte';
 import SearchModal from '~/components/islands/SearchModal.svelte';
+import RecentCards from '~/components/islands/RecentCards.svelte';
 import { buildTree, type DocEntry } from '~/lib/tree-builder';
 import { toUrlPath } from '~/lib/path-mapping';
 
@@ -110,6 +111,8 @@ const subjectUrlFor = (gwaNo: number) => {
         </div>
       </div>
     </section>
+
+    <RecentCards titleMap={titleMap} urlMap={urlMap} client:idle />
 
     <h2>과목</h2>
     <div class="home__subjects">
