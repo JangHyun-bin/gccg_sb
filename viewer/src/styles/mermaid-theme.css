@@ -1,11 +1,59 @@
-/* Mermaid SVG들은 rehype-mermaid가 정적 SVG로 삽입함. 기본 stroke/fill을 CSS 변수로 덮어써 다크모드 대응. */
-.reader svg[id^='mermaid-'] {
+/* Mermaid SVG는 클라이언트 렌더러(MermaidRenderer.svelte)가 .mermaid-rendered wrapper로 삽입.
+   themeVariables만으로는 모든 텍스트 요소가 보장되지 않아(특히 sequence diagram의 signal text)
+   CSS로 직접 override. CSS 변수를 사용해 테마 전환시 자동 반영. */
+
+.mermaid-rendered {
   background: transparent;
 }
 
-[data-theme='dark'] .reader svg[id^='mermaid-'] {
-  filter: invert(0.9) hue-rotate(180deg);
+.mermaid-rendered svg {
+  max-width: 100%;
+  height: auto;
 }
-[data-theme='dark'] .reader svg[id^='mermaid-'] image {
-  filter: invert(1) hue-rotate(180deg);
+
+/* --- 다크 모드: 모든 텍스트를 밝은 색으로 강제 --- */
+[data-theme='dark'] .mermaid-rendered svg text,
+[data-theme='dark'] .mermaid-rendered svg .nodeLabel,
+[data-theme='dark'] .mermaid-rendered svg .edgeLabel,
+[data-theme='dark'] .mermaid-rendered svg .edgeLabel span,
+[data-theme='dark'] .mermaid-rendered svg .messageText,
+[data-theme='dark'] .mermaid-rendered svg .messageLine0,
+[data-theme='dark'] .mermaid-rendered svg .messageLine1,
+[data-theme='dark'] .mermaid-rendered svg .loopText,
+[data-theme='dark'] .mermaid-rendered svg .loopText span,
+[data-theme='dark'] .mermaid-rendered svg .labelText,
+[data-theme='dark'] .mermaid-rendered svg .labelText span,
+[data-theme='dark'] .mermaid-rendered svg .actor tspan,
+[data-theme='dark'] .mermaid-rendered svg .note text,
+[data-theme='dark'] .mermaid-rendered svg .noteText,
+[data-theme='dark'] .mermaid-rendered svg .noteText span,
+[data-theme='dark'] .mermaid-rendered svg .classTitle,
+[data-theme='dark'] .mermaid-rendered svg .stateLabel,
+[data-theme='dark'] .mermaid-rendered svg .titleText,
+[data-theme='dark'] .mermaid-rendered svg .pieTitleText,
+[data-theme='dark'] .mermaid-rendered svg foreignObject div,
+[data-theme='dark'] .mermaid-rendered svg foreignObject span {
+  fill: #f5f5f5 !important;
+  color: #f5f5f5 !important;
 }
+
+/* edgeLabel의 배경 박스(흰색 기본) → 순검정으로 덮어서 텍스트와 대비 확보 */
+[data-theme='dark'] .mermaid-rendered svg .edgeLabel rect,
+[data-theme='dark'] .mermaid-rendered svg .edgeLabel foreignObject {
+  fill: #000000 !important;
+  background-color: #000000 !important;
+}
+[data-theme='dark'] .mermaid-rendered svg .edgeLabel span {
+  background-color: #000000 !important;
+}
+
+/* 화살표 stroke 밝게 */
+[data-theme='dark'] .mermaid-rendered svg .messageLine0,
+[data-theme='dark'] .mermaid-rendered svg .messageLine1,
+[data-theme='dark'] .mermaid-rendered svg line.messageLine0,
+[data-theme='dark'] .mermaid-rendered svg line.messageLine1,
+[data-theme='dark'] .mermaid-rendered svg path.edge-pattern-dashed {
+  stroke: #d4d4d8 !important;
+}
+
+/* --- 라이트 모드: 기본 그대로 OK (themeVariables로 이미 충분한 대비) --- */
