@@ -7,9 +7,7 @@ import Header from '~/components/Header.astro';
 import MobileHeader from '~/components/MobileHeader.astro';
 import Footer from '~/components/Footer.astro';
 import ThemeToggle from '~/components/islands/ThemeToggle.svelte';
-import FontSizeControl from '~/components/islands/FontSizeControl.svelte';
 import SearchModal from '~/components/islands/SearchModal.svelte';
-import RecentList from '~/components/islands/RecentList.svelte';
 import { buildTree, type DocEntry } from '~/lib/tree-builder';
 import { toUrlPath } from '~/lib/path-mapping';
 
@@ -88,8 +86,6 @@ const subjectUrlFor = (gwaNo: number) => {
   <Header slot="header">
     <div slot="actions" style="display:flex;gap:8px;align-items:center">
       <SearchModal client:idle />
-      <FontSizeControl client:idle />
-      <RecentList titleMap={titleMap} urlMap={urlMap} client:idle />
       <ThemeToggle client:load />
     </div>
   </Header>

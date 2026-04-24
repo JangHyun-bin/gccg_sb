@@ -11,14 +11,10 @@ import PrevNextBar from '~/components/PrevNextBar.astro';
 import RelatedList from '~/components/RelatedList.astro';
 import { toUrlPath } from '~/lib/path-mapping';
 import ThemeToggle from '~/components/islands/ThemeToggle.svelte';
-import FontSizeControl from '~/components/islands/FontSizeControl.svelte';
-import RecentList from '~/components/islands/RecentList.svelte';
 import BookmarkButton from '~/components/islands/BookmarkButton.svelte';
-import MobileNavDrawer from '~/components/islands/MobileNavDrawer.svelte';
 import TOCSheet from '~/components/islands/TOCSheet.svelte';
 import SearchModal from '~/components/islands/SearchModal.svelte';
 import PageActionBar from '~/components/PageActionBar.astro';
-import { buildTree, type DocEntry } from '~/lib/tree-builder';
 
 export async function getStaticPaths() {
   const all: CollectionEntry<'docs'>[] = await getCollection('docs');
@@ -41,36 +37,6 @@ const { entry } = Astro.props;
 const { Content, headings } = await render(entry);
 const fm = entry.data;
 
-const allEntries: CollectionEntry<'docs'>[] = await getCollection('docs');
-const titleMap: Record<string, string> = {};
-const urlMap: Record<string, string> = {};
-for (const e of allEntries) {
-  if (!e.data.slug) continue;
-  titleMap[e.data.slug] = e.data.title;
-  try {
-    urlMap[e.data.slug] = '/' + toUrlPath(e.data.subject, e.data.track, e.data.slug);
-  } catch {
-    // skip unsupported subject/track combinations
-  }
-}
-
-const treeEntries: DocEntry[] = allEntries
-  .filter((e) => e.data.subject === '정처산기' && e.data.track === '필기' && e.data.status === 'generated' && !!e.data.slug)
-  .map((e) => ({
-    subject: e.data.subject,
-    track: e.data.track,
-    과목: e.data.과목,
-    과목번호: e.data.과목번호,
-    대영역: e.data.대영역,
-    대영역번호: e.data.대영역번호,
-    중영역: e.data.중영역,
-    중영역번호: e.data.중영역번호,
-    세세번호: e.data.세세번호,
-    slug: e.data.slug!,
-    title: e.data.title,
-  }));
-const tree = buildTree(treeEntries);
-
 function slugToUrl(filename?: string | null): string | null {
   if (!filename) return null;
   const base = filename.replace(/\.md$/, '');
@@ -83,11 +49,8 @@ const nextUrl = slugToUrl(fm.next);
   <MobileHeader title={fm.title} />
   <Header slot="header">
     <div slot="actions" style="display:flex;gap:8px;align-items:center">
-      <span class="mobile-only"><MobileNavDrawer tree={tree} urlMap={urlMap} client:load /></span>
       <SearchModal client:idle />
       <BookmarkButton slug={fm.slug} client:visible />
-      <FontSizeControl client:idle />
-      <RecentList titleMap={titleMap} urlMap={urlMap} client:idle />
       <ThemeToggle client:load />
     </div>
   </Header>
