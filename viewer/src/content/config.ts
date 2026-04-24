@@ -29,6 +29,7 @@ const docsCollection = defineCollection({
     prev: z.string().nullable().optional(),
     next: z.string().nullable().optional(),
     related: z.array(z.string()).default([]),
+    related_pilgi: z.array(z.string()).default([]),
     est_read_min: z.number().optional(),
     word_count_target: z.number().optional(),
     tags: z.array(z.string()).default([]),
