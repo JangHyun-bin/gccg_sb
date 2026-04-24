@@ -1,0 +1,15 @@
+---
+// 헤더는 나중에 Task 18-21, 26에서 아일랜드(테마·폰트·북마크·최근·검색)를 actions 슬롯으로 받음.
+---
+<div class="hdr">
+  <a class="hdr__logo" href="/">GCCG Study Viewer</a>
+  <div class="hdr__actions">
+    <slot name="actions" />
+  </div>
+</div>
+<style>
+  .hdr { display:flex; align-items:center; justify-content:space-between; padding: 10px 16px; }
+  .hdr__logo { color: var(--color-header-fg); font-weight: 600; text-decoration: none; }
+  .hdr__logo:hover { text-decoration: underline; }
+  .hdr__actions { display:flex; gap: 8px; align-items:center; }
+</style>

@@ -1,12 +1,12 @@
 ---
 import ShellLayout from '~/layouts/ShellLayout.astro';
 import SubjectTree from '~/components/SubjectTree.astro';
+import Header from '~/components/Header.astro';
 ---
 <ShellLayout title="홈">
-  <div slot="header" style="padding: 12px 16px; display:flex; justify-content:space-between; align-items:center">
-    <strong>GCCG Study Viewer</strong>
-    <span style="font-size:12px;opacity:.7">shell OK</span>
-  </div>
+  <Header slot="header">
+    <div slot="actions" style="font-size:12px;opacity:.7">shell OK</div>
+  </Header>
   <div slot="sidebar"><SubjectTree /></div>
   <div class="reader">
     <h1>홈</h1>
