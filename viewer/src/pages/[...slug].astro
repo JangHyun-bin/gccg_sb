@@ -16,6 +16,7 @@ import BookmarkButton from '~/components/islands/BookmarkButton.svelte';
 import MobileNavDrawer from '~/components/islands/MobileNavDrawer.svelte';
 import TOCSheet from '~/components/islands/TOCSheet.svelte';
 import SearchModal from '~/components/islands/SearchModal.svelte';
+import PageActionBar from '~/components/PageActionBar.astro';
 import { buildTree, type DocEntry } from '~/lib/tree-builder';
 
 export async function getStaticPaths() {
@@ -108,6 +109,7 @@ const nextUrl = slugToUrl(fm.next);
     <TOCSheet headings={headings} client:load />
     {nextUrl ? <a href={nextUrl} style="color:inherit;text-decoration:none;padding:4px 10px">다음 ▶</a> : <span></span>}
   </nav>
+  <PageActionBar prevUrl={prevUrl} nextUrl={nextUrl} slug={fm.slug} headings={headings} />
 </ShellLayout>
 <script is:inline define:vars={{ slug: fm.slug }}>
   try {
