@@ -46,7 +46,7 @@ viewer-install:
 	cd viewer && pnpm install
 
 viewer-link-docs:
-	@python scripts/viewer_link_docs.py
+	$(PY) scripts/viewer_link_docs.py
 
 viewer-dev:
 	cd viewer && pnpm dev

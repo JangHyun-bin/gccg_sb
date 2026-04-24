@@ -12,6 +12,26 @@ import sys
 from pathlib import Path
 
 
+def _is_windows_junction(path: Path) -> bool:
+    """Return True if path is a Windows junction (reparse point).
+
+    `Path.is_symlink()` returns False for junctions on Python < 3.12, so
+    we inspect the reparse-point attribute directly via GetFileAttributesW.
+    """
+    if os.name != "nt":
+        return False
+    try:
+        import ctypes
+
+        FILE_ATTRIBUTE_REPARSE_POINT = 0x400
+        attrs = ctypes.windll.kernel32.GetFileAttributesW(str(path))
+        if attrs == -1:  # INVALID_FILE_ATTRIBUTES
+            return False
+        return bool(attrs & FILE_ATTRIBUTE_REPARSE_POINT)
+    except Exception:
+        return False
+
+
 def main() -> int:
     root = Path(__file__).resolve().parents[1]
     docs = root / "docs"
@@ -30,10 +50,25 @@ def main() -> int:
                 return 0
         except OSError:
             pass
-        # Remove stale link/dir
+
+        # Stale link/dir — remove carefully
         if link.is_symlink() or link.is_file():
             link.unlink()
+        elif os.name == "nt" and _is_windows_junction(link):
+            # Windows junction (reparse point) — remove the junction itself,
+            # NOT its contents. `os.rmdir` on a junction detaches it.
+            os.rmdir(link)
         else:
+            # Real directory (copy fallback from previous run).
+            # Safety: refuse to rmtree anything that resolves outside viewer/.
+            resolved = link.resolve()
+            viewer_root = (root / "viewer").resolve()
+            if viewer_root not in resolved.parents and resolved != viewer_root:
+                print(
+                    f"ERROR: refusing to rmtree {link} (resolves to {resolved}, outside viewer/)",
+                    file=sys.stderr,
+                )
+                return 1
             shutil.rmtree(link)
 
     if os.name == "nt":
