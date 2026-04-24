@@ -6,6 +6,8 @@ import Header from '~/components/Header.astro';
 import Breadcrumb from '~/components/Breadcrumb.astro';
 import Footer from '~/components/Footer.astro';
 import PageTOC from '~/components/PageTOC.astro';
+import PrevNextBar from '~/components/PrevNextBar.astro';
+import RelatedList from '~/components/RelatedList.astro';
 import { toUrlPath } from '~/lib/path-mapping';
 
 export async function getStaticPaths() {
@@ -41,6 +43,8 @@ const fm = entry.data;
       중영역={fm.중영역} 중영역번호={fm.중영역번호} />
     <h1>{fm.title}</h1>
     <Content />
+    <RelatedList subject={fm.subject} track={fm.track} related={fm.related ?? []} />
+    <PrevNextBar subject={fm.subject} track={fm.track} prev={fm.prev} next={fm.next} />
     <Footer />
   </article>
   <div slot="aside">

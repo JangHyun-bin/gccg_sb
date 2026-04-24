@@ -1,0 +1,47 @@
+---
+import { getCollection } from 'astro:content';
+import { toUrlPath } from '~/lib/path-mapping';
+
+interface Props {
+  subject: string;
+  track: string;
+  related: string[];
+}
+const { subject, track, related } = Astro.props;
+
+const all = await getCollection('docs');
+const items = related
+  .map((fn) => {
+    const base = fn.replace(/\.md$/, '');
+    const e = all.find((x) => x.data.slug === base);
+    return e ? { slug: e.data.slug!, title: e.data.title } : null;
+  })
+  .filter((x): x is { slug: string; title: string } => x !== null);
+---
+{items.length > 0 && (
+  <aside class="rl">
+    <strong>🔗 관련 항목</strong>
+    <ul>
+      {items.map((i) => (
+        <li>
+          <a href={'/' + toUrlPath(subject, track, i.slug)}>{i.title}</a>
+        </li>
+      ))}
+    </ul>
+  </aside>
+)}
+<style>
+  .rl {
+    margin: var(--space-6) 0;
+    padding: var(--space-3);
+    background: var(--color-sidebar-bg);
+    border-radius: var(--radius-md);
+    font-size: 13px;
+    border: 1px solid var(--color-border);
+  }
+  .rl strong { display: block; margin-bottom: var(--space-2); }
+  .rl ul { list-style: none; padding: 0; margin: 0; }
+  .rl li { padding: 2px 0; }
+  .rl a { color: var(--color-accent); text-decoration: none; }
+  .rl a:hover { text-decoration: underline; }
+</style>

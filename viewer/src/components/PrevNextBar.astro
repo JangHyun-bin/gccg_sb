@@ -1,0 +1,58 @@
+---
+import { getCollection } from 'astro:content';
+import { toUrlPath } from '~/lib/path-mapping';
+
+interface Props {
+  subject: string;
+  track: string;
+  prev?: string | null;
+  next?: string | null;
+}
+const { subject, track, prev, next } = Astro.props;
+
+const all = await getCollection('docs');
+function lookup(filename: string | null | undefined): { slug: string; title: string } | null {
+  if (!filename) return null;
+  const base = filename.replace(/\.md$/, '');
+  const e = all.find((x) => x.data.slug === base);
+  return e ? { slug: e.data.slug!, title: e.data.title } : null;
+}
+
+const prevInfo = lookup(prev);
+const nextInfo = lookup(next);
+const urlFor = (slug: string) => '/' + toUrlPath(subject, track, slug);
+---
+<div class="pn">
+  <div class="pn__prev">
+    {prevInfo && (
+      <a href={urlFor(prevInfo.slug)}>
+        <small>◀ 이전</small>
+        <div>{prevInfo.title}</div>
+      </a>
+    )}
+  </div>
+  <div class="pn__next">
+    {nextInfo && (
+      <a href={urlFor(nextInfo.slug)}>
+        <small>다음 ▶</small>
+        <div>{nextInfo.title}</div>
+      </a>
+    )}
+  </div>
+</div>
+<style>
+  .pn { display: flex; gap: var(--space-2); margin: var(--space-8) 0 var(--space-4); }
+  .pn__prev, .pn__next { flex: 1; min-width: 0; }
+  .pn__next { text-align: right; }
+  .pn a {
+    display: block;
+    padding: var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    color: inherit;
+    text-decoration: none;
+  }
+  .pn a:hover { border-color: var(--color-accent); background: var(--color-sidebar-bg); text-decoration: none; }
+  .pn small { display: block; color: var(--color-fg-muted); font-size: 11px; margin-bottom: 2px; }
+  .pn__prev:empty, .pn__next:empty { display: none; }
+</style>
