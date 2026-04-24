@@ -1,0 +1,25 @@
+---
+import type { MarkdownHeading } from 'astro';
+interface Props { headings: MarkdownHeading[] }
+const { headings } = Astro.props;
+const items = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+---
+<div class="ptoc">
+  <strong class="ptoc__title">📑 이 페이지 목차</strong>
+  <ul>
+    {items.map((h) => (
+      <li class={`ptoc__item ptoc__item--d${h.depth}`}>
+        <a href={`#${h.slug}`}>{h.text}</a>
+      </li>
+    ))}
+  </ul>
+</div>
+<style>
+  .ptoc { font-size: 12px; }
+  .ptoc__title { display:block; font-weight: 700; margin-bottom: var(--space-2); }
+  .ptoc ul { list-style:none; padding:0; margin:0; }
+  .ptoc__item { padding: 2px 0; }
+  .ptoc__item--d3 { padding-left: 8px; color: var(--color-fg-muted); }
+  .ptoc__item a { color: inherit; text-decoration: none; }
+  .ptoc__item a:hover { text-decoration: underline; color: var(--color-accent); }
+</style>
