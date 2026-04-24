@@ -1,0 +1,19 @@
+---
+// 폰 전용 헤더: ← 뒤로 + 페이지 제목.
+// 홈(/)에서는 ← 대신 로고 'GCCG'.
+
+interface Props {
+  title: string;
+  isHome?: boolean;
+}
+const { title, isHome = false } = Astro.props;
+---
+<header class="mhdr" aria-label="페이지 헤더">
+  {isHome ? (
+    <a href="/" class="mhdr__logo">GCCG</a>
+  ) : (
+    <button class="mhdr__back" onclick="if (history.length > 1) history.back(); else location.href = '/';" aria-label="뒤로">←</button>
+  )}
+  <h1 class="mhdr__title">{title}</h1>
+  <div class="mhdr__spacer" aria-hidden="true"></div>
+</header>
