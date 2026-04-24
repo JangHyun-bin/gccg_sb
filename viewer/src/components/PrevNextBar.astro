@@ -1,5 +1,5 @@
 ---
-import { getCollection } from 'astro:content';
+import { getCollection, type CollectionEntry } from 'astro:content';
 import { toUrlPath } from '~/lib/path-mapping';
 
 interface Props {
@@ -10,7 +10,7 @@ interface Props {
 }
 const { subject, track, prev, next } = Astro.props;
 
-const all = await getCollection('docs');
+const all: CollectionEntry<'docs'>[] = await getCollection('docs');
 function lookup(filename: string | null | undefined): { slug: string; title: string } | null {
   if (!filename) return null;
   const base = filename.replace(/\.md$/, '');

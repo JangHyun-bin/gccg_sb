@@ -1,12 +1,12 @@
 ---
-import { getCollection } from 'astro:content';
+import { getCollection, type CollectionEntry } from 'astro:content';
 import { buildTree, type DocEntry } from '~/lib/tree-builder';
 import { toUrlPath } from '~/lib/path-mapping';
 
 interface Props { currentSlug?: string }
 const { currentSlug } = Astro.props;
 
-const all = await getCollection('docs');
+const all: CollectionEntry<'docs'>[] = await getCollection('docs');
 const entries: DocEntry[] = all
   .filter((e) => e.data.subject === '정처산기'
     && e.data.track === '필기'
