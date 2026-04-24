@@ -118,3 +118,32 @@ const nextUrl = slugToUrl(fm.next);
     localStorage.setItem('gccg:storage-version', '1');
   } catch (e) {}
 </script>
+<script is:inline>
+  // 코드블록 복사 버튼: 각 .reader <pre>에 "복사" 버튼 주입. Mermaid 블록(.mermaid)은 제외.
+  (function () {
+    const pres = document.querySelectorAll('.reader pre:not(.mermaid):not(.mermaid-error)');
+    pres.forEach((pre) => {
+      if (pre.querySelector('.cpy-inline')) return;
+      if (!(pre instanceof HTMLElement)) return;
+      pre.style.position = 'relative';
+      const btn = document.createElement('button');
+      btn.textContent = '복사';
+      btn.className = 'cpy-inline';
+      btn.type = 'button';
+      btn.setAttribute('aria-label', '코드 복사');
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        const code = pre.querySelector('code');
+        const text = (code ? code.innerText : pre.innerText) || '';
+        navigator.clipboard.writeText(text).then(
+          () => {
+            btn.textContent = '✓ 복사됨';
+            setTimeout(() => { btn.textContent = '복사'; }, 1500);
+          },
+          () => { btn.textContent = '실패'; setTimeout(() => { btn.textContent = '복사'; }, 1500); }
+        );
+      });
+      pre.appendChild(btn);
+    });
+  })();
+</script>
