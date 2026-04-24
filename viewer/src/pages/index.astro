@@ -2,10 +2,15 @@
 import ShellLayout from '~/layouts/ShellLayout.astro';
 import SubjectTree from '~/components/SubjectTree.astro';
 import Header from '~/components/Header.astro';
+import ThemeToggle from '~/components/islands/ThemeToggle.svelte';
+import FontSizeControl from '~/components/islands/FontSizeControl.svelte';
 ---
 <ShellLayout title="홈">
   <Header slot="header">
-    <div slot="actions" style="font-size:12px;opacity:.7">shell OK</div>
+    <div slot="actions" style="display:flex;gap:8px;align-items:center">
+      <FontSizeControl client:idle />
+      <ThemeToggle client:load />
+    </div>
   </Header>
   <div slot="sidebar"><SubjectTree /></div>
   <div class="reader">

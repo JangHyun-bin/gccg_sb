@@ -9,6 +9,8 @@ import PageTOC from '~/components/PageTOC.astro';
 import PrevNextBar from '~/components/PrevNextBar.astro';
 import RelatedList from '~/components/RelatedList.astro';
 import { toUrlPath } from '~/lib/path-mapping';
+import ThemeToggle from '~/components/islands/ThemeToggle.svelte';
+import FontSizeControl from '~/components/islands/FontSizeControl.svelte';
 
 export async function getStaticPaths() {
   const all = await getCollection('docs');
@@ -33,7 +35,10 @@ const fm = entry.data;
 ---
 <ShellLayout title={fm.title}>
   <Header slot="header">
-    <div slot="actions" style="font-size:12px;opacity:.7">[actions placeholder]</div>
+    <div slot="actions" style="display:flex;gap:8px;align-items:center">
+      <FontSizeControl client:idle />
+      <ThemeToggle client:load />
+    </div>
   </Header>
   <div slot="sidebar"><SubjectTree currentSlug={fm.slug} /></div>
   <article class="reader">
