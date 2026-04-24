@@ -12,3 +12,10 @@ work/*
 .pytest_cache/
 uv.lock
 .superpowers/
+viewer/node_modules/
+viewer/dist/
+viewer/.astro/
+viewer/.mermaid-cache/
+viewer/.vercel/
+viewer/pnpm-debug.log*
+viewer/src/content/docs

@@ -1,4 +1,4 @@
-.PHONY: setup extract normalize render-hwp render-textbook render-jeongcheosangi render index verify all clean test pull-sources
+.PHONY: setup extract normalize render-hwp render-textbook render-jeongcheosangi render index verify all clean test pull-sources viewer-install viewer-link-docs viewer-dev viewer-build viewer-preview viewer-check viewer-test
 
 PY := uv run python
 
@@ -39,3 +39,26 @@ all: extract normalize render index verify
 
 clean:
 	rm -rf work/raw work/normalized
+
+# -- Viewer (Astro PWA) --
+
+viewer-install:
+	cd viewer && pnpm install
+
+viewer-link-docs:
+	@python scripts/viewer_link_docs.py
+
+viewer-dev:
+	cd viewer && pnpm dev
+
+viewer-build:
+	cd viewer && pnpm build
+
+viewer-preview:
+	cd viewer && pnpm preview
+
+viewer-check:
+	cd viewer && pnpm check
+
+viewer-test:
+	cd viewer && pnpm test
