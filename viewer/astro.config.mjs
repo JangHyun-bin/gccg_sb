@@ -1,6 +1,7 @@
 import { defineConfig } from 'astro/config';
 import svelte from '@astrojs/svelte';
 import rehypeMermaid from 'rehype-mermaid';
+import rehypeShiki from '@shikijs/rehype';
 
 export default defineConfig({
   site: 'https://gccg-sb.vercel.app',
@@ -20,6 +21,23 @@ export default defineConfig({
           // 클라이언트 mermaid.js가 렌더. 번들 비용 ~200KB는 받아들이되
           // V2에서 콘텐츠 sanitize 후 inline-svg로 복귀 계획.
           strategy: 'pre-mermaid',
+        },
+      ],
+      [
+        // rehype-mermaid가 mermaid 블록을 먼저 <pre class="mermaid">로 변환한 뒤
+        // shiki가 남은 코드 블록(<pre><code class="language-*">)만 하이라이팅한다.
+        rehypeShiki,
+        {
+          themes: {
+            light: 'github-light',
+            dark: 'github-dark',
+          },
+          defaultColor: false, // CSS 변수로 light/dark 테마 전환
+          langs: [
+            'c', 'cpp', 'python', 'javascript', 'typescript',
+            'sql', 'bash', 'shell', 'java', 'json', 'yaml',
+            'html', 'css', 'xml', 'plaintext',
+          ],
         },
       ],
     ],
