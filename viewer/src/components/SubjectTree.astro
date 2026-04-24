@@ -1,0 +1,89 @@
+---
+import { getCollection } from 'astro:content';
+import { buildTree, type DocEntry } from '~/lib/tree-builder';
+import { toUrlPath } from '~/lib/path-mapping';
+
+interface Props { currentSlug?: string }
+const { currentSlug } = Astro.props;
+
+const all = await getCollection('docs');
+const entries: DocEntry[] = all
+  .filter((e) => e.data.subject === '정처산기'
+    && e.data.track === '필기'
+    && e.data.status === 'generated'
+    && !!e.data.slug)
+  .map((e) => ({
+    subject: e.data.subject,
+    track: e.data.track,
+    과목: e.data.과목,
+    과목번호: e.data.과목번호,
+    대영역: e.data.대영역,
+    대영역번호: e.data.대영역번호,
+    중영역: e.data.중영역,
+    중영역번호: e.data.중영역번호,
+    세세번호: e.data.세세번호,
+    slug: e.data.slug!,
+    title: e.data.title,
+  }));
+const tree = buildTree(entries);
+
+// Pre-build URL map for topic slugs (subject/track are constant in MVP)
+function urlForTopic(subj: string, trk: string, slug: string): string {
+  return '/' + toUrlPath(subj, trk, slug);
+}
+---
+<nav class="tree" aria-label="전체 주제 트리">
+  {tree.map((subj) => (
+    <details open class="tree__subject">
+      <summary>{subj.label}</summary>
+      {subj.children?.map((trk) => (
+        <details open class="tree__track">
+          <summary>{trk.label}</summary>
+          {trk.children?.map((gwa) => (
+            <details class="tree__gwa">
+              <summary>{gwa.label}</summary>
+              {gwa.children?.map((dae) => (
+                <details class="tree__dae">
+                  <summary>{dae.label}</summary>
+                  {dae.children?.map((jung) => (
+                    <details class="tree__jung">
+                      <summary>{jung.label}</summary>
+                      <ul>
+                        {jung.children?.map((topic) => (
+                          <li class={topic.slug === currentSlug ? 'is-current' : ''}>
+                            <a href={urlForTopic(subj.label, trk.label, topic.slug!)}>
+                              {topic.label}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </details>
+                  ))}
+                </details>
+              ))}
+            </details>
+          ))}
+        </details>
+      ))}
+    </details>
+  ))}
+</nav>
+
+<style>
+  .tree { font-size: 13px; padding: var(--space-2); }
+  .tree details { margin: 2px 0; }
+  .tree summary { cursor: pointer; padding: 2px 4px; list-style: none; }
+  .tree summary::-webkit-details-marker { display: none; }
+  .tree summary::before { content: '▸ '; display: inline-block; transition: transform 0.1s; }
+  .tree details[open] > summary::before { content: '▾ '; }
+  .tree .tree__subject > summary { font-weight: 700; }
+  .tree .tree__track > summary { font-weight: 600; padding-left: 8px; }
+  .tree .tree__gwa > summary { padding-left: 16px; }
+  .tree .tree__dae > summary { padding-left: 24px; }
+  .tree .tree__jung > summary { padding-left: 32px; color: var(--color-fg-muted); }
+  .tree ul { list-style: none; padding-left: 48px; margin: 2px 0; }
+  .tree li { padding: 2px 0; }
+  .tree li a { color: var(--color-fg); text-decoration: none; display: inline-block; padding: 2px 6px; border-radius: var(--radius-sm); }
+  .tree li a:hover { background: var(--color-accent-bg); }
+  .tree li.is-current a { background: var(--color-accent-bg); border-left: 2px solid var(--color-accent); font-weight: 600; }
+</style>
