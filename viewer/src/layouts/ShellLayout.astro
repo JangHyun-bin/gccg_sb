@@ -3,6 +3,7 @@ import '~/styles/global.css';
 import '~/styles/reader.css';
 import '~/styles/mermaid-theme.css';
 import MermaidRenderer from '~/components/islands/MermaidRenderer.svelte';
+import UpdateToast from '~/components/islands/UpdateToast.svelte';
 
 interface Props {
   title: string;
@@ -54,6 +55,7 @@ const { title, description } = Astro.props;
       </nav>
     </div>
     <MermaidRenderer client:load />
+    <UpdateToast client:idle />
     <style>
       .shell {
         display: grid;
