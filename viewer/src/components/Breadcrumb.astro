@@ -8,15 +8,33 @@ interface Props {
   대영역번호?: number;
   중영역?: string;
   중영역번호?: number;
+  세부명?: string;
+  세부번호?: number;
+  세세명?: string;
+  세세번호?: number;
+  title?: string;
 }
 const p = Astro.props;
-const parts = [
-  p.subject,
-  p.track,
-  p.과목번호 && p.과목 ? `${p.과목번호}. ${p.과목}` : null,
-  p.대영역번호 && p.대영역 ? `${p.대영역번호}. ${p.대영역}` : null,
-  p.중영역번호 && p.중영역 ? `${p.중영역번호}. ${p.중영역}` : null,
-].filter(Boolean);
+
+// 정처기 4단: 필기 track
+const is정처기4단 = p.subject === '정처기' && p.track === '필기';
+
+const parts = is정처기4단
+  ? [
+      p.subject,
+      p.track,
+      p.대영역번호 && p.대영역 ? `${p.대영역번호}. ${p.대영역}` : null,
+      p.중영역번호 && p.중영역 ? `${p.중영역번호}. ${p.중영역}` : null,
+      p.세부번호 && p.세부명 ? `${p.세부번호}. ${p.세부명}` : null,
+      p.세세번호 && p.세세명 ? `${p.세세번호}. ${p.세세명}` : p.세세번호 ? p.title : null,
+    ].filter(Boolean)
+  : [
+      p.subject,
+      p.track,
+      p.과목번호 && p.과목 ? `${p.과목번호}. ${p.과목}` : null,
+      p.대영역번호 && p.대영역 ? `${p.대영역번호}. ${p.대영역}` : null,
+      p.중영역번호 && p.중영역 ? `${p.중영역번호}. ${p.중영역}` : null,
+    ].filter(Boolean);
 ---
 <small class="bc">
   {parts.join(' · ')}
