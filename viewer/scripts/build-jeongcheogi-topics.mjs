@@ -36,9 +36,9 @@ for (const [subj, majors] of Object.entries(tree)) {
         topics.push({
           slug,
           대영역번호: subjNum,
-          대영역명: subj,
+          대영역: subj,
           중영역번호: majIdx,
-          중영역명: maj,
+          중영역: maj,
           세부번호: minIdx,
           세부명: min,
           세세번호: subIdx,
