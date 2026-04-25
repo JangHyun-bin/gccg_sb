@@ -9,6 +9,7 @@ work/*
 !work/sources_library.yaml
 !work/silgi_topics.yaml
 !work/jeongcheogi_topics.yaml
+!work/jeongcheogi_cross_link_map.yaml
 .env
 .ruff_cache/
 .pytest_cache/
