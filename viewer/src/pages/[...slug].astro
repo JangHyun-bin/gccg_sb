@@ -18,13 +18,14 @@ import PageActionBar from '~/components/PageActionBar.astro';
 
 export async function getStaticPaths() {
   const all: CollectionEntry<'docs'>[] = await getCollection('docs');
-  // MVP scope: 정처산기 필기 generated topics only.
-  // 독학사 (Spec C) and 정처산기 실기 (Spec D) routed in future phases.
+  // MVP scope: 정처산기 필기 + 실기, 정처기 필기 generated topics only.
+  // 독학사 (Spec C) and other tracks routed in future phases.
   return all
-    .filter((e) => e.data.subject === '정처산기'
-      && (e.data.track === '필기' || e.data.track === '실기')
-      && e.data.status === 'generated'
-      && !!e.data.slug)
+    .filter((e) =>
+      (e.data.subject === '정처산기' && (e.data.track === '필기' || e.data.track === '실기')) ||
+      (e.data.subject === '정처기' && e.data.track === '필기')
+    )
+    .filter((e) => e.data.status === 'generated' && !!e.data.slug)
     .map((entry) => ({
       params: {
         slug: toUrlPath(entry.data.subject, entry.data.track, entry.data.slug!),

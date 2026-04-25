@@ -36,9 +36,11 @@ for await (const file of walk(DOCS)) {
   const { data, content } = matter(raw);
   if (!data.slug || !data.title) continue;
   if (data.status && data.status !== 'generated') continue;
-  // MVP scope: 정처산기 필기 + 실기 (Phase 1.3~)
-  if (data.subject !== '정처산기') continue;
-  if (data.track !== '필기' && data.track !== '실기') continue;
+  // MVP scope: 정처산기 필기 + 실기, 정처기 필기 (Phase 1.3~)
+  const inMvpScope =
+    (data.subject === '정처산기' && (data.track === '필기' || data.track === '실기')) ||
+    (data.subject === '정처기' && data.track === '필기');
+  if (!inMvpScope) continue;
   docs.push({
     slug: data.slug,
     title: data.title,
