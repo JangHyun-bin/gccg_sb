@@ -167,3 +167,69 @@ gfg_tcp_ip:
 
 tta_template:
   type: tta
+
+# === Spec E (정처기 필기) 추가 자료 — 2026-04-25 ===
+
+kisa_secure_coding_java:
+  title: "Java 시큐어코딩 가이드"
+  url: "https://www.kisa.or.kr/2060205/form?postSeq=66"
+  license: "공공누리 4유형 OK"
+  type: "표준"
+  applicable_subjects: ["정처기:5"]
+  notes: "5과목 보안 영역 핵심 자료, 코드 예시 인용 OK"
+
+kisa_software_security_guide_2024:
+  title: "소프트웨어 개발보안 가이드 2024"
+  url: "https://www.kisa.or.kr/2060205/form?postSeq=67"
+  license: "공공누리 4유형"
+  type: "가이드"
+  applicable_subjects: ["정처기:5"]
+  notes: "Secure SDLC, 입력 검증, 에러 처리, 세션 통제 — 5과목 50%+ cover"
+
+owasp_top10_2023:
+  title: "OWASP Top 10 (2023)"
+  url: "https://owasp.org/Top10/"
+  license: "CC BY 4.0"
+  type: "표준"
+  applicable_subjects: ["정처기:5", "정처기:1"]
+  notes: "보안 취약성 식별 (SQL Injection, XSS, CSRF 등)"
+
+tta_ipv6_guide:
+  title: "TTA IPv6 활용 표준 가이드"
+  url: "https://www.tta.or.kr/data/standard.jsp"
+  license: "공공누리 4유형"
+  type: "표준"
+  applicable_subjects: ["정처기:4"]
+  notes: "프로그래밍언어활용 네트워크 영역"
+
+nia_bigdata_guide:
+  title: "한국정보화진흥원 빅데이터 가이드"
+  url: "https://www.nia.or.kr"
+  license: "공공누리 4유형"
+  type: "가이드"
+  applicable_subjects: ["정처기:5"]
+  notes: "신기술 트렌드 (빅데이터·블록체인·AI) 영역 보강"
+
+iso_iec_25010:
+  title: "ISO/IEC 25010 소프트웨어 품질 모델"
+  url: "https://iso25000.com/index.php/en/iso-25000-standards/iso-25010"
+  license: "표준 인용 OK (출처 표기)"
+  type: "표준"
+  applicable_subjects: ["정처기:2"]
+  notes: "품질 특성 (기능적합성, 신뢰성, 사용성, 효율성 등)"
+
+iso_iec_27001:
+  title: "ISO/IEC 27001 정보보호 관리"
+  url: "https://www.iso.org/isoiec-27001-information-security.html"
+  license: "표준 인용 OK"
+  type: "표준"
+  applicable_subjects: ["정처기:5"]
+  notes: "ISMS 인증 체계, 5과목 시스템 보안 영역"
+
+kosa_data_standard:
+  title: "한국 데이터 표준 (KOSA)"
+  url: "https://www.kosa.or.kr"
+  license: "공공누리 4유형"
+  type: "표준"
+  applicable_subjects: ["정처기:3"]
+  notes: "데이터베이스구축 표준화 영역"
