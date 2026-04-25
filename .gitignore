@@ -8,6 +8,7 @@ work/*
 !work/sources_catalog.yaml
 !work/sources_library.yaml
 !work/silgi_topics.yaml
+!work/jeongcheogi_topics.yaml
 .env
 .ruff_cache/
 .pytest_cache/
