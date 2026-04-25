@@ -1,5 +1,6 @@
 export const SUBJECT_MAP = {
   '정처산기': 'jeongcheosangi',
+  '정처기': 'jeongcheogi',
   '독학사': 'dokhaksa',
 } as const;
 
@@ -23,6 +24,7 @@ type TrackEn = (typeof TRACK_MAP)[TrackKo];
 // Reverse map — use canonical (shortest) Korean for each URL key
 const SUBJECT_REV: Record<SubjectEn, SubjectKo> = {
   jeongcheosangi: '정처산기',
+  jeongcheogi: '정처기',
   dokhaksa: '독학사',
 };
 
