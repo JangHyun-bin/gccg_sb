@@ -8,6 +8,7 @@
     "build": "node scripts/link-docs.mjs && tsx scripts/check-links.mjs && astro build && tsx scripts/build-search-index.mjs",
     "preview": "astro preview",
     "check": "astro sync && astro check && tsc --noEmit",
+    "check:jeongcheogi": "node scripts/check-jeongcheogi-sections.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "verify": "astro sync && pnpm check && pnpm test && pnpm build"
