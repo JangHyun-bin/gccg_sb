@@ -8,8 +8,9 @@ interface Props {
   track: string;
   related: string[];
   relatedPilgi?: string[];
+  relatedJeongcheosangi?: string[];
 }
-const { related, relatedPilgi = [] } = Astro.props;
+const { related, relatedPilgi = [], relatedJeongcheosangi = [] } = Astro.props;
 
 const all: CollectionEntry<'docs'>[] = await getCollection('docs');
 
@@ -27,6 +28,7 @@ function resolveSlug(raw: string): { slug: string; title: string; subject: strin
 
 const relatedItems = related.map(resolveSlug).filter((x): x is NonNullable<typeof x> => x !== null);
 const pilgiItems = relatedPilgi.map(resolveSlug).filter((x): x is NonNullable<typeof x> => x !== null);
+const sangiItems = relatedJeongcheosangi.map(resolveSlug).filter((x): x is NonNullable<typeof x> => x !== null);
 
 function urlOf(i: { subject: string; track: string; slug: string }): string {
   try {
@@ -36,6 +38,17 @@ function urlOf(i: { subject: string; track: string; slug: string }): string {
   }
 }
 ---
+{sangiItems.length > 0 && (
+  <aside class="rl rl--sangi">
+    <strong><BookOpen size={14} strokeWidth={2} /> 관련 정처산기 토픽</strong>
+    <ul>
+      {sangiItems.map((i) => (
+        <li><a href={urlOf(i)}>{i.title}</a></li>
+      ))}
+    </ul>
+  </aside>
+)}
+
 {pilgiItems.length > 0 && (
   <aside class="rl rl--pilgi">
     <strong><BookOpen size={14} strokeWidth={2} /> 관련 필기 개념</strong>
@@ -68,6 +81,10 @@ function urlOf(i: { subject: string; track: string; slug: string }): string {
     border: 1px solid var(--color-border);
   }
   .rl--pilgi {
+    border-color: var(--color-accent);
+    background: var(--color-accent-bg);
+  }
+  .rl--sangi {
     border-color: var(--color-accent);
     background: var(--color-accent-bg);
   }
