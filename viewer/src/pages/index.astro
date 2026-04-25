@@ -10,7 +10,7 @@ import ThemeToggle from '~/components/islands/ThemeToggle.svelte';
 import SearchModal from '~/components/islands/SearchModal.svelte';
 import RecentCards from '~/components/islands/RecentCards.svelte';
 import { Bookmark, Search } from '@lucide/svelte';
-import { buildTree, type DocEntry } from '~/lib/tree-builder';
+import { buildSubjectTree } from '~/lib/tree-builder';
 import { toUrlPath } from '~/lib/path-mapping';
 
 const all = (await getCollection('docs')) as CollectionEntry<'docs'>[];
@@ -50,21 +50,25 @@ for (const e of generated) {
   }
 }
 
-// tree + url map (모바일용 인라인 트리 렌더 대체)
-const treeEntries: DocEntry[] = generated.map((e) => ({
-  subject: e.data.subject,
-  track: e.data.track,
-  과목: e.data.과목,
-  과목번호: e.data.과목번호,
-  대영역: e.data.대영역,
-  대영역번호: e.data.대영역번호,
-  중영역: e.data.중영역,
-  중영역번호: e.data.중영역번호,
-  세세번호: e.data.세세번호,
-  slug: e.data.slug!,
-  title: e.data.title,
-}));
-const tree = buildTree(treeEntries);
+// tree + url map (홈 인라인 트리)
+const tree = buildSubjectTree(
+  generated.map((e) => ({
+    slug: e.data.slug!,
+    data: {
+      subject: e.data.subject,
+      track: e.data.track,
+      대영역번호: e.data.대영역번호,
+      대영역: e.data.대영역,
+      중영역번호: e.data.중영역번호,
+      중영역: e.data.중영역,
+      세부번호: e.data.세부번호,
+      세부명: e.data.세부명,
+      세세번호: e.data.세세번호,
+      세세명: e.data.세세명,
+      title: e.data.title,
+    },
+  })),
+);
 
 const titleMap: Record<string, string> = {};
 const urlMap: Record<string, string> = {};
@@ -131,26 +135,36 @@ const subjectUrlFor = (gwaNo: number) => {
     <nav class="home__tree" aria-label="전체 주제 트리">
       {tree.map((subj) => (
         <details open>
-          <summary><strong>{subj.label}</strong></summary>
-          {subj.children?.map((trk) => (
+          <summary><strong>{subj.subject}</strong></summary>
+          {subj.tracks.map((trk) => (
             <details open>
-              <summary>{trk.label}</summary>
-              {trk.children?.map((gwa) => (
+              <summary>{trk.track}</summary>
+              {trk.대영역.map((dae) => (
                 <details>
-                  <summary>{gwa.label}</summary>
-                  {gwa.children?.map((dae) => (
+                  <summary>{dae.name}</summary>
+                  {dae.중영역.map((jung) => (
                     <details>
-                      <summary>{dae.label}</summary>
-                      {dae.children?.map((jung) => (
-                        <details>
-                          <summary>{jung.label}</summary>
-                          <ul>
-                            {jung.children?.map((topic) => (
-                              <li><a href={urlMap[topic.slug!] ?? '#'}>{topic.label}</a></li>
-                            ))}
-                          </ul>
-                        </details>
-                      ))}
+                      <summary>{jung.name}</summary>
+                      {jung.세부 && jung.세부.length > 0 ? (
+                        /* 정처기 4단 — 세부 layer */
+                        jung.세부.map((seBu) => (
+                          <details>
+                            <summary>{seBu.name}</summary>
+                            <ul>
+                              {seBu.topics.map((tp) => (
+                                <li><a href={urlMap[tp.slug] ?? '#'}>{tp.name}</a></li>
+                              ))}
+                            </ul>
+                          </details>
+                        ))
+                      ) : (
+                        /* 정처산기 3단 */
+                        <ul>
+                          {(jung.topics ?? []).map((tp) => (
+                            <li><a href={urlMap[tp.slug] ?? '#'}>{tp.name}</a></li>
+                          ))}
+                        </ul>
+                      )}
                     </details>
                   ))}
                 </details>
