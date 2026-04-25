@@ -1,8 +1,8 @@
 <script lang="ts">
-  import type { TreeNode } from '~/lib/tree-builder';
+  import type { SubjectNode } from '~/lib/tree-builder';
 
   interface Props {
-    tree: TreeNode[];
+    tree: SubjectNode[];
     urlMap: Record<string, string>;
   }
   let { tree = [], urlMap = {} }: Props = $props();
@@ -34,23 +34,6 @@
   });
 </script>
 
-{#snippet renderNode(node: TreeNode, depth: number)}
-  {#if node.slug}
-    <li class="drawer__leaf" style="padding-left: {depth * 12}px">
-      <a href={urlMap[node.slug] ?? '#'}>{node.label}</a>
-    </li>
-  {:else}
-    <li class="drawer__branch drawer__branch--d{Math.min(depth, 4)}" style="padding-left: {depth * 12}px">
-      <span>{node.label}</span>
-    </li>
-    {#if node.children}
-      {#each node.children as child}
-        {@render renderNode(child, depth + 1)}
-      {/each}
-    {/if}
-  {/if}
-{/snippet}
-
 <button class="drawer__trigger" onclick={toggle} aria-label="메뉴" aria-expanded={open}>☰</button>
 
 {#if open}
@@ -63,8 +46,43 @@
       <button onclick={close} aria-label="닫기">✕</button>
     </div>
     <ul class="drawer__tree">
-      {#each tree as root}
-        {@render renderNode(root, 0)}
+      {#each tree as subj}
+        <li class="drawer__branch drawer__branch--d0">
+          <span>{subj.subject}</span>
+        </li>
+        {#each subj.tracks as trk}
+          <li class="drawer__branch drawer__branch--d1" style="padding-left: 12px">
+            <span>{trk.track}</span>
+          </li>
+          {#each trk.대영역 as dae}
+            <li class="drawer__branch drawer__branch--d2" style="padding-left: 24px">
+              <span>{dae.name}</span>
+            </li>
+            {#each dae.중영역 as jung}
+              <li class="drawer__branch drawer__branch--d3" style="padding-left: 36px">
+                <span>{jung.name}</span>
+              </li>
+              {#if jung.세부 && jung.세부.length > 0}
+                {#each jung.세부 as seBu}
+                  <li class="drawer__branch drawer__branch--d4" style="padding-left: 48px">
+                    <span>{seBu.name}</span>
+                  </li>
+                  {#each seBu.topics as tp}
+                    <li class="drawer__leaf" style="padding-left: 60px">
+                      <a href={urlMap[tp.slug] ?? '#'}>{tp.name}</a>
+                    </li>
+                  {/each}
+                {/each}
+              {:else}
+                {#each (jung.topics ?? []) as tp}
+                  <li class="drawer__leaf" style="padding-left: 48px">
+                    <a href={urlMap[tp.slug] ?? '#'}>{tp.name}</a>
+                  </li>
+                {/each}
+              {/if}
+            {/each}
+          {/each}
+        {/each}
       {/each}
     </ul>
   </aside>
@@ -125,8 +143,8 @@
   .drawer__tree li { padding: 2px 0; }
   .drawer__branch--d0 span { font-weight: 700; }
   .drawer__branch--d1 span { font-weight: 600; }
-  .drawer__branch--d2,
-  .drawer__branch--d3,
+  .drawer__branch--d2 span,
+  .drawer__branch--d3 span,
   .drawer__branch--d4 span { color: var(--color-fg-muted); }
   .drawer__leaf a {
     color: var(--color-accent);
