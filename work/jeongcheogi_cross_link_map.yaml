@@ -1,0 +1,941 @@
+1_1_1_1_플랫폼_기능_분석:
+  related_jeongcheosangi: []
+  overlap_estimate: none
+1_1_1_2_플랫폼_성능_특성_분석:
+  related_jeongcheosangi:
+    - 3_4_1_쿼리_성능_측정_도구
+  overlap_estimate: partial
+1_1_1_3_운영체제_분석:
+  related_jeongcheosangi:
+    - 1_1_1_운영체제_개념
+    - 1_1_2_운영체제_종류_및_특징
+    - 1_1_3_운영체제_기본명령어
+  overlap_estimate: partial
+1_1_1_4_네트워크_분석:
+  related_jeongcheosangi: []
+  overlap_estimate: none
+1_1_1_5_DBMS_분석:
+  related_jeongcheosangi: []
+  overlap_estimate: none
+1_1_1_6_비즈니스융합분석:
+  related_jeongcheosangi: []
+  overlap_estimate: none
+1_1_2_1_요구분석기법:
+  related_jeongcheosangi: []
+  overlap_estimate: none
+1_1_2_2_UML:
+  related_jeongcheosangi: []
+  overlap_estimate: none
+1_1_2_3_애자일_Agile:
+  related_jeongcheosangi: []
+  overlap_estimate: none
+1_1_3_1_모델링_기법:
+  related_jeongcheosangi:
+    - 2_1_1_설계_모델링_개념
+    - 3_2_2_UI_테스트_기법
+    - 3_3_1_소스코드_검증_기법
+  overlap_estimate: partial
+1_1_3_2_분석자동화_도구:
+  related_jeongcheosangi:
+    - 1_3_4_소프트웨어_버전관리_도구_설치
+    - 3_1_1_통합개발환경_IDE_도구_활용
+    - 3_3_4_애플리케이션_배포_도구
+  overlap_estimate: partial
+1_1_3_3_요구사항_관리_도구:
+  related_jeongcheosangi:
+    - 1_3_4_소프트웨어_버전관리_도구_설치
+    - 3_1_1_통합개발환경_IDE_도구_활용
+    - 3_1_5_애플리케이션_결함_관리
+  overlap_estimate: partial
+1_2_1_1_UI_표준:
+  related_jeongcheosangi:
+    - 3_2_1_UI_UX_개념
+    - 3_2_2_UI_테스트_기법
+    - 2_3_1_UI_프레임워크
+  overlap_estimate: partial
+1_2_1_2_UI_지침:
+  related_jeongcheosangi:
+    - 3_2_1_UI_UX_개념
+    - 3_2_2_UI_테스트_기법
+    - 2_3_1_UI_프레임워크
+  overlap_estimate: partial
+1_2_1_3_스토리보드:
+  related_jeongcheosangi:
+    - 3_2_1_UI_UX_개념
+    - 3_2_2_UI_테스트_기법
+    - 2_3_1_UI_프레임워크
+  overlap_estimate: partial
+1_2_2_1_감성공학:
+  related_jeongcheosangi:
+    - 2_1_1_설계_모델링_개념
+    - 3_2_1_UI_UX_개념
+    - 3_2_2_UI_테스트_기법
+  overlap_estimate: partial
+1_2_2_2_UI_설계_도구:
+  related_jeongcheosangi:
+    - 1_3_4_소프트웨어_버전관리_도구_설치
+    - 2_1_1_설계_모델링_개념
+    - 3_1_1_통합개발환경_IDE_도구_활용
+  overlap_estimate: partial
+1_3_1_1_설계_모델링:
+  related_jeongcheosangi:
+    - 2_1_1_설계_모델링_개념
+    - 1_2_2_E-R_모델링_이해
+  overlap_estimate: full
+1_3_1_2_소프트웨어_아키텍처:
+  related_jeongcheosangi:
+    - 2_1_2_소프트웨어_아키텍처_개념
+    - 1_3_4_소프트웨어_버전관리_도구_설치
+    - 2_1_1_설계_모델링_개념
+  overlap_estimate: full
+1_3_1_3_재사용:
+  related_jeongcheosangi:
+    - 2_1_1_설계_모델링_개념
+    - 2_2_1_재사용
+  overlap_estimate: partial
+1_3_1_4_모듈화:
+  related_jeongcheosangi:
+    - 2_1_1_설계_모델링_개념
+    - 2_2_2_모듈화_기법
+  overlap_estimate: partial
+1_3_1_5_결합도:
+  related_jeongcheosangi:
+    - 2_1_1_설계_모델링_개념
+    - 2_2_3_결합도
+  overlap_estimate: partial
+1_3_1_6_응집도:
+  related_jeongcheosangi:
+    - 2_1_1_설계_모델링_개념
+    - 2_2_4_응집도
+  overlap_estimate: partial
+1_3_2_1_객체지향_OOP:
+  related_jeongcheosangi:
+    - 2_2_1_객체지향_OOP_이해
+    - 2_1_1_설계_모델링_개념
+    - 1_2_2_객체지향_프로그래밍_언어
+  overlap_estimate: full
+1_3_2_2_디자인패턴:
+  related_jeongcheosangi:
+    - 2_1_1_설계_모델링_개념
+    - 2_2_1_객체지향_OOP_이해
+    - 2_2_2_디자인패턴_개념
+  overlap_estimate: partial
+1_4_1_1_내외부_인터페이스_요구사항:
+  related_jeongcheosangi:
+    - 2_4_3_인터페이스_이해
+  overlap_estimate: partial
+1_4_1_2_요구공학:
+  related_jeongcheosangi:
+    - 2_4_3_인터페이스_이해
+  overlap_estimate: partial
+1_4_2_1_시스템_아키텍처:
+  related_jeongcheosangi:
+    - 2_1_2_소프트웨어_아키텍처_개념
+    - 2_4_3_인터페이스_이해
+  overlap_estimate: partial
+1_4_2_2_인터페이스_시스템:
+  related_jeongcheosangi:
+    - 2_4_3_인터페이스_이해
+  overlap_estimate: partial
+1_4_3_1_내외부_송수신:
+  related_jeongcheosangi:
+    - 2_1_1_설계_모델링_개념
+    - 2_4_3_인터페이스_이해
+  overlap_estimate: partial
+1_4_3_2_데이터_명세화:
+  related_jeongcheosangi:
+    - 2_1_1_설계_모델링_개념
+    - 1_1_1_데이터_타입
+    - 1_3_1_데이터_입출력
+  overlap_estimate: partial
+1_4_3_3_오류_처리방안_명세화:
+  related_jeongcheosangi:
+    - 2_1_1_설계_모델링_개념
+    - 2_4_3_인터페이스_이해
+  overlap_estimate: partial
+1_4_3_4_인터페이스_설계:
+  related_jeongcheosangi:
+    - 2_1_1_설계_모델링_개념
+    - 2_4_3_인터페이스_이해
+  overlap_estimate: partial
+1_4_3_5_미들웨어_솔루션:
+  related_jeongcheosangi:
+    - 2_1_1_설계_모델링_개념
+    - 2_4_3_인터페이스_이해
+  overlap_estimate: partial
+2_1_1_1_스택:
+  related_jeongcheosangi: []
+  overlap_estimate: none
+2_1_1_2_큐:
+  related_jeongcheosangi: []
+  overlap_estimate: none
+2_1_1_3_리스트_등:
+  related_jeongcheosangi: []
+  overlap_estimate: none
+2_1_2_1_프로시저:
+  related_jeongcheosangi:
+    - 1_1_1_데이터_타입
+    - 1_3_1_데이터_입출력
+    - 1_1_3_데이터_무결성
+  overlap_estimate: partial
+2_1_2_2_프로그램_디버깅:
+  related_jeongcheosangi:
+    - 3_1_2_프로그램_디버깅
+    - 1_1_1_데이터_타입
+    - 1_3_1_데이터_입출력
+  overlap_estimate: full
+2_1_2_3_단위테스트_도구:
+  related_jeongcheosangi:
+    - 1_3_4_소프트웨어_버전관리_도구_설치
+    - 3_1_1_통합개발환경_IDE_도구_활용
+    - 3_1_3_단위테스트
+  overlap_estimate: partial
+2_1_3_1_쿼리_Query_성능_측정:
+  related_jeongcheosangi:
+    - 3_4_1_쿼리_성능_측정_도구
+    - 1_1_1_데이터_타입
+    - 1_3_1_데이터_입출력
+  overlap_estimate: full
+2_1_3_2_소스코드_인스펙션:
+  related_jeongcheosangi:
+    - 3_3_1_소스코드_검증_기법
+    - 1_1_1_데이터_타입
+    - 1_3_1_데이터_입출력
+  overlap_estimate: partial
+2_2_1_1_단위모듈_구현:
+  related_jeongcheosangi: []
+  overlap_estimate: none
+2_2_1_2_단위모듈_테스트:
+  related_jeongcheosangi:
+    - 3_2_2_UI_테스트_기법
+  overlap_estimate: partial
+2_2_2_1_IDE_도구:
+  related_jeongcheosangi:
+    - 3_1_1_통합개발환경_IDE_도구_활용
+    - 1_3_4_소프트웨어_버전관리_도구_설치
+    - 3_1_5_애플리케이션_결함_관리
+  overlap_estimate: full
+2_2_2_2_협업도구:
+  related_jeongcheosangi:
+    - 3_1_5_애플리케이션_결함_관리
+    - 3_3_2_형상관리
+  overlap_estimate: partial
+2_2_2_3_형상관리_도구:
+  related_jeongcheosangi:
+    - 1_3_4_소프트웨어_버전관리_도구_설치
+    - 3_1_1_통합개발환경_IDE_도구_활용
+    - 3_1_5_애플리케이션_결함_관리
+  overlap_estimate: partial
+2_3_1_1_애플리케이션_패키징:
+  related_jeongcheosangi:
+    - 3_1_5_애플리케이션_결함_관리
+    - 3_3_3_애플리케이션_빌드
+    - 3_3_4_애플리케이션_배포_도구
+  overlap_estimate: partial
+2_3_1_2_애플리케이션_배포_도구:
+  related_jeongcheosangi:
+    - 3_3_4_애플리케이션_배포_도구
+    - 1_3_4_소프트웨어_버전관리_도구_설치
+    - 3_1_1_통합개발환경_IDE_도구_활용
+  overlap_estimate: full
+2_3_1_3_애플리케이션_모니터링_도구:
+  related_jeongcheosangi:
+    - 3_3_4_애플리케이션_배포_도구
+    - 1_3_4_소프트웨어_버전관리_도구_설치
+    - 3_1_1_통합개발환경_IDE_도구_활용
+  overlap_estimate: full
+2_3_1_4_DRM:
+  related_jeongcheosangi: []
+  overlap_estimate: none
+2_3_2_1_제품소프트웨어_매뉴얼_작성:
+  related_jeongcheosangi: []
+  overlap_estimate: none
+2_3_2_2_국제_표준_제품_품질_특성:
+  related_jeongcheosangi: []
+  overlap_estimate: none
+2_3_3_1_소프트웨어_버전관리_도구:
+  related_jeongcheosangi:
+    - 1_3_4_소프트웨어_버전관리_도구_설치
+    - 2_1_2_소프트웨어_아키텍처_개념
+    - 3_1_1_통합개발환경_IDE_도구_활용
+  overlap_estimate: full
+2_3_3_2_빌드_자동화_도구:
+  related_jeongcheosangi:
+    - 1_3_4_소프트웨어_버전관리_도구_설치
+    - 3_1_1_통합개발환경_IDE_도구_활용
+    - 3_3_3_애플리케이션_빌드
+  overlap_estimate: full
+2_4_1_1_테스트_케이스:
+  related_jeongcheosangi:
+    - 2_1_1_설계_모델링_개념
+    - 3_1_5_애플리케이션_결함_관리
+    - 3_2_2_UI_테스트_기법
+  overlap_estimate: partial
+2_4_1_2_테스트_레벨:
+  related_jeongcheosangi:
+    - 2_1_1_설계_모델링_개념
+    - 3_1_5_애플리케이션_결함_관리
+    - 3_2_2_UI_테스트_기법
+  overlap_estimate: partial
+2_4_1_3_테스트_시나리오:
+  related_jeongcheosangi:
+    - 2_1_1_설계_모델링_개념
+    - 3_1_5_애플리케이션_결함_관리
+    - 3_2_2_UI_테스트_기법
+  overlap_estimate: partial
+2_4_1_4_테스트_지식_체계:
+  related_jeongcheosangi:
+    - 1_2_5_IP_주소_체계
+    - 2_1_1_설계_모델링_개념
+    - 3_1_5_애플리케이션_결함_관리
+  overlap_estimate: partial
+2_4_2_1_결함관리_도구:
+  related_jeongcheosangi:
+    - 3_3_4_애플리케이션_배포_도구
+    - 1_3_4_소프트웨어_버전관리_도구_설치
+    - 3_1_1_통합개발환경_IDE_도구_활용
+  overlap_estimate: full
+2_4_2_2_테스트_자동화_도구:
+  related_jeongcheosangi:
+    - 3_3_4_애플리케이션_배포_도구
+    - 1_3_4_소프트웨어_버전관리_도구_설치
+    - 3_1_1_통합개발환경_IDE_도구_활용
+  overlap_estimate: full
+2_4_2_3_통합_테스트:
+  related_jeongcheosangi:
+    - 3_1_5_애플리케이션_결함_관리
+    - 3_2_2_UI_테스트_기법
+    - 3_3_3_애플리케이션_빌드
+  overlap_estimate: partial
+2_4_3_1_알고리즘:
+  related_jeongcheosangi:
+    - 3_1_5_애플리케이션_결함_관리
+    - 3_3_3_애플리케이션_빌드
+    - 3_3_4_애플리케이션_배포_도구
+  overlap_estimate: partial
+2_4_3_2_소스코드_품질분석_도구:
+  related_jeongcheosangi:
+    - 3_3_4_애플리케이션_배포_도구
+    - 3_4_1_쿼리_성능_측정_도구
+    - 1_3_4_소프트웨어_버전관리_도구_설치
+  overlap_estimate: full
+2_4_3_3_코드_최적화:
+  related_jeongcheosangi:
+    - 3_1_5_애플리케이션_결함_관리
+    - 3_3_3_애플리케이션_빌드
+    - 3_3_4_애플리케이션_배포_도구
+  overlap_estimate: partial
+2_5_1_1_인터페이스_기능_확인:
+  related_jeongcheosangi:
+    - 2_1_1_설계_모델링_개념
+    - 2_4_3_인터페이스_이해
+  overlap_estimate: partial
+2_5_1_2_데이터_표준_확인:
+  related_jeongcheosangi:
+    - 2_1_1_설계_모델링_개념
+    - 1_1_1_데이터_타입
+    - 1_3_1_데이터_입출력
+  overlap_estimate: partial
+2_5_2_1_인터페이스_보안:
+  related_jeongcheosangi:
+    - 2_4_1_보안_취약성_개념
+    - 2_4_3_인터페이스_이해
+  overlap_estimate: partial
+2_5_2_2_소프트웨어_연계_테스트:
+  related_jeongcheosangi:
+    - 1_3_4_소프트웨어_버전관리_도구_설치
+    - 2_1_2_소프트웨어_아키텍처_개념
+    - 3_2_2_UI_테스트_기법
+  overlap_estimate: partial
+2_5_3_1_설계_산출물:
+  related_jeongcheosangi:
+    - 2_1_1_설계_모델링_개념
+    - 3_3_1_소스코드_검증_기법
+    - 2_4_3_인터페이스_이해
+  overlap_estimate: partial
+2_5_3_2_인터페이스_명세서:
+  related_jeongcheosangi:
+    - 3_3_1_소스코드_검증_기법
+    - 2_4_3_인터페이스_이해
+  overlap_estimate: partial
+3_1_1_1_트리거:
+  related_jeongcheosangi: []
+  overlap_estimate: none
+3_1_1_2_이벤트:
+  related_jeongcheosangi: []
+  overlap_estimate: none
+3_1_1_3_사용자_정의_함수:
+  related_jeongcheosangi: []
+  overlap_estimate: none
+3_1_1_4_SQL_문법:
+  related_jeongcheosangi: []
+  overlap_estimate: none
+3_1_2_1_DML:
+  related_jeongcheosangi:
+    - 2_1_2_DML_Data_Manipulation_Language
+  overlap_estimate: partial
+3_1_2_2_DCL:
+  related_jeongcheosangi:
+    - 2_1_3_DCL_Data_Control_Language
+  overlap_estimate: partial
+3_1_2_3_윈도우_함수:
+  related_jeongcheosangi: []
+  overlap_estimate: none
+3_1_2_4_그룹_함수:
+  related_jeongcheosangi: []
+  overlap_estimate: none
+3_1_2_5_오류_처리:
+  related_jeongcheosangi:
+    - 1_3_3_예외_처리
+  overlap_estimate: partial
+3_2_1_1_DDL:
+  related_jeongcheosangi:
+    - 2_1_1_DDL_Data_Definition_Language
+  overlap_estimate: partial
+3_2_1_2_관계형_데이터_모델:
+  related_jeongcheosangi:
+    - 1_1_1_데이터_타입
+    - 1_3_1_데이터_입출력
+    - 1_1_3_데이터_무결성
+  overlap_estimate: partial
+3_2_1_3_트랜잭션:
+  related_jeongcheosangi: []
+  overlap_estimate: none
+3_2_1_4_테이블:
+  related_jeongcheosangi: []
+  overlap_estimate: none
+3_2_1_5_데이터_사전:
+  related_jeongcheosangi:
+    - 1_1_1_데이터_타입
+    - 1_3_1_데이터_입출력
+    - 1_1_3_데이터_무결성
+  overlap_estimate: partial
+3_2_2_1_뷰:
+  related_jeongcheosangi: []
+  overlap_estimate: none
+3_2_2_2_인덱스:
+  related_jeongcheosangi:
+    - 2_2_4_인덱스
+  overlap_estimate: partial
+3_2_2_3_집합_연산자:
+  related_jeongcheosangi:
+    - 2_2_1_집합연산자
+    - 1_1_3_연산자_및_명령문
+  overlap_estimate: full
+3_2_2_4_조인:
+  related_jeongcheosangi:
+    - 2_2_2_조인_서브쿼리
+  overlap_estimate: partial
+3_2_2_5_서브쿼리:
+  related_jeongcheosangi:
+    - 2_2_2_조인_서브쿼리
+  overlap_estimate: partial
+3_3_1_1_관계_데이터_모델:
+  related_jeongcheosangi:
+    - 1_2_4_데이터_간_관계
+    - 1_1_1_데이터_타입
+    - 1_3_1_데이터_입출력
+  overlap_estimate: full
+3_3_1_2_관계데이터언어_관계대수_관계해석:
+  related_jeongcheosangi: []
+  overlap_estimate: none
+3_3_2_1_데이터모델링_및_설계:
+  related_jeongcheosangi:
+    - 2_1_1_설계_모델링_개념
+  overlap_estimate: partial
+3_3_2_2_데이터모델_개념:
+  related_jeongcheosangi:
+    - 1_1_1_운영체제_개념
+    - 2_1_1_설계_모델링_개념
+    - 2_1_2_소프트웨어_아키텍처_개념
+  overlap_estimate: partial
+3_3_2_3_개체-관계_E-R_모델:
+  related_jeongcheosangi:
+    - 1_2_2_E-R_모델링_이해
+  overlap_estimate: partial
+3_3_2_4_논리적_데이터모델링:
+  related_jeongcheosangi: []
+  overlap_estimate: none
+3_3_2_5_데이터베이스_정규화:
+  related_jeongcheosangi:
+    - 1_1_1_데이터베이스_개념
+    - 1_1_2_데이터베이스_유형_및_특징
+    - 1_2_3_정규화_이해
+  overlap_estimate: partial
+3_3_2_6_논리_데이터모델_품질검증:
+  related_jeongcheosangi: []
+  overlap_estimate: none
+3_4_1_1_스토리지:
+  related_jeongcheosangi: []
+  overlap_estimate: none
+3_4_1_2_분산_데이터베이스:
+  related_jeongcheosangi:
+    - 1_1_1_데이터베이스_개념
+    - 1_1_2_데이터베이스_유형_및_특징
+  overlap_estimate: partial
+3_4_1_3_데이터베이스_이중화_구성:
+  related_jeongcheosangi:
+    - 1_2_3_인터넷_구성
+    - 1_1_1_데이터베이스_개념
+    - 1_1_2_데이터베이스_유형_및_특징
+  overlap_estimate: partial
+3_4_1_4_데이터베이스_암호화:
+  related_jeongcheosangi:
+    - 1_1_1_데이터베이스_개념
+    - 1_1_2_데이터베이스_유형_및_특징
+  overlap_estimate: partial
+3_4_1_5_접근제어:
+  related_jeongcheosangi: []
+  overlap_estimate: none
+3_4_2_1_파티셔닝:
+  related_jeongcheosangi:
+    - 1_1_1_데이터베이스_개념
+    - 1_1_2_데이터베이스_유형_및_특징
+  overlap_estimate: partial
+3_4_2_2_클러스터링:
+  related_jeongcheosangi:
+    - 1_1_1_데이터베이스_개념
+    - 1_1_2_데이터베이스_유형_및_특징
+  overlap_estimate: partial
+3_4_2_3_데이터베이스_백업:
+  related_jeongcheosangi:
+    - 1_1_1_데이터베이스_개념
+    - 1_1_2_데이터베이스_유형_및_특징
+  overlap_estimate: partial
+3_4_2_4_테이블_저장_사이징:
+  related_jeongcheosangi:
+    - 1_1_1_데이터베이스_개념
+    - 1_1_2_데이터베이스_유형_및_특징
+  overlap_estimate: partial
+3_4_2_5_데이터_지역화_locality:
+  related_jeongcheosangi:
+    - 1_1_1_데이터_타입
+    - 1_3_1_데이터_입출력
+    - 1_1_1_데이터베이스_개념
+  overlap_estimate: partial
+3_4_3_1_데이터베이스_무결성:
+  related_jeongcheosangi:
+    - 2_1_1_설계_모델링_개념
+    - 1_1_1_데이터베이스_개념
+    - 1_1_2_데이터베이스_유형_및_특징
+  overlap_estimate: partial
+3_4_3_2_칼럼_속성:
+  related_jeongcheosangi:
+    - 2_1_1_설계_모델링_개념
+    - 1_1_1_데이터베이스_개념
+    - 1_1_2_데이터베이스_유형_및_특징
+  overlap_estimate: partial
+3_4_3_3_키_종류:
+  related_jeongcheosangi:
+    - 1_1_2_운영체제_종류_및_특징
+    - 2_1_1_설계_모델링_개념
+    - 1_1_1_데이터베이스_개념
+  overlap_estimate: partial
+3_4_3_4_반정규화:
+  related_jeongcheosangi:
+    - 2_1_1_설계_모델링_개념
+    - 1_1_1_데이터베이스_개념
+    - 1_1_2_데이터베이스_유형_및_특징
+  overlap_estimate: partial
+3_4_4_1_정규화:
+  related_jeongcheosangi:
+    - 1_1_1_데이터베이스_개념
+    - 1_1_2_데이터베이스_유형_및_특징
+    - 1_2_3_정규화_이해
+  overlap_estimate: partial
+3_4_5_1_물리데이터_모델_품질_기준:
+  related_jeongcheosangi: []
+  overlap_estimate: none
+3_4_5_2_물리_E-R_다이어그램:
+  related_jeongcheosangi:
+    - 1_2_2_E-R_모델링_이해
+    - 1_3_1_물리_데이터저장소
+  overlap_estimate: partial
+3_4_5_3_CRUD_분석:
+  related_jeongcheosangi: []
+  overlap_estimate: none
+3_4_5_4_SQL_성능_튜닝:
+  related_jeongcheosangi:
+    - 3_4_1_쿼리_성능_측정_도구
+  overlap_estimate: partial
+3_5_1_1_초기데이터_구축:
+  related_jeongcheosangi:
+    - 1_3_1_개발자_개발환경_구축
+    - 1_1_1_데이터_타입
+    - 1_3_1_데이터_입출력
+  overlap_estimate: partial
+3_5_1_2_ETL_Extraction_Transformation_Loading:
+  related_jeongcheosangi:
+    - 1_1_1_데이터_타입
+    - 1_3_1_데이터_입출력
+    - 1_1_3_데이터_무결성
+  overlap_estimate: partial
+3_5_1_3_파일_처리_기술:
+  related_jeongcheosangi:
+    - 1_1_1_데이터_타입
+    - 1_3_1_데이터_입출력
+    - 1_3_2_파일_입출력
+  overlap_estimate: partial
+3_5_2_1_데이터_전환_수행_계획:
+  related_jeongcheosangi:
+    - 1_1_1_데이터_타입
+    - 1_3_1_데이터_입출력
+    - 1_1_3_데이터_무결성
+  overlap_estimate: partial
+3_5_2_2_체크리스트:
+  related_jeongcheosangi:
+    - 1_1_1_데이터_타입
+    - 1_3_1_데이터_입출력
+    - 1_1_3_데이터_무결성
+  overlap_estimate: partial
+3_5_2_3_데이터_검증:
+  related_jeongcheosangi:
+    - 3_3_1_소스코드_검증_기법
+    - 1_1_1_데이터_타입
+    - 1_3_1_데이터_입출력
+  overlap_estimate: partial
+3_5_3_1_데이터_정제:
+  related_jeongcheosangi:
+    - 1_1_1_데이터_타입
+    - 1_3_1_데이터_입출력
+    - 1_1_3_데이터_무결성
+  overlap_estimate: partial
+3_5_3_2_데이터_품질_분석:
+  related_jeongcheosangi:
+    - 1_1_1_데이터_타입
+    - 1_3_1_데이터_입출력
+    - 1_1_3_데이터_무결성
+  overlap_estimate: partial
+3_5_3_3_오류_데이터_측정:
+  related_jeongcheosangi:
+    - 1_1_1_데이터_타입
+    - 1_3_1_데이터_입출력
+    - 1_1_3_데이터_무결성
+  overlap_estimate: partial
+4_1_1_1_개발환경_구축:
+  related_jeongcheosangi:
+    - 1_3_1_개발자_개발환경_구축
+    - 2_1_1_개발환경_구축
+  overlap_estimate: full
+4_1_1_2_서버_개발_프레임워크:
+  related_jeongcheosangi:
+    - 1_3_1_개발자_개발환경_구축
+    - 2_1_1_개발환경_구축
+    - 2_1_2_서버_프레임워크_이해
+  overlap_estimate: full
+4_1_2_1_보안_취약성_식별:
+  related_jeongcheosangi:
+    - 2_4_1_보안_취약성_개념
+    - 3_1_2_프로그램_디버깅
+    - 2_1_2_서버_프레임워크_이해
+  overlap_estimate: full
+4_1_2_2_API:
+  related_jeongcheosangi:
+    - 3_1_2_프로그램_디버깅
+    - 2_1_2_서버_프레임워크_이해
+    - 2_4_2_API
+  overlap_estimate: partial
+4_1_3_1_배치_프로그램:
+  related_jeongcheosangi:
+    - 3_1_2_프로그램_디버깅
+  overlap_estimate: partial
+4_2_1_1_데이터_타입:
+  related_jeongcheosangi:
+    - 1_1_1_데이터_타입
+    - 3_1_1_통합개발환경_IDE_도구_활용
+    - 1_3_1_데이터_입출력
+  overlap_estimate: full
+4_2_1_2_변수:
+  related_jeongcheosangi:
+    - 3_1_1_통합개발환경_IDE_도구_활용
+    - 1_1_2_변수
+  overlap_estimate: partial
+4_2_1_3_연산자:
+  related_jeongcheosangi:
+    - 3_1_1_통합개발환경_IDE_도구_활용
+    - 1_1_3_연산자_및_명령문
+    - 2_2_1_집합연산자
+  overlap_estimate: partial
+4_2_2_1_절차적_프로그래밍_언어:
+  related_jeongcheosangi:
+    - 1_2_1_절차적_프로그래밍_언어
+    - 1_2_2_객체지향_프로그래밍_언어
+    - 3_1_1_통합개발환경_IDE_도구_활용
+  overlap_estimate: full
+4_2_2_2_객체지향_프로그래밍_언어:
+  related_jeongcheosangi:
+    - 1_2_2_객체지향_프로그래밍_언어
+    - 1_2_1_절차적_프로그래밍_언어
+    - 2_2_1_객체지향_OOP_이해
+  overlap_estimate: full
+4_2_2_3_스크립트_언어:
+  related_jeongcheosangi:
+    - 1_2_3_스크립트_언어
+    - 1_1_4_쉘_스크립트_Shell_Script
+    - 3_1_1_통합개발환경_IDE_도구_활용
+  overlap_estimate: full
+4_2_2_4_선언형_언어:
+  related_jeongcheosangi:
+    - 3_1_1_통합개발환경_IDE_도구_활용
+    - 1_2_1_절차적_프로그래밍_언어
+    - 1_2_2_객체지향_프로그래밍_언어
+  overlap_estimate: partial
+4_2_3_1_라이브러리:
+  related_jeongcheosangi:
+    - 1_3_3_라이브러리_패키지_설치
+    - 3_1_1_통합개발환경_IDE_도구_활용
+  overlap_estimate: partial
+4_2_3_2_데이터_입출력:
+  related_jeongcheosangi:
+    - 1_3_1_데이터_입출력
+    - 1_3_3_라이브러리_패키지_설치
+    - 3_1_1_통합개발환경_IDE_도구_활용
+  overlap_estimate: full
+4_2_3_3_예외_처리:
+  related_jeongcheosangi:
+    - 1_3_3_예외_처리
+    - 1_3_3_라이브러리_패키지_설치
+    - 3_1_1_통합개발환경_IDE_도구_활용
+  overlap_estimate: full
+4_2_3_4_프로토타입:
+  related_jeongcheosangi:
+    - 1_3_3_라이브러리_패키지_설치
+    - 3_1_1_통합개발환경_IDE_도구_활용
+    - 1_3_4_프로토타입
+  overlap_estimate: partial
+4_3_1_1_운영체제_종류:
+  related_jeongcheosangi:
+    - 1_1_2_운영체제_종류_및_특징
+    - 1_1_1_운영체제_개념
+    - 1_1_3_운영체제_기본명령어
+  overlap_estimate: full
+4_3_1_2_메모리_관리:
+  related_jeongcheosangi:
+    - 1_1_1_운영체제_개념
+    - 1_1_2_운영체제_종류_및_특징
+    - 1_1_3_운영체제_기본명령어
+  overlap_estimate: partial
+4_3_1_3_프로세스_스케쥴링:
+  related_jeongcheosangi:
+    - 1_1_1_운영체제_개념
+    - 1_1_2_운영체제_종류_및_특징
+    - 1_1_3_운영체제_기본명령어
+  overlap_estimate: partial
+4_3_1_4_환경변수:
+  related_jeongcheosangi:
+    - 1_1_1_운영체제_개념
+    - 1_1_2_운영체제_종류_및_특징
+    - 1_1_3_운영체제_기본명령어
+  overlap_estimate: partial
+4_3_1_5_shell_script:
+  related_jeongcheosangi:
+    - 1_1_1_운영체제_개념
+    - 1_1_2_운영체제_종류_및_특징
+    - 1_1_3_운영체제_기본명령어
+  overlap_estimate: partial
+4_3_2_1_인터넷_구성의_개념:
+  related_jeongcheosangi:
+    - 1_1_1_운영체제_개념
+    - 1_2_3_인터넷_구성
+    - 2_1_1_설계_모델링_개념
+  overlap_estimate: partial
+4_3_2_2_네트워크_7_계층:
+  related_jeongcheosangi:
+    - 1_2_2_OSI-7_계층
+    - 3_1_1_통합개발환경_IDE_도구_활용
+  overlap_estimate: partial
+4_3_2_3_IP:
+  related_jeongcheosangi:
+    - 1_2_5_IP_주소_체계
+    - 3_1_1_통합개발환경_IDE_도구_활용
+  overlap_estimate: partial
+4_3_2_4_TCP_UDP:
+  related_jeongcheosangi:
+    - 1_2_4_TCP_UDP
+    - 3_1_1_통합개발환경_IDE_도구_활용
+  overlap_estimate: full
+4_3_3_1_웹서버:
+  related_jeongcheosangi:
+    - 1_3_1_개발자_개발환경_구축
+    - 2_1_1_개발환경_구축
+  overlap_estimate: full
+4_3_3_2_DB서버:
+  related_jeongcheosangi:
+    - 1_3_1_개발자_개발환경_구축
+    - 2_1_1_개발환경_구축
+  overlap_estimate: full
+4_3_3_3_패키지:
+  related_jeongcheosangi:
+    - 1_3_1_개발자_개발환경_구축
+    - 2_1_1_개발환경_구축
+    - 1_3_3_라이브러리_패키지_설치
+  overlap_estimate: full
+5_1_1_1_소프트웨어_생명주기_모델:
+  related_jeongcheosangi:
+    - 1_3_4_소프트웨어_버전관리_도구_설치
+    - 2_1_2_소프트웨어_아키텍처_개념
+  overlap_estimate: partial
+5_1_1_2_소프트웨어_개발_방법론:
+  related_jeongcheosangi:
+    - 1_3_4_소프트웨어_버전관리_도구_설치
+    - 2_1_2_소프트웨어_아키텍처_개념
+  overlap_estimate: partial
+5_1_1_3_요구공학_방법론:
+  related_jeongcheosangi: []
+  overlap_estimate: none
+5_1_1_4_비용산정_모델:
+  related_jeongcheosangi: []
+  overlap_estimate: none
+5_1_2_1_소프트웨어_개발_표준:
+  related_jeongcheosangi:
+    - 1_3_4_소프트웨어_버전관리_도구_설치
+    - 2_1_2_소프트웨어_아키텍처_개념
+  overlap_estimate: partial
+5_1_2_2_테일러링_기준:
+  related_jeongcheosangi: []
+  overlap_estimate: none
+5_1_2_3_소프트웨어_개발_프레임워크:
+  related_jeongcheosangi:
+    - 1_3_4_소프트웨어_버전관리_도구_설치
+    - 2_1_2_소프트웨어_아키텍처_개념
+    - 2_1_2_서버_프레임워크_이해
+  overlap_estimate: partial
+5_2_1_1_IT_신기술_및_네트워크_장비트렌드_정보:
+  related_jeongcheosangi:
+    - 1_3_1_개발자_개발환경_구축
+    - 3_1_5_애플리케이션_결함_관리
+    - 3_3_2_형상관리
+  overlap_estimate: partial
+5_2_1_2_네트워크_장비_라우터_백본스위치_등:
+  related_jeongcheosangi:
+    - 1_3_1_개발자_개발환경_구축
+    - 3_1_5_애플리케이션_결함_관리
+    - 3_3_2_형상관리
+  overlap_estimate: partial
+5_2_2_1_IT_신기술_및_SW_개발_트렌드_정보:
+  related_jeongcheosangi:
+    - 1_3_1_개발자_개발환경_구축
+    - 3_1_5_애플리케이션_결함_관리
+    - 3_3_2_형상관리
+  overlap_estimate: partial
+5_2_2_2_SW개발보안_정책:
+  related_jeongcheosangi:
+    - 1_3_1_개발자_개발환경_구축
+    - 3_1_5_애플리케이션_결함_관리
+    - 3_3_2_형상관리
+  overlap_estimate: partial
+5_2_3_1_IT_신기술_및_서버장비_트렌드_정보:
+  related_jeongcheosangi:
+    - 1_3_1_개발자_개발환경_구축
+    - 3_1_5_애플리케이션_결함_관리
+    - 3_3_2_형상관리
+  overlap_estimate: partial
+5_2_3_2_서버장비_운영_Secure-OS_운영체제_NAS_DAS_SAN_고가용성_등:
+  related_jeongcheosangi:
+    - 1_1_1_운영체제_개념
+    - 1_1_2_운영체제_종류_및_특징
+    - 1_1_3_운영체제_기본명령어
+  overlap_estimate: partial
+5_2_4_1_IT_신기술_및_데이터베이스기술_트렌드_정보:
+  related_jeongcheosangi:
+    - 1_3_1_개발자_개발환경_구축
+    - 3_1_5_애플리케이션_결함_관리
+    - 3_3_2_형상관리
+  overlap_estimate: partial
+5_2_4_2_데이터베이스_관리기능:
+  related_jeongcheosangi:
+    - 1_3_1_개발자_개발환경_구축
+    - 3_1_5_애플리케이션_결함_관리
+    - 3_3_2_형상관리
+  overlap_estimate: partial
+5_2_4_3_데이터베이스_표준화:
+  related_jeongcheosangi:
+    - 1_3_1_개발자_개발환경_구축
+    - 3_1_5_애플리케이션_결함_관리
+    - 3_3_2_형상관리
+  overlap_estimate: partial
+5_3_1_1_Secure_SDLC_SoftwareDevelopment_Life_Cycle:
+  related_jeongcheosangi:
+    - 2_1_1_설계_모델링_개념
+    - 2_4_1_보안_취약성_개념
+  overlap_estimate: partial
+5_3_1_2_입력데이터_검증_및_표현:
+  related_jeongcheosangi:
+    - 2_1_1_설계_모델링_개념
+    - 3_3_1_소스코드_검증_기법
+    - 2_4_1_보안_취약성_개념
+  overlap_estimate: partial
+5_3_1_3_보안기능_인증_접근제어_기밀성_권한_관리_등:
+  related_jeongcheosangi:
+    - 2_1_1_설계_모델링_개념
+    - 3_1_5_애플리케이션_결함_관리
+    - 3_3_2_형상관리
+  overlap_estimate: partial
+5_3_1_4_에러처리:
+  related_jeongcheosangi:
+    - 2_1_1_설계_모델링_개념
+    - 2_4_1_보안_취약성_개념
+  overlap_estimate: partial
+5_3_1_5_세션통제:
+  related_jeongcheosangi:
+    - 2_1_1_설계_모델링_개념
+    - 2_4_1_보안_취약성_개념
+  overlap_estimate: partial
+5_3_2_1_암호_알고리즘:
+  related_jeongcheosangi:
+    - 2_4_1_보안_취약성_개념
+  overlap_estimate: partial
+5_3_2_2_코드오류:
+  related_jeongcheosangi:
+    - 2_4_1_보안_취약성_개념
+  overlap_estimate: partial
+5_3_2_3_캡슐화:
+  related_jeongcheosangi:
+    - 2_4_1_보안_취약성_개념
+  overlap_estimate: partial
+5_3_2_4_API_오용:
+  related_jeongcheosangi:
+    - 2_4_1_보안_취약성_개념
+    - 2_4_2_API
+  overlap_estimate: partial
+5_4_1_1_서비스_공격_유형:
+  related_jeongcheosangi:
+    - 2_1_1_설계_모델링_개념
+    - 2_4_1_보안_취약성_개념
+    - 1_1_2_데이터베이스_유형_및_특징
+  overlap_estimate: partial
+5_4_1_2_서버_인증:
+  related_jeongcheosangi:
+    - 2_1_1_설계_모델링_개념
+    - 2_1_2_서버_프레임워크_이해
+    - 2_4_1_보안_취약성_개념
+  overlap_estimate: partial
+5_4_1_3_서버_접근통제:
+  related_jeongcheosangi:
+    - 2_1_1_설계_모델링_개념
+    - 2_1_2_서버_프레임워크_이해
+    - 2_4_1_보안_취약성_개념
+  overlap_estimate: partial
+5_4_1_4_보안_아키텍처:
+  related_jeongcheosangi:
+    - 2_1_1_설계_모델링_개념
+    - 2_1_2_소프트웨어_아키텍처_개념
+    - 2_4_1_보안_취약성_개념
+  overlap_estimate: partial
+5_4_1_5_보안_Framework:
+  related_jeongcheosangi:
+    - 2_1_1_설계_모델링_개념
+    - 2_4_1_보안_취약성_개념
+  overlap_estimate: partial
+5_4_2_1_로그_분석:
+  related_jeongcheosangi:
+    - 2_4_1_보안_취약성_개념
+  overlap_estimate: partial
+5_4_2_2_보안_솔루션:
+  related_jeongcheosangi:
+    - 2_4_1_보안_취약성_개념
+  overlap_estimate: partial
+5_4_2_3_취약점_분석:
+  related_jeongcheosangi:
+    - 2_4_1_보안_취약성_개념
+  overlap_estimate: partial

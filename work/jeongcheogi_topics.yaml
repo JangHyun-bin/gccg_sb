@@ -20,7 +20,8 @@ topics:
     세부명: 현행 시스템 분석
     세세번호: 2
     세세명: 플랫폼 성능 특성 분석
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 3_4_1_쿼리_성능_측정_도구
     prev: 1_1_1_1_플랫폼_기능_분석
     next: 1_1_1_3_운영체제_분석
   - slug: 1_1_1_3_운영체제_분석
@@ -32,7 +33,10 @@ topics:
     세부명: 현행 시스템 분석
     세세번호: 3
     세세명: 운영체제 분석
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 1_1_1_운영체제_개념
+      - 1_1_2_운영체제_종류_및_특징
+      - 1_1_3_운영체제_기본명령어
     prev: 1_1_1_2_플랫폼_성능_특성_분석
     next: 1_1_1_4_네트워크_분석
   - slug: 1_1_1_4_네트워크_분석
@@ -116,7 +120,10 @@ topics:
     세부명: 분석모델 확인
     세세번호: 1
     세세명: 모델링 기법
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 2_1_1_설계_모델링_개념
+      - 3_2_2_UI_테스트_기법
+      - 3_3_1_소스코드_검증_기법
     prev: 1_1_2_3_애자일_Agile
     next: 1_1_3_2_분석자동화_도구
   - slug: 1_1_3_2_분석자동화_도구
@@ -128,7 +135,10 @@ topics:
     세부명: 분석모델 확인
     세세번호: 2
     세세명: 분석자동화 도구
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 1_3_4_소프트웨어_버전관리_도구_설치
+      - 3_1_1_통합개발환경_IDE_도구_활용
+      - 3_3_4_애플리케이션_배포_도구
     prev: 1_1_3_1_모델링_기법
     next: 1_1_3_3_요구사항_관리_도구
   - slug: 1_1_3_3_요구사항_관리_도구
@@ -140,7 +150,10 @@ topics:
     세부명: 분석모델 확인
     세세번호: 3
     세세명: 요구사항 관리 도구
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 1_3_4_소프트웨어_버전관리_도구_설치
+      - 3_1_1_통합개발환경_IDE_도구_활용
+      - 3_1_5_애플리케이션_결함_관리
     prev: 1_1_3_2_분석자동화_도구
     next: 1_2_1_1_UI_표준
   - slug: 1_2_1_1_UI_표준
@@ -152,7 +165,10 @@ topics:
     세부명: UI 요구사항 확인
     세세번호: 1
     세세명: UI 표준
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 3_2_1_UI_UX_개념
+      - 3_2_2_UI_테스트_기법
+      - 2_3_1_UI_프레임워크
     prev: 1_1_3_3_요구사항_관리_도구
     next: 1_2_1_2_UI_지침
   - slug: 1_2_1_2_UI_지침
@@ -164,7 +180,10 @@ topics:
     세부명: UI 요구사항 확인
     세세번호: 2
     세세명: UI 지침
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 3_2_1_UI_UX_개념
+      - 3_2_2_UI_테스트_기법
+      - 2_3_1_UI_프레임워크
     prev: 1_2_1_1_UI_표준
     next: 1_2_1_3_스토리보드
   - slug: 1_2_1_3_스토리보드
@@ -176,7 +195,10 @@ topics:
     세부명: UI 요구사항 확인
     세세번호: 3
     세세명: 스토리보드
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 3_2_1_UI_UX_개념
+      - 3_2_2_UI_테스트_기법
+      - 2_3_1_UI_프레임워크
     prev: 1_2_1_2_UI_지침
     next: 1_2_2_1_감성공학
   - slug: 1_2_2_1_감성공학
@@ -188,7 +210,10 @@ topics:
     세부명: UI 설계
     세세번호: 1
     세세명: 감성공학
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 2_1_1_설계_모델링_개념
+      - 3_2_1_UI_UX_개념
+      - 3_2_2_UI_테스트_기법
     prev: 1_2_1_3_스토리보드
     next: 1_2_2_2_UI_설계_도구
   - slug: 1_2_2_2_UI_설계_도구
@@ -200,7 +225,10 @@ topics:
     세부명: UI 설계
     세세번호: 2
     세세명: UI 설계 도구
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 1_3_4_소프트웨어_버전관리_도구_설치
+      - 2_1_1_설계_모델링_개념
+      - 3_1_1_통합개발환경_IDE_도구_활용
     prev: 1_2_2_1_감성공학
     next: 1_3_1_1_설계_모델링
   - slug: 1_3_1_1_설계_모델링
@@ -212,7 +240,9 @@ topics:
     세부명: 공통 모듈 설계
     세세번호: 1
     세세명: 설계 모델링
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 2_1_1_설계_모델링_개념
+      - 1_2_2_E-R_모델링_이해
     prev: 1_2_2_2_UI_설계_도구
     next: 1_3_1_2_소프트웨어_아키텍처
   - slug: 1_3_1_2_소프트웨어_아키텍처
@@ -224,7 +254,10 @@ topics:
     세부명: 공통 모듈 설계
     세세번호: 2
     세세명: 소프트웨어 아키텍처
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 2_1_2_소프트웨어_아키텍처_개념
+      - 1_3_4_소프트웨어_버전관리_도구_설치
+      - 2_1_1_설계_모델링_개념
     prev: 1_3_1_1_설계_모델링
     next: 1_3_1_3_재사용
   - slug: 1_3_1_3_재사용
@@ -236,7 +269,9 @@ topics:
     세부명: 공통 모듈 설계
     세세번호: 3
     세세명: 재사용
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 2_1_1_설계_모델링_개념
+      - 2_2_1_재사용
     prev: 1_3_1_2_소프트웨어_아키텍처
     next: 1_3_1_4_모듈화
   - slug: 1_3_1_4_모듈화
@@ -248,7 +283,9 @@ topics:
     세부명: 공통 모듈 설계
     세세번호: 4
     세세명: 모듈화
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 2_1_1_설계_모델링_개념
+      - 2_2_2_모듈화_기법
     prev: 1_3_1_3_재사용
     next: 1_3_1_5_결합도
   - slug: 1_3_1_5_결합도
@@ -260,7 +297,9 @@ topics:
     세부명: 공통 모듈 설계
     세세번호: 5
     세세명: 결합도
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 2_1_1_설계_모델링_개념
+      - 2_2_3_결합도
     prev: 1_3_1_4_모듈화
     next: 1_3_1_6_응집도
   - slug: 1_3_1_6_응집도
@@ -272,7 +311,9 @@ topics:
     세부명: 공통 모듈 설계
     세세번호: 6
     세세명: 응집도
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 2_1_1_설계_모델링_개념
+      - 2_2_4_응집도
     prev: 1_3_1_5_결합도
     next: 1_3_2_1_객체지향_OOP
   - slug: 1_3_2_1_객체지향_OOP
@@ -284,7 +325,10 @@ topics:
     세부명: 객체지향 설계
     세세번호: 1
     세세명: 객체지향(OOP)
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 2_2_1_객체지향_OOP_이해
+      - 2_1_1_설계_모델링_개념
+      - 1_2_2_객체지향_프로그래밍_언어
     prev: 1_3_1_6_응집도
     next: 1_3_2_2_디자인패턴
   - slug: 1_3_2_2_디자인패턴
@@ -296,7 +340,10 @@ topics:
     세부명: 객체지향 설계
     세세번호: 2
     세세명: 디자인패턴
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 2_1_1_설계_모델링_개념
+      - 2_2_1_객체지향_OOP_이해
+      - 2_2_2_디자인패턴_개념
     prev: 1_3_2_1_객체지향_OOP
     next: 1_4_1_1_내외부_인터페이스_요구사항
   - slug: 1_4_1_1_내외부_인터페이스_요구사항
@@ -308,7 +355,8 @@ topics:
     세부명: 인터페이스 요구사항확인
     세세번호: 1
     세세명: 내외부 인터페이스 요구사항
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 2_4_3_인터페이스_이해
     prev: 1_3_2_2_디자인패턴
     next: 1_4_1_2_요구공학
   - slug: 1_4_1_2_요구공학
@@ -320,7 +368,8 @@ topics:
     세부명: 인터페이스 요구사항확인
     세세번호: 2
     세세명: 요구공학
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 2_4_3_인터페이스_이해
     prev: 1_4_1_1_내외부_인터페이스_요구사항
     next: 1_4_2_1_시스템_아키텍처
   - slug: 1_4_2_1_시스템_아키텍처
@@ -332,7 +381,9 @@ topics:
     세부명: 인터페이스 대상 식별
     세세번호: 1
     세세명: 시스템 아키텍처
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 2_1_2_소프트웨어_아키텍처_개념
+      - 2_4_3_인터페이스_이해
     prev: 1_4_1_2_요구공학
     next: 1_4_2_2_인터페이스_시스템
   - slug: 1_4_2_2_인터페이스_시스템
@@ -344,7 +395,8 @@ topics:
     세부명: 인터페이스 대상 식별
     세세번호: 2
     세세명: 인터페이스 시스템
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 2_4_3_인터페이스_이해
     prev: 1_4_2_1_시스템_아키텍처
     next: 1_4_3_1_내외부_송수신
   - slug: 1_4_3_1_내외부_송수신
@@ -356,7 +408,9 @@ topics:
     세부명: 인터페이스 상세 설계
     세세번호: 1
     세세명: 내외부 송수신
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 2_1_1_설계_모델링_개념
+      - 2_4_3_인터페이스_이해
     prev: 1_4_2_2_인터페이스_시스템
     next: 1_4_3_2_데이터_명세화
   - slug: 1_4_3_2_데이터_명세화
@@ -368,7 +422,10 @@ topics:
     세부명: 인터페이스 상세 설계
     세세번호: 2
     세세명: 데이터 명세화
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 2_1_1_설계_모델링_개념
+      - 1_1_1_데이터_타입
+      - 1_3_1_데이터_입출력
     prev: 1_4_3_1_내외부_송수신
     next: 1_4_3_3_오류_처리방안_명세화
   - slug: 1_4_3_3_오류_처리방안_명세화
@@ -380,7 +437,9 @@ topics:
     세부명: 인터페이스 상세 설계
     세세번호: 3
     세세명: 오류 처리방안 명세화
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 2_1_1_설계_모델링_개념
+      - 2_4_3_인터페이스_이해
     prev: 1_4_3_2_데이터_명세화
     next: 1_4_3_4_인터페이스_설계
   - slug: 1_4_3_4_인터페이스_설계
@@ -392,7 +451,9 @@ topics:
     세부명: 인터페이스 상세 설계
     세세번호: 4
     세세명: 인터페이스 설계
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 2_1_1_설계_모델링_개념
+      - 2_4_3_인터페이스_이해
     prev: 1_4_3_3_오류_처리방안_명세화
     next: 1_4_3_5_미들웨어_솔루션
   - slug: 1_4_3_5_미들웨어_솔루션
@@ -404,7 +465,9 @@ topics:
     세부명: 인터페이스 상세 설계
     세세번호: 5
     세세명: 미들웨어 솔루션
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 2_1_1_설계_모델링_개념
+      - 2_4_3_인터페이스_이해
     prev: 1_4_3_4_인터페이스_설계
     next: 2_1_1_1_스택
   - slug: 2_1_1_1_스택
@@ -452,7 +515,10 @@ topics:
     세부명: 데이터 조작 프로시저작성
     세세번호: 1
     세세명: 프로시저
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 1_1_1_데이터_타입
+      - 1_3_1_데이터_입출력
+      - 1_1_3_데이터_무결성
     prev: 2_1_1_3_리스트_등
     next: 2_1_2_2_프로그램_디버깅
   - slug: 2_1_2_2_프로그램_디버깅
@@ -464,7 +530,10 @@ topics:
     세부명: 데이터 조작 프로시저작성
     세세번호: 2
     세세명: 프로그램 디버깅
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 3_1_2_프로그램_디버깅
+      - 1_1_1_데이터_타입
+      - 1_3_1_데이터_입출력
     prev: 2_1_2_1_프로시저
     next: 2_1_2_3_단위테스트_도구
   - slug: 2_1_2_3_단위테스트_도구
@@ -476,7 +545,10 @@ topics:
     세부명: 데이터 조작 프로시저작성
     세세번호: 3
     세세명: 단위테스트 도구
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 1_3_4_소프트웨어_버전관리_도구_설치
+      - 3_1_1_통합개발환경_IDE_도구_활용
+      - 3_1_3_단위테스트
     prev: 2_1_2_2_프로그램_디버깅
     next: 2_1_3_1_쿼리_Query_성능_측정
   - slug: 2_1_3_1_쿼리_Query_성능_측정
@@ -488,7 +560,10 @@ topics:
     세부명: 데이터 조작 프로시저최적화
     세세번호: 1
     세세명: 쿼리(Query) 성능 측정
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 3_4_1_쿼리_성능_측정_도구
+      - 1_1_1_데이터_타입
+      - 1_3_1_데이터_입출력
     prev: 2_1_2_3_단위테스트_도구
     next: 2_1_3_2_소스코드_인스펙션
   - slug: 2_1_3_2_소스코드_인스펙션
@@ -500,7 +575,10 @@ topics:
     세부명: 데이터 조작 프로시저최적화
     세세번호: 2
     세세명: 소스코드 인스펙션
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 3_3_1_소스코드_검증_기법
+      - 1_1_1_데이터_타입
+      - 1_3_1_데이터_입출력
     prev: 2_1_3_1_쿼리_Query_성능_측정
     next: 2_2_1_1_단위모듈_구현
   - slug: 2_2_1_1_단위모듈_구현
@@ -524,7 +602,8 @@ topics:
     세부명: 모듈 구현
     세세번호: 2
     세세명: 단위모듈 테스트
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 3_2_2_UI_테스트_기법
     prev: 2_2_1_1_단위모듈_구현
     next: 2_2_2_1_IDE_도구
   - slug: 2_2_2_1_IDE_도구
@@ -536,7 +615,10 @@ topics:
     세부명: 통합 구현 관리
     세세번호: 1
     세세명: IDE 도구
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 3_1_1_통합개발환경_IDE_도구_활용
+      - 1_3_4_소프트웨어_버전관리_도구_설치
+      - 3_1_5_애플리케이션_결함_관리
     prev: 2_2_1_2_단위모듈_테스트
     next: 2_2_2_2_협업도구
   - slug: 2_2_2_2_협업도구
@@ -548,7 +630,9 @@ topics:
     세부명: 통합 구현 관리
     세세번호: 2
     세세명: 협업도구
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 3_1_5_애플리케이션_결함_관리
+      - 3_3_2_형상관리
     prev: 2_2_2_1_IDE_도구
     next: 2_2_2_3_형상관리_도구
   - slug: 2_2_2_3_형상관리_도구
@@ -560,7 +644,10 @@ topics:
     세부명: 통합 구현 관리
     세세번호: 3
     세세명: 형상관리 도구
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 1_3_4_소프트웨어_버전관리_도구_설치
+      - 3_1_1_통합개발환경_IDE_도구_활용
+      - 3_1_5_애플리케이션_결함_관리
     prev: 2_2_2_2_협업도구
     next: 2_3_1_1_애플리케이션_패키징
   - slug: 2_3_1_1_애플리케이션_패키징
@@ -572,7 +659,10 @@ topics:
     세부명: 제품소프트웨어 패키징
     세세번호: 1
     세세명: 애플리케이션 패키징
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 3_1_5_애플리케이션_결함_관리
+      - 3_3_3_애플리케이션_빌드
+      - 3_3_4_애플리케이션_배포_도구
     prev: 2_2_2_3_형상관리_도구
     next: 2_3_1_2_애플리케이션_배포_도구
   - slug: 2_3_1_2_애플리케이션_배포_도구
@@ -584,7 +674,10 @@ topics:
     세부명: 제품소프트웨어 패키징
     세세번호: 2
     세세명: 애플리케이션 배포 도구
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 3_3_4_애플리케이션_배포_도구
+      - 1_3_4_소프트웨어_버전관리_도구_설치
+      - 3_1_1_통합개발환경_IDE_도구_활용
     prev: 2_3_1_1_애플리케이션_패키징
     next: 2_3_1_3_애플리케이션_모니터링_도구
   - slug: 2_3_1_3_애플리케이션_모니터링_도구
@@ -596,7 +689,10 @@ topics:
     세부명: 제품소프트웨어 패키징
     세세번호: 3
     세세명: 애플리케이션 모니터링 도구
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 3_3_4_애플리케이션_배포_도구
+      - 1_3_4_소프트웨어_버전관리_도구_설치
+      - 3_1_1_통합개발환경_IDE_도구_활용
     prev: 2_3_1_2_애플리케이션_배포_도구
     next: 2_3_1_4_DRM
   - slug: 2_3_1_4_DRM
@@ -644,7 +740,10 @@ topics:
     세부명: 제품소프트웨어 버전관리
     세세번호: 1
     세세명: 소프트웨어 버전관리 도구
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 1_3_4_소프트웨어_버전관리_도구_설치
+      - 2_1_2_소프트웨어_아키텍처_개념
+      - 3_1_1_통합개발환경_IDE_도구_활용
     prev: 2_3_2_2_국제_표준_제품_품질_특성
     next: 2_3_3_2_빌드_자동화_도구
   - slug: 2_3_3_2_빌드_자동화_도구
@@ -656,7 +755,10 @@ topics:
     세부명: 제품소프트웨어 버전관리
     세세번호: 2
     세세명: 빌드 자동화 도구
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 1_3_4_소프트웨어_버전관리_도구_설치
+      - 3_1_1_통합개발환경_IDE_도구_활용
+      - 3_3_3_애플리케이션_빌드
     prev: 2_3_3_1_소프트웨어_버전관리_도구
     next: 2_4_1_1_테스트_케이스
   - slug: 2_4_1_1_테스트_케이스
@@ -668,7 +770,10 @@ topics:
     세부명: 애플리케이션 테스트케이스 설계
     세세번호: 1
     세세명: 테스트 케이스
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 2_1_1_설계_모델링_개념
+      - 3_1_5_애플리케이션_결함_관리
+      - 3_2_2_UI_테스트_기법
     prev: 2_3_3_2_빌드_자동화_도구
     next: 2_4_1_2_테스트_레벨
   - slug: 2_4_1_2_테스트_레벨
@@ -680,7 +785,10 @@ topics:
     세부명: 애플리케이션 테스트케이스 설계
     세세번호: 2
     세세명: 테스트 레벨
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 2_1_1_설계_모델링_개념
+      - 3_1_5_애플리케이션_결함_관리
+      - 3_2_2_UI_테스트_기법
     prev: 2_4_1_1_테스트_케이스
     next: 2_4_1_3_테스트_시나리오
   - slug: 2_4_1_3_테스트_시나리오
@@ -692,7 +800,10 @@ topics:
     세부명: 애플리케이션 테스트케이스 설계
     세세번호: 3
     세세명: 테스트 시나리오
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 2_1_1_설계_모델링_개념
+      - 3_1_5_애플리케이션_결함_관리
+      - 3_2_2_UI_테스트_기법
     prev: 2_4_1_2_테스트_레벨
     next: 2_4_1_4_테스트_지식_체계
   - slug: 2_4_1_4_테스트_지식_체계
@@ -704,7 +815,10 @@ topics:
     세부명: 애플리케이션 테스트케이스 설계
     세세번호: 4
     세세명: 테스트 지식 체계
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 1_2_5_IP_주소_체계
+      - 2_1_1_설계_모델링_개념
+      - 3_1_5_애플리케이션_결함_관리
     prev: 2_4_1_3_테스트_시나리오
     next: 2_4_2_1_결함관리_도구
   - slug: 2_4_2_1_결함관리_도구
@@ -716,7 +830,10 @@ topics:
     세부명: 애플리케이션 통합 테스트
     세세번호: 1
     세세명: 결함관리 도구
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 3_3_4_애플리케이션_배포_도구
+      - 1_3_4_소프트웨어_버전관리_도구_설치
+      - 3_1_1_통합개발환경_IDE_도구_활용
     prev: 2_4_1_4_테스트_지식_체계
     next: 2_4_2_2_테스트_자동화_도구
   - slug: 2_4_2_2_테스트_자동화_도구
@@ -728,7 +845,10 @@ topics:
     세부명: 애플리케이션 통합 테스트
     세세번호: 2
     세세명: 테스트 자동화 도구
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 3_3_4_애플리케이션_배포_도구
+      - 1_3_4_소프트웨어_버전관리_도구_설치
+      - 3_1_1_통합개발환경_IDE_도구_활용
     prev: 2_4_2_1_결함관리_도구
     next: 2_4_2_3_통합_테스트
   - slug: 2_4_2_3_통합_테스트
@@ -740,7 +860,10 @@ topics:
     세부명: 애플리케이션 통합 테스트
     세세번호: 3
     세세명: 통합 테스트
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 3_1_5_애플리케이션_결함_관리
+      - 3_2_2_UI_테스트_기법
+      - 3_3_3_애플리케이션_빌드
     prev: 2_4_2_2_테스트_자동화_도구
     next: 2_4_3_1_알고리즘
   - slug: 2_4_3_1_알고리즘
@@ -752,7 +875,10 @@ topics:
     세부명: 애플리케이션 성능 개선
     세세번호: 1
     세세명: 알고리즘
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 3_1_5_애플리케이션_결함_관리
+      - 3_3_3_애플리케이션_빌드
+      - 3_3_4_애플리케이션_배포_도구
     prev: 2_4_2_3_통합_테스트
     next: 2_4_3_2_소스코드_품질분석_도구
   - slug: 2_4_3_2_소스코드_품질분석_도구
@@ -764,7 +890,10 @@ topics:
     세부명: 애플리케이션 성능 개선
     세세번호: 2
     세세명: 소스코드 품질분석 도구
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 3_3_4_애플리케이션_배포_도구
+      - 3_4_1_쿼리_성능_측정_도구
+      - 1_3_4_소프트웨어_버전관리_도구_설치
     prev: 2_4_3_1_알고리즘
     next: 2_4_3_3_코드_최적화
   - slug: 2_4_3_3_코드_최적화
@@ -776,7 +905,10 @@ topics:
     세부명: 애플리케이션 성능 개선
     세세번호: 3
     세세명: 코드 최적화
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 3_1_5_애플리케이션_결함_관리
+      - 3_3_3_애플리케이션_빌드
+      - 3_3_4_애플리케이션_배포_도구
     prev: 2_4_3_2_소스코드_품질분석_도구
     next: 2_5_1_1_인터페이스_기능_확인
   - slug: 2_5_1_1_인터페이스_기능_확인
@@ -788,7 +920,9 @@ topics:
     세부명: 인터페이스 설계 확인
     세세번호: 1
     세세명: 인터페이스 기능 확인
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 2_1_1_설계_모델링_개념
+      - 2_4_3_인터페이스_이해
     prev: 2_4_3_3_코드_최적화
     next: 2_5_1_2_데이터_표준_확인
   - slug: 2_5_1_2_데이터_표준_확인
@@ -800,7 +934,10 @@ topics:
     세부명: 인터페이스 설계 확인
     세세번호: 2
     세세명: 데이터 표준 확인
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 2_1_1_설계_모델링_개념
+      - 1_1_1_데이터_타입
+      - 1_3_1_데이터_입출력
     prev: 2_5_1_1_인터페이스_기능_확인
     next: 2_5_2_1_인터페이스_보안
   - slug: 2_5_2_1_인터페이스_보안
@@ -812,7 +949,9 @@ topics:
     세부명: 인터페이스 기능 구현
     세세번호: 1
     세세명: 인터페이스 보안
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 2_4_1_보안_취약성_개념
+      - 2_4_3_인터페이스_이해
     prev: 2_5_1_2_데이터_표준_확인
     next: 2_5_2_2_소프트웨어_연계_테스트
   - slug: 2_5_2_2_소프트웨어_연계_테스트
@@ -824,7 +963,10 @@ topics:
     세부명: 인터페이스 기능 구현
     세세번호: 2
     세세명: 소프트웨어 연계 테스트
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 1_3_4_소프트웨어_버전관리_도구_설치
+      - 2_1_2_소프트웨어_아키텍처_개념
+      - 3_2_2_UI_테스트_기법
     prev: 2_5_2_1_인터페이스_보안
     next: 2_5_3_1_설계_산출물
   - slug: 2_5_3_1_설계_산출물
@@ -836,7 +978,10 @@ topics:
     세부명: 인터페이스 구현 검증
     세세번호: 1
     세세명: 설계 산출물
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 2_1_1_설계_모델링_개념
+      - 3_3_1_소스코드_검증_기법
+      - 2_4_3_인터페이스_이해
     prev: 2_5_2_2_소프트웨어_연계_테스트
     next: 2_5_3_2_인터페이스_명세서
   - slug: 2_5_3_2_인터페이스_명세서
@@ -848,7 +993,9 @@ topics:
     세부명: 인터페이스 구현 검증
     세세번호: 2
     세세명: 인터페이스 명세서
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 3_3_1_소스코드_검증_기법
+      - 2_4_3_인터페이스_이해
     prev: 2_5_3_1_설계_산출물
     next: 3_1_1_1_트리거
   - slug: 3_1_1_1_트리거
@@ -908,7 +1055,8 @@ topics:
     세부명: 응용 SQL 작성
     세세번호: 1
     세세명: DML
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 2_1_2_DML_Data_Manipulation_Language
     prev: 3_1_1_4_SQL_문법
     next: 3_1_2_2_DCL
   - slug: 3_1_2_2_DCL
@@ -920,7 +1068,8 @@ topics:
     세부명: 응용 SQL 작성
     세세번호: 2
     세세명: DCL
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 2_1_3_DCL_Data_Control_Language
     prev: 3_1_2_1_DML
     next: 3_1_2_3_윈도우_함수
   - slug: 3_1_2_3_윈도우_함수
@@ -956,7 +1105,8 @@ topics:
     세부명: 응용 SQL 작성
     세세번호: 5
     세세명: 오류 처리
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 1_3_3_예외_처리
     prev: 3_1_2_4_그룹_함수
     next: 3_2_1_1_DDL
   - slug: 3_2_1_1_DDL
@@ -968,7 +1118,8 @@ topics:
     세부명: 기본 SQL 작성
     세세번호: 1
     세세명: DDL
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 2_1_1_DDL_Data_Definition_Language
     prev: 3_1_2_5_오류_처리
     next: 3_2_1_2_관계형_데이터_모델
   - slug: 3_2_1_2_관계형_데이터_모델
@@ -980,7 +1131,10 @@ topics:
     세부명: 기본 SQL 작성
     세세번호: 2
     세세명: 관계형 데이터 모델
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 1_1_1_데이터_타입
+      - 1_3_1_데이터_입출력
+      - 1_1_3_데이터_무결성
     prev: 3_2_1_1_DDL
     next: 3_2_1_3_트랜잭션
   - slug: 3_2_1_3_트랜잭션
@@ -1016,7 +1170,10 @@ topics:
     세부명: 기본 SQL 작성
     세세번호: 5
     세세명: 데이터 사전
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 1_1_1_데이터_타입
+      - 1_3_1_데이터_입출력
+      - 1_1_3_데이터_무결성
     prev: 3_2_1_4_테이블
     next: 3_2_2_1_뷰
   - slug: 3_2_2_1_뷰
@@ -1040,7 +1197,8 @@ topics:
     세부명: 고급 SQL 작성
     세세번호: 2
     세세명: 인덱스
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 2_2_4_인덱스
     prev: 3_2_2_1_뷰
     next: 3_2_2_3_집합_연산자
   - slug: 3_2_2_3_집합_연산자
@@ -1052,7 +1210,9 @@ topics:
     세부명: 고급 SQL 작성
     세세번호: 3
     세세명: 집합 연산자
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 2_2_1_집합연산자
+      - 1_1_3_연산자_및_명령문
     prev: 3_2_2_2_인덱스
     next: 3_2_2_4_조인
   - slug: 3_2_2_4_조인
@@ -1064,7 +1224,8 @@ topics:
     세부명: 고급 SQL 작성
     세세번호: 4
     세세명: 조인
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 2_2_2_조인_서브쿼리
     prev: 3_2_2_3_집합_연산자
     next: 3_2_2_5_서브쿼리
   - slug: 3_2_2_5_서브쿼리
@@ -1076,7 +1237,8 @@ topics:
     세부명: 고급 SQL 작성
     세세번호: 5
     세세명: 서브쿼리
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 2_2_2_조인_서브쿼리
     prev: 3_2_2_4_조인
     next: 3_3_1_1_관계_데이터_모델
   - slug: 3_3_1_1_관계_데이터_모델
@@ -1088,7 +1250,10 @@ topics:
     세부명: 관계데이터베이스 모델
     세세번호: 1
     세세명: 관계 데이터 모델
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 1_2_4_데이터_간_관계
+      - 1_1_1_데이터_타입
+      - 1_3_1_데이터_입출력
     prev: 3_2_2_5_서브쿼리
     next: 3_3_1_2_관계데이터언어_관계대수_관계해석
   - slug: 3_3_1_2_관계데이터언어_관계대수_관계해석
@@ -1112,7 +1277,8 @@ topics:
     세부명: 시스템카탈로그와 뷰
     세세번호: 1
     세세명: 데이터모델링 및 설계
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 2_1_1_설계_모델링_개념
     prev: 3_3_1_2_관계데이터언어_관계대수_관계해석
     next: 3_3_2_2_데이터모델_개념
   - slug: 3_3_2_2_데이터모델_개념
@@ -1124,7 +1290,10 @@ topics:
     세부명: 시스템카탈로그와 뷰
     세세번호: 2
     세세명: 데이터모델 개념
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 1_1_1_운영체제_개념
+      - 2_1_1_설계_모델링_개념
+      - 2_1_2_소프트웨어_아키텍처_개념
     prev: 3_3_2_1_데이터모델링_및_설계
     next: 3_3_2_3_개체-관계_E-R_모델
   - slug: 3_3_2_3_개체-관계_E-R_모델
@@ -1136,7 +1305,8 @@ topics:
     세부명: 시스템카탈로그와 뷰
     세세번호: 3
     세세명: 개체-관계(E-R)모델
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 1_2_2_E-R_모델링_이해
     prev: 3_3_2_2_데이터모델_개념
     next: 3_3_2_4_논리적_데이터모델링
   - slug: 3_3_2_4_논리적_데이터모델링
@@ -1160,7 +1330,10 @@ topics:
     세부명: 시스템카탈로그와 뷰
     세세번호: 5
     세세명: 데이터베이스 정규화
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 1_1_1_데이터베이스_개념
+      - 1_1_2_데이터베이스_유형_및_특징
+      - 1_2_3_정규화_이해
     prev: 3_3_2_4_논리적_데이터모델링
     next: 3_3_2_6_논리_데이터모델_품질검증
   - slug: 3_3_2_6_논리_데이터모델_품질검증
@@ -1196,7 +1369,9 @@ topics:
     세부명: 물리요소 조사 분석
     세세번호: 2
     세세명: 분산 데이터베이스
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 1_1_1_데이터베이스_개념
+      - 1_1_2_데이터베이스_유형_및_특징
     prev: 3_4_1_1_스토리지
     next: 3_4_1_3_데이터베이스_이중화_구성
   - slug: 3_4_1_3_데이터베이스_이중화_구성
@@ -1208,7 +1383,10 @@ topics:
     세부명: 물리요소 조사 분석
     세세번호: 3
     세세명: 데이터베이스 이중화 구성
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 1_2_3_인터넷_구성
+      - 1_1_1_데이터베이스_개념
+      - 1_1_2_데이터베이스_유형_및_특징
     prev: 3_4_1_2_분산_데이터베이스
     next: 3_4_1_4_데이터베이스_암호화
   - slug: 3_4_1_4_데이터베이스_암호화
@@ -1220,7 +1398,9 @@ topics:
     세부명: 물리요소 조사 분석
     세세번호: 4
     세세명: 데이터베이스 암호화
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 1_1_1_데이터베이스_개념
+      - 1_1_2_데이터베이스_유형_및_특징
     prev: 3_4_1_3_데이터베이스_이중화_구성
     next: 3_4_1_5_접근제어
   - slug: 3_4_1_5_접근제어
@@ -1244,7 +1424,9 @@ topics:
     세부명: 데이터베이스 물리속성설계
     세세번호: 1
     세세명: 파티셔닝
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 1_1_1_데이터베이스_개념
+      - 1_1_2_데이터베이스_유형_및_특징
     prev: 3_4_1_5_접근제어
     next: 3_4_2_2_클러스터링
   - slug: 3_4_2_2_클러스터링
@@ -1256,7 +1438,9 @@ topics:
     세부명: 데이터베이스 물리속성설계
     세세번호: 2
     세세명: 클러스터링
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 1_1_1_데이터베이스_개념
+      - 1_1_2_데이터베이스_유형_및_특징
     prev: 3_4_2_1_파티셔닝
     next: 3_4_2_3_데이터베이스_백업
   - slug: 3_4_2_3_데이터베이스_백업
@@ -1268,7 +1452,9 @@ topics:
     세부명: 데이터베이스 물리속성설계
     세세번호: 3
     세세명: 데이터베이스 백업
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 1_1_1_데이터베이스_개념
+      - 1_1_2_데이터베이스_유형_및_특징
     prev: 3_4_2_2_클러스터링
     next: 3_4_2_4_테이블_저장_사이징
   - slug: 3_4_2_4_테이블_저장_사이징
@@ -1280,7 +1466,9 @@ topics:
     세부명: 데이터베이스 물리속성설계
     세세번호: 4
     세세명: 테이블 저장 사이징
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 1_1_1_데이터베이스_개념
+      - 1_1_2_데이터베이스_유형_및_특징
     prev: 3_4_2_3_데이터베이스_백업
     next: 3_4_2_5_데이터_지역화_locality
   - slug: 3_4_2_5_데이터_지역화_locality
@@ -1292,7 +1480,10 @@ topics:
     세부명: 데이터베이스 물리속성설계
     세세번호: 5
     세세명: 데이터 지역화(locality)
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 1_1_1_데이터_타입
+      - 1_3_1_데이터_입출력
+      - 1_1_1_데이터베이스_개념
     prev: 3_4_2_4_테이블_저장_사이징
     next: 3_4_3_1_데이터베이스_무결성
   - slug: 3_4_3_1_데이터베이스_무결성
@@ -1304,7 +1495,10 @@ topics:
     세부명: 물리 데이터베이스 모델링
     세세번호: 1
     세세명: 데이터베이스 무결성
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 2_1_1_설계_모델링_개념
+      - 1_1_1_데이터베이스_개념
+      - 1_1_2_데이터베이스_유형_및_특징
     prev: 3_4_2_5_데이터_지역화_locality
     next: 3_4_3_2_칼럼_속성
   - slug: 3_4_3_2_칼럼_속성
@@ -1316,7 +1510,10 @@ topics:
     세부명: 물리 데이터베이스 모델링
     세세번호: 2
     세세명: 칼럼 속성
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 2_1_1_설계_모델링_개념
+      - 1_1_1_데이터베이스_개념
+      - 1_1_2_데이터베이스_유형_및_특징
     prev: 3_4_3_1_데이터베이스_무결성
     next: 3_4_3_3_키_종류
   - slug: 3_4_3_3_키_종류
@@ -1328,7 +1525,10 @@ topics:
     세부명: 물리 데이터베이스 모델링
     세세번호: 3
     세세명: 키 종류
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 1_1_2_운영체제_종류_및_특징
+      - 2_1_1_설계_모델링_개념
+      - 1_1_1_데이터베이스_개념
     prev: 3_4_3_2_칼럼_속성
     next: 3_4_3_4_반정규화
   - slug: 3_4_3_4_반정규화
@@ -1340,7 +1540,10 @@ topics:
     세부명: 물리 데이터베이스 모델링
     세세번호: 4
     세세명: 반정규화
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 2_1_1_설계_모델링_개념
+      - 1_1_1_데이터베이스_개념
+      - 1_1_2_데이터베이스_유형_및_특징
     prev: 3_4_3_3_키_종류
     next: 3_4_4_1_정규화
   - slug: 3_4_4_1_정규화
@@ -1352,7 +1555,10 @@ topics:
     세부명: 데이터베이스 반정규화
     세세번호: 1
     세세명: 정규화
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 1_1_1_데이터베이스_개념
+      - 1_1_2_데이터베이스_유형_및_특징
+      - 1_2_3_정규화_이해
     prev: 3_4_3_4_반정규화
     next: 3_4_5_1_물리데이터_모델_품질_기준
   - slug: 3_4_5_1_물리데이터_모델_품질_기준
@@ -1376,7 +1582,9 @@ topics:
     세부명: 물리데이터 모델 품질검토
     세세번호: 2
     세세명: 물리 E-R 다이어그램
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 1_2_2_E-R_모델링_이해
+      - 1_3_1_물리_데이터저장소
     prev: 3_4_5_1_물리데이터_모델_품질_기준
     next: 3_4_5_3_CRUD_분석
   - slug: 3_4_5_3_CRUD_분석
@@ -1400,7 +1608,8 @@ topics:
     세부명: 물리데이터 모델 품질검토
     세세번호: 4
     세세명: SQL 성능 튜닝
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 3_4_1_쿼리_성능_측정_도구
     prev: 3_4_5_3_CRUD_분석
     next: 3_5_1_1_초기데이터_구축
   - slug: 3_5_1_1_초기데이터_구축
@@ -1412,7 +1621,10 @@ topics:
     세부명: 데이터 전환 기술
     세세번호: 1
     세세명: 초기데이터 구축
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 1_3_1_개발자_개발환경_구축
+      - 1_1_1_데이터_타입
+      - 1_3_1_데이터_입출력
     prev: 3_4_5_4_SQL_성능_튜닝
     next: 3_5_1_2_ETL_Extraction_Transformation_Loading
   - slug: 3_5_1_2_ETL_Extraction_Transformation_Loading
@@ -1424,7 +1636,10 @@ topics:
     세부명: 데이터 전환 기술
     세세번호: 2
     세세명: ETL(Extraction,Transformation, Loading)
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 1_1_1_데이터_타입
+      - 1_3_1_데이터_입출력
+      - 1_1_3_데이터_무결성
     prev: 3_5_1_1_초기데이터_구축
     next: 3_5_1_3_파일_처리_기술
   - slug: 3_5_1_3_파일_처리_기술
@@ -1436,7 +1651,10 @@ topics:
     세부명: 데이터 전환 기술
     세세번호: 3
     세세명: 파일 처리 기술
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 1_1_1_데이터_타입
+      - 1_3_1_데이터_입출력
+      - 1_3_2_파일_입출력
     prev: 3_5_1_2_ETL_Extraction_Transformation_Loading
     next: 3_5_2_1_데이터_전환_수행_계획
   - slug: 3_5_2_1_데이터_전환_수행_계획
@@ -1448,7 +1666,10 @@ topics:
     세부명: 데이터 전환 수행
     세세번호: 1
     세세명: 데이터 전환 수행 계획
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 1_1_1_데이터_타입
+      - 1_3_1_데이터_입출력
+      - 1_1_3_데이터_무결성
     prev: 3_5_1_3_파일_처리_기술
     next: 3_5_2_2_체크리스트
   - slug: 3_5_2_2_체크리스트
@@ -1460,7 +1681,10 @@ topics:
     세부명: 데이터 전환 수행
     세세번호: 2
     세세명: 체크리스트
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 1_1_1_데이터_타입
+      - 1_3_1_데이터_입출력
+      - 1_1_3_데이터_무결성
     prev: 3_5_2_1_데이터_전환_수행_계획
     next: 3_5_2_3_데이터_검증
   - slug: 3_5_2_3_데이터_검증
@@ -1472,7 +1696,10 @@ topics:
     세부명: 데이터 전환 수행
     세세번호: 3
     세세명: 데이터 검증
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 3_3_1_소스코드_검증_기법
+      - 1_1_1_데이터_타입
+      - 1_3_1_데이터_입출력
     prev: 3_5_2_2_체크리스트
     next: 3_5_3_1_데이터_정제
   - slug: 3_5_3_1_데이터_정제
@@ -1484,7 +1711,10 @@ topics:
     세부명: 데이터 정제
     세세번호: 1
     세세명: 데이터 정제
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 1_1_1_데이터_타입
+      - 1_3_1_데이터_입출력
+      - 1_1_3_데이터_무결성
     prev: 3_5_2_3_데이터_검증
     next: 3_5_3_2_데이터_품질_분석
   - slug: 3_5_3_2_데이터_품질_분석
@@ -1496,7 +1726,10 @@ topics:
     세부명: 데이터 정제
     세세번호: 2
     세세명: 데이터 품질 분석
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 1_1_1_데이터_타입
+      - 1_3_1_데이터_입출력
+      - 1_1_3_데이터_무결성
     prev: 3_5_3_1_데이터_정제
     next: 3_5_3_3_오류_데이터_측정
   - slug: 3_5_3_3_오류_데이터_측정
@@ -1508,7 +1741,10 @@ topics:
     세부명: 데이터 정제
     세세번호: 3
     세세명: 오류 데이터 측정
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 1_1_1_데이터_타입
+      - 1_3_1_데이터_입출력
+      - 1_1_3_데이터_무결성
     prev: 3_5_3_2_데이터_품질_분석
     next: 4_1_1_1_개발환경_구축
   - slug: 4_1_1_1_개발환경_구축
@@ -1520,7 +1756,9 @@ topics:
     세부명: 개발환경 구축
     세세번호: 1
     세세명: 개발환경 구축
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 1_3_1_개발자_개발환경_구축
+      - 2_1_1_개발환경_구축
     prev: 3_5_3_3_오류_데이터_측정
     next: 4_1_1_2_서버_개발_프레임워크
   - slug: 4_1_1_2_서버_개발_프레임워크
@@ -1532,7 +1770,10 @@ topics:
     세부명: 개발환경 구축
     세세번호: 2
     세세명: 서버 개발 프레임워크
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 1_3_1_개발자_개발환경_구축
+      - 2_1_1_개발환경_구축
+      - 2_1_2_서버_프레임워크_이해
     prev: 4_1_1_1_개발환경_구축
     next: 4_1_2_1_보안_취약성_식별
   - slug: 4_1_2_1_보안_취약성_식별
@@ -1544,7 +1785,10 @@ topics:
     세부명: 서버 프로그램 구현
     세세번호: 1
     세세명: 보안 취약성 식별
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 2_4_1_보안_취약성_개념
+      - 3_1_2_프로그램_디버깅
+      - 2_1_2_서버_프레임워크_이해
     prev: 4_1_1_2_서버_개발_프레임워크
     next: 4_1_2_2_API
   - slug: 4_1_2_2_API
@@ -1556,7 +1800,10 @@ topics:
     세부명: 서버 프로그램 구현
     세세번호: 2
     세세명: API
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 3_1_2_프로그램_디버깅
+      - 2_1_2_서버_프레임워크_이해
+      - 2_4_2_API
     prev: 4_1_2_1_보안_취약성_식별
     next: 4_1_3_1_배치_프로그램
   - slug: 4_1_3_1_배치_프로그램
@@ -1568,7 +1815,8 @@ topics:
     세부명: 배치 프로그램 구현
     세세번호: 1
     세세명: 배치 프로그램
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 3_1_2_프로그램_디버깅
     prev: 4_1_2_2_API
     next: 4_2_1_1_데이터_타입
   - slug: 4_2_1_1_데이터_타입
@@ -1580,7 +1828,10 @@ topics:
     세부명: 기본문법 활용
     세세번호: 1
     세세명: 데이터 타입
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 1_1_1_데이터_타입
+      - 3_1_1_통합개발환경_IDE_도구_활용
+      - 1_3_1_데이터_입출력
     prev: 4_1_3_1_배치_프로그램
     next: 4_2_1_2_변수
   - slug: 4_2_1_2_변수
@@ -1592,7 +1843,9 @@ topics:
     세부명: 기본문법 활용
     세세번호: 2
     세세명: 변수
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 3_1_1_통합개발환경_IDE_도구_활용
+      - 1_1_2_변수
     prev: 4_2_1_1_데이터_타입
     next: 4_2_1_3_연산자
   - slug: 4_2_1_3_연산자
@@ -1604,7 +1857,10 @@ topics:
     세부명: 기본문법 활용
     세세번호: 3
     세세명: 연산자
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 3_1_1_통합개발환경_IDE_도구_활용
+      - 1_1_3_연산자_및_명령문
+      - 2_2_1_집합연산자
     prev: 4_2_1_2_변수
     next: 4_2_2_1_절차적_프로그래밍_언어
   - slug: 4_2_2_1_절차적_프로그래밍_언어
@@ -1616,7 +1872,10 @@ topics:
     세부명: 언어특성 활용
     세세번호: 1
     세세명: 절차적 프로그래밍 언어
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 1_2_1_절차적_프로그래밍_언어
+      - 1_2_2_객체지향_프로그래밍_언어
+      - 3_1_1_통합개발환경_IDE_도구_활용
     prev: 4_2_1_3_연산자
     next: 4_2_2_2_객체지향_프로그래밍_언어
   - slug: 4_2_2_2_객체지향_프로그래밍_언어
@@ -1628,7 +1887,10 @@ topics:
     세부명: 언어특성 활용
     세세번호: 2
     세세명: 객체지향 프로그래밍 언어
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 1_2_2_객체지향_프로그래밍_언어
+      - 1_2_1_절차적_프로그래밍_언어
+      - 2_2_1_객체지향_OOP_이해
     prev: 4_2_2_1_절차적_프로그래밍_언어
     next: 4_2_2_3_스크립트_언어
   - slug: 4_2_2_3_스크립트_언어
@@ -1640,7 +1902,10 @@ topics:
     세부명: 언어특성 활용
     세세번호: 3
     세세명: 스크립트 언어
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 1_2_3_스크립트_언어
+      - 1_1_4_쉘_스크립트_Shell_Script
+      - 3_1_1_통합개발환경_IDE_도구_활용
     prev: 4_2_2_2_객체지향_프로그래밍_언어
     next: 4_2_2_4_선언형_언어
   - slug: 4_2_2_4_선언형_언어
@@ -1652,7 +1917,10 @@ topics:
     세부명: 언어특성 활용
     세세번호: 4
     세세명: 선언형 언어
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 3_1_1_통합개발환경_IDE_도구_활용
+      - 1_2_1_절차적_프로그래밍_언어
+      - 1_2_2_객체지향_프로그래밍_언어
     prev: 4_2_2_3_스크립트_언어
     next: 4_2_3_1_라이브러리
   - slug: 4_2_3_1_라이브러리
@@ -1664,7 +1932,9 @@ topics:
     세부명: 라이브러리 활용
     세세번호: 1
     세세명: 라이브러리
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 1_3_3_라이브러리_패키지_설치
+      - 3_1_1_통합개발환경_IDE_도구_활용
     prev: 4_2_2_4_선언형_언어
     next: 4_2_3_2_데이터_입출력
   - slug: 4_2_3_2_데이터_입출력
@@ -1676,7 +1946,10 @@ topics:
     세부명: 라이브러리 활용
     세세번호: 2
     세세명: 데이터 입출력
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 1_3_1_데이터_입출력
+      - 1_3_3_라이브러리_패키지_설치
+      - 3_1_1_통합개발환경_IDE_도구_활용
     prev: 4_2_3_1_라이브러리
     next: 4_2_3_3_예외_처리
   - slug: 4_2_3_3_예외_처리
@@ -1688,7 +1961,10 @@ topics:
     세부명: 라이브러리 활용
     세세번호: 3
     세세명: 예외 처리
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 1_3_3_예외_처리
+      - 1_3_3_라이브러리_패키지_설치
+      - 3_1_1_통합개발환경_IDE_도구_활용
     prev: 4_2_3_2_데이터_입출력
     next: 4_2_3_4_프로토타입
   - slug: 4_2_3_4_프로토타입
@@ -1700,7 +1976,10 @@ topics:
     세부명: 라이브러리 활용
     세세번호: 4
     세세명: 프로토타입
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 1_3_3_라이브러리_패키지_설치
+      - 3_1_1_통합개발환경_IDE_도구_활용
+      - 1_3_4_프로토타입
     prev: 4_2_3_3_예외_처리
     next: 4_3_1_1_운영체제_종류
   - slug: 4_3_1_1_운영체제_종류
@@ -1712,7 +1991,10 @@ topics:
     세부명: 운영체제 기초 활용
     세세번호: 1
     세세명: 운영체제 종류
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 1_1_2_운영체제_종류_및_특징
+      - 1_1_1_운영체제_개념
+      - 1_1_3_운영체제_기본명령어
     prev: 4_2_3_4_프로토타입
     next: 4_3_1_2_메모리_관리
   - slug: 4_3_1_2_메모리_관리
@@ -1724,7 +2006,10 @@ topics:
     세부명: 운영체제 기초 활용
     세세번호: 2
     세세명: 메모리 관리
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 1_1_1_운영체제_개념
+      - 1_1_2_운영체제_종류_및_특징
+      - 1_1_3_운영체제_기본명령어
     prev: 4_3_1_1_운영체제_종류
     next: 4_3_1_3_프로세스_스케쥴링
   - slug: 4_3_1_3_프로세스_스케쥴링
@@ -1736,7 +2021,10 @@ topics:
     세부명: 운영체제 기초 활용
     세세번호: 3
     세세명: 프로세스 스케쥴링
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 1_1_1_운영체제_개념
+      - 1_1_2_운영체제_종류_및_특징
+      - 1_1_3_운영체제_기본명령어
     prev: 4_3_1_2_메모리_관리
     next: 4_3_1_4_환경변수
   - slug: 4_3_1_4_환경변수
@@ -1748,7 +2036,10 @@ topics:
     세부명: 운영체제 기초 활용
     세세번호: 4
     세세명: 환경변수
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 1_1_1_운영체제_개념
+      - 1_1_2_운영체제_종류_및_특징
+      - 1_1_3_운영체제_기본명령어
     prev: 4_3_1_3_프로세스_스케쥴링
     next: 4_3_1_5_shell_script
   - slug: 4_3_1_5_shell_script
@@ -1760,7 +2051,10 @@ topics:
     세부명: 운영체제 기초 활용
     세세번호: 5
     세세명: shell script
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 1_1_1_운영체제_개념
+      - 1_1_2_운영체제_종류_및_특징
+      - 1_1_3_운영체제_기본명령어
     prev: 4_3_1_4_환경변수
     next: 4_3_2_1_인터넷_구성의_개념
   - slug: 4_3_2_1_인터넷_구성의_개념
@@ -1772,7 +2066,10 @@ topics:
     세부명: 네트워크 기초 활용
     세세번호: 1
     세세명: 인터넷 구성의 개념
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 1_1_1_운영체제_개념
+      - 1_2_3_인터넷_구성
+      - 2_1_1_설계_모델링_개념
     prev: 4_3_1_5_shell_script
     next: 4_3_2_2_네트워크_7_계층
   - slug: 4_3_2_2_네트워크_7_계층
@@ -1784,7 +2081,9 @@ topics:
     세부명: 네트워크 기초 활용
     세세번호: 2
     세세명: 네트워크 7 계층
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 1_2_2_OSI-7_계층
+      - 3_1_1_통합개발환경_IDE_도구_활용
     prev: 4_3_2_1_인터넷_구성의_개념
     next: 4_3_2_3_IP
   - slug: 4_3_2_3_IP
@@ -1796,7 +2095,9 @@ topics:
     세부명: 네트워크 기초 활용
     세세번호: 3
     세세명: IP
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 1_2_5_IP_주소_체계
+      - 3_1_1_통합개발환경_IDE_도구_활용
     prev: 4_3_2_2_네트워크_7_계층
     next: 4_3_2_4_TCP_UDP
   - slug: 4_3_2_4_TCP_UDP
@@ -1808,7 +2109,9 @@ topics:
     세부명: 네트워크 기초 활용
     세세번호: 4
     세세명: TCP/UDP
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 1_2_4_TCP_UDP
+      - 3_1_1_통합개발환경_IDE_도구_활용
     prev: 4_3_2_3_IP
     next: 4_3_3_1_웹서버
   - slug: 4_3_3_1_웹서버
@@ -1820,7 +2123,9 @@ topics:
     세부명: 기본 개발환경 구축
     세세번호: 1
     세세명: 웹서버
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 1_3_1_개발자_개발환경_구축
+      - 2_1_1_개발환경_구축
     prev: 4_3_2_4_TCP_UDP
     next: 4_3_3_2_DB서버
   - slug: 4_3_3_2_DB서버
@@ -1832,7 +2137,9 @@ topics:
     세부명: 기본 개발환경 구축
     세세번호: 2
     세세명: DB서버
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 1_3_1_개발자_개발환경_구축
+      - 2_1_1_개발환경_구축
     prev: 4_3_3_1_웹서버
     next: 4_3_3_3_패키지
   - slug: 4_3_3_3_패키지
@@ -1844,7 +2151,10 @@ topics:
     세부명: 기본 개발환경 구축
     세세번호: 3
     세세명: 패키지
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 1_3_1_개발자_개발환경_구축
+      - 2_1_1_개발환경_구축
+      - 1_3_3_라이브러리_패키지_설치
     prev: 4_3_3_2_DB서버
     next: 5_1_1_1_소프트웨어_생명주기_모델
   - slug: 5_1_1_1_소프트웨어_생명주기_모델
@@ -1856,7 +2166,9 @@ topics:
     세부명: 소프트웨어개발 방법론선정
     세세번호: 1
     세세명: 소프트웨어 생명주기 모델
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 1_3_4_소프트웨어_버전관리_도구_설치
+      - 2_1_2_소프트웨어_아키텍처_개념
     prev: 4_3_3_3_패키지
     next: 5_1_1_2_소프트웨어_개발_방법론
   - slug: 5_1_1_2_소프트웨어_개발_방법론
@@ -1868,7 +2180,9 @@ topics:
     세부명: 소프트웨어개발 방법론선정
     세세번호: 2
     세세명: 소프트웨어 개발 방법론
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 1_3_4_소프트웨어_버전관리_도구_설치
+      - 2_1_2_소프트웨어_아키텍처_개념
     prev: 5_1_1_1_소프트웨어_생명주기_모델
     next: 5_1_1_3_요구공학_방법론
   - slug: 5_1_1_3_요구공학_방법론
@@ -1904,7 +2218,9 @@ topics:
     세부명: 소프트웨어개발 방법론테일러링
     세세번호: 1
     세세명: 소프트웨어 개발 표준
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 1_3_4_소프트웨어_버전관리_도구_설치
+      - 2_1_2_소프트웨어_아키텍처_개념
     prev: 5_1_1_4_비용산정_모델
     next: 5_1_2_2_테일러링_기준
   - slug: 5_1_2_2_테일러링_기준
@@ -1928,7 +2244,10 @@ topics:
     세부명: 소프트웨어개발 방법론테일러링
     세세번호: 3
     세세명: 소프트웨어 개발 프레임워크
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 1_3_4_소프트웨어_버전관리_도구_설치
+      - 2_1_2_소프트웨어_아키텍처_개념
+      - 2_1_2_서버_프레임워크_이해
     prev: 5_1_2_2_테일러링_기준
     next: 5_2_1_1_IT_신기술_및_네트워크_장비트렌드_정보
   - slug: 5_2_1_1_IT_신기술_및_네트워크_장비트렌드_정보
@@ -1940,7 +2259,10 @@ topics:
     세부명: 네트워크 구축 관리
     세세번호: 1
     세세명: IT 신기술 및 네트워크 장비트렌드 정보
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 1_3_1_개발자_개발환경_구축
+      - 3_1_5_애플리케이션_결함_관리
+      - 3_3_2_형상관리
     prev: 5_1_2_3_소프트웨어_개발_프레임워크
     next: 5_2_1_2_네트워크_장비_라우터_백본스위치_등
   - slug: 5_2_1_2_네트워크_장비_라우터_백본스위치_등
@@ -1952,7 +2274,10 @@ topics:
     세부명: 네트워크 구축 관리
     세세번호: 2
     세세명: 네트워크 장비(라우터, 백본스위치 등)
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 1_3_1_개발자_개발환경_구축
+      - 3_1_5_애플리케이션_결함_관리
+      - 3_3_2_형상관리
     prev: 5_2_1_1_IT_신기술_및_네트워크_장비트렌드_정보
     next: 5_2_2_1_IT_신기술_및_SW_개발_트렌드_정보
   - slug: 5_2_2_1_IT_신기술_및_SW_개발_트렌드_정보
@@ -1964,7 +2289,10 @@ topics:
     세부명: SW 구축 관리
     세세번호: 1
     세세명: IT 신기술 및 SW 개발 트렌드 정보
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 1_3_1_개발자_개발환경_구축
+      - 3_1_5_애플리케이션_결함_관리
+      - 3_3_2_형상관리
     prev: 5_2_1_2_네트워크_장비_라우터_백본스위치_등
     next: 5_2_2_2_SW개발보안_정책
   - slug: 5_2_2_2_SW개발보안_정책
@@ -1976,7 +2304,10 @@ topics:
     세부명: SW 구축 관리
     세세번호: 2
     세세명: SW개발보안 정책
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 1_3_1_개발자_개발환경_구축
+      - 3_1_5_애플리케이션_결함_관리
+      - 3_3_2_형상관리
     prev: 5_2_2_1_IT_신기술_및_SW_개발_트렌드_정보
     next: 5_2_3_1_IT_신기술_및_서버장비_트렌드_정보
   - slug: 5_2_3_1_IT_신기술_및_서버장비_트렌드_정보
@@ -1988,7 +2319,10 @@ topics:
     세부명: HW 구축 관리
     세세번호: 1
     세세명: IT 신기술 및 서버장비 트렌드 정보
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 1_3_1_개발자_개발환경_구축
+      - 3_1_5_애플리케이션_결함_관리
+      - 3_3_2_형상관리
     prev: 5_2_2_2_SW개발보안_정책
     next: 5_2_3_2_서버장비_운영_Secure-OS_운영체제_NAS_DAS_SAN_고가용성_등
   - slug: 5_2_3_2_서버장비_운영_Secure-OS_운영체제_NAS_DAS_SAN_고가용성_등
@@ -2000,7 +2334,10 @@ topics:
     세부명: HW 구축 관리
     세세번호: 2
     세세명: 서버장비 운영(Secure-OS,운영체제, NAS, DAS, SAN, 고가용성 등)
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 1_1_1_운영체제_개념
+      - 1_1_2_운영체제_종류_및_특징
+      - 1_1_3_운영체제_기본명령어
     prev: 5_2_3_1_IT_신기술_및_서버장비_트렌드_정보
     next: 5_2_4_1_IT_신기술_및_데이터베이스기술_트렌드_정보
   - slug: 5_2_4_1_IT_신기술_및_데이터베이스기술_트렌드_정보
@@ -2012,7 +2349,10 @@ topics:
     세부명: DB 구축 관리
     세세번호: 1
     세세명: IT 신기술 및 데이터베이스기술 트렌드 정보
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 1_3_1_개발자_개발환경_구축
+      - 3_1_5_애플리케이션_결함_관리
+      - 3_3_2_형상관리
     prev: 5_2_3_2_서버장비_운영_Secure-OS_운영체제_NAS_DAS_SAN_고가용성_등
     next: 5_2_4_2_데이터베이스_관리기능
   - slug: 5_2_4_2_데이터베이스_관리기능
@@ -2024,7 +2364,10 @@ topics:
     세부명: DB 구축 관리
     세세번호: 2
     세세명: 데이터베이스 관리기능
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 1_3_1_개발자_개발환경_구축
+      - 3_1_5_애플리케이션_결함_관리
+      - 3_3_2_형상관리
     prev: 5_2_4_1_IT_신기술_및_데이터베이스기술_트렌드_정보
     next: 5_2_4_3_데이터베이스_표준화
   - slug: 5_2_4_3_데이터베이스_표준화
@@ -2036,7 +2379,10 @@ topics:
     세부명: DB 구축 관리
     세세번호: 3
     세세명: 데이터베이스 표준화
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 1_3_1_개발자_개발환경_구축
+      - 3_1_5_애플리케이션_결함_관리
+      - 3_3_2_형상관리
     prev: 5_2_4_2_데이터베이스_관리기능
     next: 5_3_1_1_Secure_SDLC_SoftwareDevelopment_Life_Cycle
   - slug: 5_3_1_1_Secure_SDLC_SoftwareDevelopment_Life_Cycle
@@ -2048,7 +2394,9 @@ topics:
     세부명: SW개발 보안 설계
     세세번호: 1
     세세명: Secure SDLC(SoftwareDevelopment Life Cycle)
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 2_1_1_설계_모델링_개념
+      - 2_4_1_보안_취약성_개념
     prev: 5_2_4_3_데이터베이스_표준화
     next: 5_3_1_2_입력데이터_검증_및_표현
   - slug: 5_3_1_2_입력데이터_검증_및_표현
@@ -2060,7 +2408,10 @@ topics:
     세부명: SW개발 보안 설계
     세세번호: 2
     세세명: 입력데이터 검증 및 표현
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 2_1_1_설계_모델링_개념
+      - 3_3_1_소스코드_검증_기법
+      - 2_4_1_보안_취약성_개념
     prev: 5_3_1_1_Secure_SDLC_SoftwareDevelopment_Life_Cycle
     next: 5_3_1_3_보안기능_인증_접근제어_기밀성_권한_관리_등
   - slug: 5_3_1_3_보안기능_인증_접근제어_기밀성_권한_관리_등
@@ -2072,7 +2423,10 @@ topics:
     세부명: SW개발 보안 설계
     세세번호: 3
     세세명: 보안기능(인증, 접근제어, 기밀성, 권한 관리 등)
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 2_1_1_설계_모델링_개념
+      - 3_1_5_애플리케이션_결함_관리
+      - 3_3_2_형상관리
     prev: 5_3_1_2_입력데이터_검증_및_표현
     next: 5_3_1_4_에러처리
   - slug: 5_3_1_4_에러처리
@@ -2084,7 +2438,9 @@ topics:
     세부명: SW개발 보안 설계
     세세번호: 4
     세세명: 에러처리
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 2_1_1_설계_모델링_개념
+      - 2_4_1_보안_취약성_개념
     prev: 5_3_1_3_보안기능_인증_접근제어_기밀성_권한_관리_등
     next: 5_3_1_5_세션통제
   - slug: 5_3_1_5_세션통제
@@ -2096,7 +2452,9 @@ topics:
     세부명: SW개발 보안 설계
     세세번호: 5
     세세명: 세션통제
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 2_1_1_설계_모델링_개념
+      - 2_4_1_보안_취약성_개념
     prev: 5_3_1_4_에러처리
     next: 5_3_2_1_암호_알고리즘
   - slug: 5_3_2_1_암호_알고리즘
@@ -2108,7 +2466,8 @@ topics:
     세부명: SW개발 보안 구현
     세세번호: 1
     세세명: 암호 알고리즘
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 2_4_1_보안_취약성_개념
     prev: 5_3_1_5_세션통제
     next: 5_3_2_2_코드오류
   - slug: 5_3_2_2_코드오류
@@ -2120,7 +2479,8 @@ topics:
     세부명: SW개발 보안 구현
     세세번호: 2
     세세명: 코드오류
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 2_4_1_보안_취약성_개념
     prev: 5_3_2_1_암호_알고리즘
     next: 5_3_2_3_캡슐화
   - slug: 5_3_2_3_캡슐화
@@ -2132,7 +2492,8 @@ topics:
     세부명: SW개발 보안 구현
     세세번호: 3
     세세명: 캡슐화
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 2_4_1_보안_취약성_개념
     prev: 5_3_2_2_코드오류
     next: 5_3_2_4_API_오용
   - slug: 5_3_2_4_API_오용
@@ -2144,7 +2505,9 @@ topics:
     세부명: SW개발 보안 구현
     세세번호: 4
     세세명: API 오용
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 2_4_1_보안_취약성_개념
+      - 2_4_2_API
     prev: 5_3_2_3_캡슐화
     next: 5_4_1_1_서비스_공격_유형
   - slug: 5_4_1_1_서비스_공격_유형
@@ -2156,7 +2519,10 @@ topics:
     세부명: 시스템 보안 설계
     세세번호: 1
     세세명: 서비스 공격 유형
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 2_1_1_설계_모델링_개념
+      - 2_4_1_보안_취약성_개념
+      - 1_1_2_데이터베이스_유형_및_특징
     prev: 5_3_2_4_API_오용
     next: 5_4_1_2_서버_인증
   - slug: 5_4_1_2_서버_인증
@@ -2168,7 +2534,10 @@ topics:
     세부명: 시스템 보안 설계
     세세번호: 2
     세세명: 서버 인증
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 2_1_1_설계_모델링_개념
+      - 2_1_2_서버_프레임워크_이해
+      - 2_4_1_보안_취약성_개념
     prev: 5_4_1_1_서비스_공격_유형
     next: 5_4_1_3_서버_접근통제
   - slug: 5_4_1_3_서버_접근통제
@@ -2180,7 +2549,10 @@ topics:
     세부명: 시스템 보안 설계
     세세번호: 3
     세세명: 서버 접근통제
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 2_1_1_설계_모델링_개념
+      - 2_1_2_서버_프레임워크_이해
+      - 2_4_1_보안_취약성_개념
     prev: 5_4_1_2_서버_인증
     next: 5_4_1_4_보안_아키텍처
   - slug: 5_4_1_4_보안_아키텍처
@@ -2192,7 +2564,10 @@ topics:
     세부명: 시스템 보안 설계
     세세번호: 4
     세세명: 보안 아키텍처
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 2_1_1_설계_모델링_개념
+      - 2_1_2_소프트웨어_아키텍처_개념
+      - 2_4_1_보안_취약성_개념
     prev: 5_4_1_3_서버_접근통제
     next: 5_4_1_5_보안_Framework
   - slug: 5_4_1_5_보안_Framework
@@ -2204,7 +2579,9 @@ topics:
     세부명: 시스템 보안 설계
     세세번호: 5
     세세명: 보안 Framework
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 2_1_1_설계_모델링_개념
+      - 2_4_1_보안_취약성_개념
     prev: 5_4_1_4_보안_아키텍처
     next: 5_4_2_1_로그_분석
   - slug: 5_4_2_1_로그_분석
@@ -2216,7 +2593,8 @@ topics:
     세부명: 시스템 보안 구현
     세세번호: 1
     세세명: 로그 분석
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 2_4_1_보안_취약성_개념
     prev: 5_4_1_5_보안_Framework
     next: 5_4_2_2_보안_솔루션
   - slug: 5_4_2_2_보안_솔루션
@@ -2228,7 +2606,8 @@ topics:
     세부명: 시스템 보안 구현
     세세번호: 2
     세세명: 보안 솔루션
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 2_4_1_보안_취약성_개념
     prev: 5_4_2_1_로그_분석
     next: 5_4_2_3_취약점_분석
   - slug: 5_4_2_3_취약점_분석
@@ -2240,6 +2619,7 @@ topics:
     세부명: 시스템 보안 구현
     세세번호: 3
     세세명: 취약점 분석
-    related_jeongcheosangi: []
+    related_jeongcheosangi:
+      - 2_4_1_보안_취약성_개념
     prev: 5_4_2_2_보안_솔루션
     next: null
