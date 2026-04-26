@@ -195,3 +195,51 @@ Spec D 설계 `docs/superpowers/specs/2026-04-24-정처산기-실기-design.md` 
 - [ ] 기존 필기 70 topic URL 모두 정상
 - [ ] 데스크톱 3단 레이아웃 regression 0
 - [ ] 홈 subject 통계 카드는 필기 기준 (변화 없음)
+
+## 10. 정처기(정보처리기사) 필기 track (Spec E)
+
+Spec E `docs/superpowers/specs/2026-04-25-정처기-필기-design.md` §12 기준.
+
+### 데이터
+- [ ] `docs/정처기/필기/` 에 187 토픽 .md 파일 존재 (5 outline + 187 콘텐츠)
+- [ ] 모든 파일 frontmatter `subject: 정처기, track: 필기, 대영역번호, 대영역, 중영역번호, 중영역, 세부번호, 세부명, 세세번호, 세세명, slug, prev, next, related_jeongcheosangi` 유효
+- [ ] 모든 파일 크기 60-110 KB (5과목 보안만 110 KB 허용)
+- [ ] 각 토픽의 `related_jeongcheosangi` 배열 형태, 정처산기 70 slug 매핑
+
+### 뷰어 통합
+- [ ] Astro 빌드 277 docs (정처산기 90 + 정처기 187)
+- [ ] SubjectTree: 정처기 > 필기 > 대영역(5) > 중영역(21) > 세부(57) collapsible > 토픽
+- [ ] 정처기 토픽 페이지 URL: `/jeongcheogi/pilgi/{slug}`
+- [ ] Breadcrumb 4단 (대영역 > 중영역 > 세부명 > 세세명)
+- [ ] PageActionBar: prev/next 정처기 체인 (1_1_1_1_* → 5_4_2_3_*) 동작
+- [ ] RelatedList "📚 관련 정처산기 토픽" 표시 (cross-link 있는 토픽만)
+
+### 콘텐츠 품질
+- [ ] 7섹션 (학습목표·개념·심화·실무·오개념·기출변형·출제트렌드) 모두 존재
+- [ ] 학습 목표 "~할 수 있다" 3-5개
+- [ ] 기출·변형 8-12개 (객관식 5지선다), 출처 "공식 출제기준 X-Y-Z-W 기반 변형"
+- [ ] 직접 기출 인용 0건
+- [ ] 키워드 체크리스트 30-50개
+- [ ] 연습문제 5-10개 + `<details>` 정답 감춤
+- [ ] SQL 토픽 (3_*) 는 SQL 코드 블록 ≥10
+- [ ] 보안 토픽 (5_3·5_4) 는 KISA/OWASP 표준 인용
+
+### 검색
+- [ ] search-index.json 에 정처기 187 토픽 포함 (총 277 docs)
+- [ ] gzip < 2 MB (현재 ~634 KB)
+- [ ] "OSI 7계층" "Secure SDLC" "디자인 패턴" "DRM" "ETL" "암호 알고리즘" 검색 정상
+
+### Cross-link
+- [ ] 154/187 토픽이 `related_jeongcheosangi` 채워짐 (cross-link 매핑 결과)
+- [ ] viewer 정처기 토픽 페이지에서 "📚 관련 정처산기 토픽" 섹션 노출 + 링크 클릭 시 정처산기 토픽 이동
+
+### 모바일 UX regression
+- [ ] 정처기 토픽에서 chrome auto-hide 정상
+- [ ] 탭바 4탭 (변화 없음)
+- [ ] 4단 collapsible tree 모바일 가독성 OK
+- [ ] PageActionBar 44pt touch target
+
+### 회귀 (정처산기·실기·데스크톱)
+- [ ] 기존 정처산기 90 토픽 (필기 70 + 실기 20) URL 모두 정상
+- [ ] 데스크톱 3단 레이아웃 regression 0
+- [ ] Lighthouse 점수 ≥ 이전
