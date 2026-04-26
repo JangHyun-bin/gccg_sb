@@ -10,6 +10,7 @@ work/*
 !work/silgi_topics.yaml
 !work/jeongcheogi_topics.yaml
 !work/jeongcheogi_cross_link_map.yaml
+!work/jeongcheosangi_v3_backlog.md
 .env
 .ruff_cache/
 .pytest_cache/
