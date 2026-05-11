@@ -175,64 +175,37 @@ def build_subject_tree(subject_dir: Path) -> dict:
     return {"tracks": tracks}
 
 
+def _discover_subjects() -> list[tuple[str, dict]]:
+    """docs/ 의 1차 하위 디렉토리 중 _meta.json 이 있는 것 = 자격 컬렉션.
+
+    매니페스트 기반 일반화: 새 자격 추가 시 docs/<자격명>/_meta.json + 콘텐츠만
+    더하면 자동으로 index.json·README 에 반영된다.
+    """
+    out: list[tuple[str, dict]] = []
+    for s_dir in sorted(DOCS.iterdir()):
+        if not s_dir.is_dir():
+            continue
+        meta_path = s_dir / "_meta.json"
+        if not meta_path.exists():
+            continue
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        out.append((nfc(s_dir.name), meta))
+    return out
+
+
 def main() -> None:
     subjects: list[dict] = []
-    # 정처산기
-    jung_dir = DOCS / nfc("정처산기")
-    if jung_dir.exists():
-        meta_path = jung_dir / "_meta.json"
-        meta = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else {}
-        tree = build_subject_tree(jung_dir)
+    discovered = _discover_subjects()
+
+    for name, meta in discovered:
+        s_dir = DOCS / name
+        tree = build_subject_tree(s_dir)
         subjects.append(
             {
-                "path": "정처산기",
-                "display": meta.get("full_name", "정처산기"),
+                "path": name,
+                "display": meta.get("full_name", name),
                 "meta": meta,
                 **tree,
-            }
-        )
-
-    # 독학사
-    dh_dir = DOCS / nfc("독학사")
-    if dh_dir.exists():
-        # levels: 3단계, 4단계
-        level_entries: list[dict] = []
-        for level_dir in sorted(dh_dir.iterdir()):
-            if not level_dir.is_dir():
-                continue
-            level = nfc(level_dir.name)
-            subjects_in_level: list[dict] = []
-            for sdir in sorted(level_dir.iterdir()):
-                if not sdir.is_dir():
-                    continue
-                sname = nfc(sdir.name)
-                smeta_path = sdir / "_meta.json"
-                smeta = (
-                    json.loads(smeta_path.read_text(encoding="utf-8"))
-                    if smeta_path.exists()
-                    else {}
-                )
-                docs = scan_documents(sdir)
-                subjects_in_level.append(
-                    {
-                        "path": sname,
-                        "display": sname,
-                        "meta": smeta,
-                        "documents": docs,
-                    }
-                )
-            level_entries.append(
-                {
-                    "path": level,
-                    "display": level,
-                    "subjects": subjects_in_level,
-                }
-            )
-        subjects.append(
-            {
-                "path": "독학사",
-                "display": "독학사 컴퓨터공학",
-                "levels": level_entries,
             }
         )
 
@@ -247,26 +220,26 @@ def main() -> None:
     readme_lines = [
         "# 시험 자료 컬렉션",
         "",
-        "정처산기(정보처리산업기사)와 독학사 컴퓨터공학 3·4단계 시험 자료를 파싱해 Markdown으로 구조화한 결과.",
+        "정보처리기사·정보처리산업기사 학습 자료를 LLM(Claude Sonnet 4.6)으로 생성·구조화한 결과.",
         "",
-        "- 원본: `ref/` (PDF, HWP)",
-        "- 파이프라인: `scripts/` (extract → normalize → render → build_index → verify)",
-        "- 뷰어 진입점: `docs/index.json`",
+        "- 파이프라인: `../scripts/` (extract → normalize → render → build_index → verify)",
+        "- 뷰어 진입점: `index.json`",
+        "- 웹 뷰어: <https://gccg-sb.vercel.app>",
+        "- 라이선스: [CC BY-NC-SA 4.0](../LICENSE-CONTENT) — LLM 생성 학습 보조 자료",
         "",
         "## 수록 현황",
         "",
     ]
 
-    # 정처산기
-    readme_lines.append("### 정처산기 (정보처리산업기사)")
-    readme_lines.append("")
-    jung = DOCS / nfc("정처산기")
-    if jung.exists():
-        for track_dir in sorted(jung.iterdir()):
+    for name, meta in discovered:
+        full_name = meta.get("full_name", name)
+        readme_lines.append(f"### {name} ({full_name})")
+        readme_lines.append("")
+        s_dir = DOCS / name
+        for track_dir in sorted(s_dir.iterdir()):
             if not track_dir.is_dir():
                 continue
             readme_lines.append(f"- **{nfc(track_dir.name)}**")
-            # 중첩 과목 디렉토리
             subject_subdirs = [c for c in sorted(track_dir.iterdir()) if c.is_dir()]
             if subject_subdirs:
                 for sdir in subject_subdirs:
@@ -288,25 +261,7 @@ def main() -> None:
                     title = fm.get("title", p.stem)
                     rel = p.relative_to(DOCS).as_posix()
                     readme_lines.append(f"  - [{title}]({rel})")
-    readme_lines.append("")
-
-    # 독학사
-    readme_lines.append("### 독학사 컴퓨터공학")
-    readme_lines.append("")
-    if (DOCS / nfc("독학사")).exists():
-        for level_dir in sorted((DOCS / nfc("독학사")).iterdir()):
-            if not level_dir.is_dir():
-                continue
-            readme_lines.append(f"- **{nfc(level_dir.name)}**")
-            for sdir in sorted(level_dir.iterdir()):
-                if not sdir.is_dir():
-                    continue
-                sname = nfc(sdir.name)
-                main_md = sdir / "출제기준.md"
-                if main_md.exists():
-                    rel = main_md.relative_to(DOCS).as_posix()
-                    readme_lines.append(f"  - [{sname}]({rel})")
-    readme_lines.append("")
+        readme_lines.append("")
 
     (DOCS / "README.md").write_text("\n".join(readme_lines) + "\n", encoding="utf-8")
 
