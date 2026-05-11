@@ -21,7 +21,7 @@ est_read_min: 25
 word_count_target: 9000
 tags: ["정처산기", "필기", "데이터베이스활용", "SQL", "DCL", "권한관리"]
 status: generated
-generated_by: claude-opus-4-6
+generated_by: llm
 generated_at: "2026-04-14"
 ---
 

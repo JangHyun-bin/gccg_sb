@@ -15,8 +15,6 @@ export function checkLinks(entries: LinkEntry[]): LinkError[] {
   const slugs = new Set(entries.map((e) => e.slug));
   const errors: LinkError[] = [];
 
-  // Strip optional relative path prefix (e.g., "../dir/") and .md suffix,
-  // leaving the basename to match against slugs.
   const resolve = (v: string) => {
     const basename = v.split(/[\\/]/).pop() ?? v;
     return basename.replace(/\.md$/, '');

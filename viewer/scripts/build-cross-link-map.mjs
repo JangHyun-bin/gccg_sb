@@ -4,7 +4,6 @@ import yaml from 'js-yaml';
 
 const ROOT = 'D:/HB/gccg_bible/gccg_sb';
 
-// 1. 정처산기 70 slug + title 수집
 const sangiPath = `${ROOT}/docs/정처산기/필기`;
 const sangiSubjects = await readdir(sangiPath);
 const sangiTopics = [];

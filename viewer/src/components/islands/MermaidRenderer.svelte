@@ -14,7 +14,7 @@
         securityLevel: 'loose',
         themeVariables: isDark
           ? {
-              // Dark: 순검정 배경 위에서 노드 박스와 텍스트가 또렷하게.
+
               background: '#000000',
               primaryColor: '#1f2937',
               primaryTextColor: '#ffffff',
@@ -45,7 +45,7 @@
               sequenceNumberColor: '#ffffff',
             }
           : {
-              // Light: 순백 배경 위에서 가독성 최대.
+
               background: '#ffffff',
               primaryColor: '#f1f5f9',
               primaryTextColor: '#0f172a',

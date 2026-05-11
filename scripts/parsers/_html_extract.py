@@ -11,7 +11,6 @@ import re
 
 from selectolax.parser import HTMLParser
 
-# 공통 노이즈 태그 (HTML5 시맨틱 + 폼)
 DEFAULT_NOISE_TAGS = (
     "script",
     "style",
@@ -23,7 +22,6 @@ DEFAULT_NOISE_TAGS = (
     "noscript",
 )
 
-# 우선순위 컨테이너 셀렉터 (html_static 기본값)
 DEFAULT_CONTAINER_SELECTORS = (
     "main",
     "article",
@@ -50,9 +48,9 @@ _ENTITIES = {
 }
 
 _TRAILING_NAV_PATTERNS = (
-    # 단일행 footer 패턴
+
     re.compile(r"^.*Hosting by.*$", re.IGNORECASE),
-    re.compile(r"^.*HTML rendering created.*$", re.IGNORECASE),  # "by"가 다음 줄로 갈 수 있어 키워드만
+    re.compile(r"^.*HTML rendering created.*$", re.IGNORECASE),
     re.compile(r"^.*Page last (modified|reviewed).*$", re.IGNORECASE),
     re.compile(r"^.*<<<.*Home.*Next.*>>>.*$", re.IGNORECASE),
     re.compile(r"^.*<<<.*Previous.*Home.*$", re.IGNORECASE),
@@ -62,16 +60,15 @@ _TRAILING_NAV_PATTERNS = (
     re.compile(r"^\s*All rights reserved\.?\s*$", re.IGNORECASE),
     re.compile(r"^.*Trending in.*$", re.IGNORECASE),
     re.compile(r"^.*Try GeeksforGeeks.*$", re.IGNORECASE),
-    # 다중행 footer 단일 토큰 (POSIX의 분리된 <<< / Previous / Home / Next / >>> 같은 케이스)
+
     re.compile(r"^\s*<<<\s*$"),
     re.compile(r"^\s*>>>\s*$"),
     re.compile(r"^\s*Previous\s*$", re.IGNORECASE),
     re.compile(r"^\s*Home\s*$", re.IGNORECASE),
     re.compile(r"^\s*Next\s*$", re.IGNORECASE),
-    re.compile(r"^\s*by\s+[A-Z][a-z]+(\s+[A-Z][a-z]+)+\s*$"),  # "by Michael Kerrisk" 같은 분리된 라인
+    re.compile(r"^\s*by\s+[A-Z][a-z]+(\s+[A-Z][a-z]+)+\s*$"),
 )
-_TRAILING_WINDOW = 15  # 마지막 15줄 안에서만 검사
-
+_TRAILING_WINDOW = 15
 
 def _strip_trailing_nav(text: str) -> str:
     """문서 끝부분의 nav/footer/copyright 라인 제거.
@@ -89,17 +86,15 @@ def _strip_trailing_nav(text: str) -> str:
         if any(p.search(ln) for p in _TRAILING_NAV_PATTERNS):
             continue
         keep.append(ln)
-    # trailing 빈 줄 정리
+
     while keep and not keep[-1].strip():
         keep.pop()
     return ("\n".join(keep) + "\n") if keep else ""
-
 
 def _decode_entities(s: str) -> str:
     for k, v in _ENTITIES.items():
         s = s.replace(k, v)
     return s
-
 
 def extract(
     html: str,
@@ -116,7 +111,7 @@ def extract(
         container_selectors: 본문 컨테이너 우선순위 셀렉터. 첫 매치 사용.
         extra_noise_selectors: 사이트 특화 추가 노이즈 셀렉터 (예: GfG의 .GFG_AD_*)
     """
-    # (1) <pre> 블록은 줄바꿈 보존을 위해 먼저 placeholder로 치환
+
     pre_blocks: list[str] = []
 
     def _stash(m):
@@ -128,11 +123,9 @@ def extract(
 
     html = _PRE_RE.sub(_stash, html)
 
-    # (2) 블록 element 끝에 \n\n + <br>은 \n
     html = _BLOCK_END_RE.sub(lambda m: m.group(0) + "\n\n", html)
     html = _BR_RE.sub("\n", html)
 
-    # (3) selectolax 파싱 + 노이즈 제거
     tree = HTMLParser(html)
     for tag in DEFAULT_NOISE_TAGS:
         for node in tree.css(tag):
@@ -141,7 +134,6 @@ def extract(
         for node in tree.css(sel):
             node.decompose()
 
-    # (4) 컨테이너 우선순위 선택
     container = None
     for sel in container_selectors:
         nodes = tree.css(sel)
@@ -151,22 +143,18 @@ def extract(
     if container is None:
         return ""
 
-    # (5) 인라인 = 공백 join (문장 보존)
     text = container.text(separator=" ", strip=False)
 
-    # (6) 공백·줄바꿈 정리
     text = re.sub(r"[ \t]+", " ", text)
     text = re.sub(r" *\n *", "\n", text)
     text = re.sub(r"\n{3,}", "\n\n", text)
 
-    # (7) <pre> placeholder를 fenced code block로 복원
     for i, code in enumerate(pre_blocks):
         text = text.replace(
             f"@@PRE_BLOCK_{i}@@",
             "```\n" + code.strip() + "\n```",
         )
 
-    # (8) trailing nav/footer 휴리스틱 trim
     text = _strip_trailing_nav(text)
 
     return text.strip() + "\n"

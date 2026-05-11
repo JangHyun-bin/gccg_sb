@@ -40,7 +40,7 @@ const docsCollection = defineCollection({
       })
       .optional(),
     updated_at: z.string().optional(),
-    // 실기 file
+
     검정방법: z.string().optional(),
     시험시간: z.string().optional(),
     적용기간: z.string().optional(),

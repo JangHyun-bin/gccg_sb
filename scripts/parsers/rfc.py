@@ -8,10 +8,7 @@ import httpx
 
 from schema import SourceEntry
 
-# 섹션 헤더 패턴: "1.", "2.1.", "10.5.3." 같은 dotted-number + 두 칸 공백 + 제목
-# 들여쓰기 없는 라인 시작에서만 매칭
 _SECTION_RE = re.compile(r"^(\d+(?:\.\d+)*\.)\s{1,4}(\S.*)$", re.MULTILINE)
-
 
 def _extract_section(text: str, header: str) -> str | None:
     """`header` 와 정확히 일치하는 섹션을 다음 섹션(서브섹션 포함) 직전까지 추출."""
@@ -24,13 +21,11 @@ def _extract_section(text: str, header: str) -> str | None:
         return None
     start = m_target.start()
 
-    # 다음 섹션 헤더(서브섹션 포함) 찾아 그 직전까지
     after = text[m_target.end():]
     m_next = _SECTION_RE.search(after)
     if m_next:
         return text[start : m_target.end() + m_next.start()].rstrip() + "\n"
     return text[start:].rstrip() + "\n"
-
 
 def _assemble(text: str, hints: list[str] | None) -> str:
     if not hints:
@@ -43,7 +38,6 @@ def _assemble(text: str, hints: list[str] | None) -> str:
         else:
             parts.append(f"[--- 섹션 미발견: {h} ---]\n")
     return "\n\n".join(parts)
-
 
 def parse(entry: SourceEntry, root: Path) -> str:
     if not entry.url:

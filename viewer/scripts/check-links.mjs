@@ -1,5 +1,4 @@
-// Prebuild: walks content/docs MVP scope, verifies related/prev/next targets exist.
-// Exits non-zero if broken links found.
+
 
 import { readdir, readFile } from 'node:fs/promises';
 import { join, dirname } from 'node:path';
@@ -30,7 +29,7 @@ for await (const file of walk(DOCS)) {
   const { data } = matter(raw);
   if (!data.slug) continue;
   if (data.status && data.status !== 'generated') continue;
-  // MVP scope: 정처산기 필기 + 실기, 정처기 필기 (Phase 1.3~)
+
   const inMvpScope =
     (data.subject === '정처산기' && (data.track === '필기' || data.track === '실기')) ||
     (data.subject === '정처기' && data.track === '필기');

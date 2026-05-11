@@ -13,7 +13,6 @@ for (const size of [192, 512]) {
   console.log(`icon-${size}.png generated`);
 }
 
-// Maskable: 여백 포함 + 어두운 배경
 const maskableInner = await sharp(svg).resize(384, 384).png().toBuffer();
 const maskable = await sharp({
   create: { width: 512, height: 512, channels: 4, background: '#1e293b' },

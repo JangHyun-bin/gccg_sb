@@ -55,7 +55,7 @@
         try {
           await index.import(k, v as any);
         } catch (e) {
-          // one key failing shouldn't abort all imports
+
           console.warn('import key failed:', k, e);
         }
       }
@@ -127,8 +127,8 @@
 </button>
 
 {#if open}
-  <!-- svelte-ignore a11y_click_events_have_key_events -->
-  <!-- svelte-ignore a11y_no_static_element_interactions -->
+  
+  
   <div class="search__backdrop" onclick={closeModal}></div>
   <div class="search__modal" role="dialog" aria-modal="true" aria-label="전체 검색">
     <input

@@ -1,12 +1,4 @@
-// Q-net 정보처리기사 출제기준 PDF/HWP 다운로드 자동화
-//
-// 동작:
-//   1) 출제기준 게시판으로 직접 이동 (/cst006.do?id=cst00601&code=1202)
-//   2) 게시글 리스트에서 "정보처리기사" 포함 가장 최신 행의 제목 링크 클릭 → 상세 페이지
-//   3) 상세 페이지의 첨부파일(.pdf/.hwp) 다운로드
-//
-// 실행: cd viewer && node scripts/fetch_jeonchaegi_pdf.mjs
-// 출력: D:/HB/gccg_bible/gccg_sb/ref/정처기_출제기준.{pdf|hwp|hwpx}
+
 
 import { chromium } from 'playwright';
 import { mkdir, writeFile, readdir, stat } from 'node:fs/promises';
@@ -42,16 +34,14 @@ async function main() {
   await page.goto(BOARD_URL, { waitUntil: 'networkidle', timeout: 30000 });
   console.log(`     URL: ${page.url()}`);
 
-  // 디버그 dump
   await writeFile(join(DOWNLOAD_DIR, 'step1_board.html'), await page.content(), 'utf-8');
   await page.screenshot({ path: join(DOWNLOAD_DIR, 'step1_board.png'), fullPage: true });
 
   console.log('[2/4] "정보처리기사" 포함 행 탐색...');
 
-  // 게시판 list — 보통 table/li 안의 a 가 제목 링크
   const rows = await page.evaluate((kw) => {
     const out = [];
-    // 게시글 행 후보
+
     const candidates = document.querySelectorAll(
       'table.board_list tbody tr, table tbody tr, ul.board_list li, ul li, .list_item',
     );
@@ -83,7 +73,6 @@ async function main() {
     process.exit(2);
   }
 
-  // 첫 행의 제목 링크 (보통 첫 번째 a) 클릭
   const target = rows[0];
   const titleLink = target.links.find((l) => l.text.includes(TARGET_KEYWORD)) || target.links[0];
   if (!titleLink) {
@@ -96,7 +85,7 @@ async function main() {
   console.log(`     href: ${titleLink.href || '(none)'}`);
 
   console.log('[3/4] 상세 페이지(팝업) 캡처...');
-  // cst006Report 는 popup window 를 여는 함수. popup 이벤트 listen.
+
   const popupPromise = context.waitForEvent('page', { timeout: 30000 }).catch(() => null);
 
   if (titleLink.onclick) {
@@ -124,12 +113,10 @@ async function main() {
   console.log(`     popup URL: ${detailPage.url()}`);
   console.log(`     dump: ${join(DOWNLOAD_DIR, 'step3_detail.html')}`);
 
-  // Crownix viewer 로드 대기
   console.log('     Crownix viewer 로드 대기 (10초)...');
   await detailPage.waitForTimeout(10000);
   await detailPage.screenshot({ path: join(DOWNLOAD_DIR, 'step3b_crownix_loaded.png'), fullPage: true }).catch(() => {});
 
-  // Crownix toolbar 버튼 dump
   const toolbarItems = await detailPage.evaluate(() => {
     const items = [];
     document.querySelectorAll('[class*="crownix"], [id*="crownix"], button, [role="button"], .toolbar *, [class*="toolbar"]').forEach((el) => {
@@ -145,10 +132,9 @@ async function main() {
     console.log(`       [${i}] <${t.tag}> "${t.txt}" .${t.cls.slice(0, 60)}`),
   );
 
-  // PDF 저장 버튼 탐색 — crownix 의 toolbar item id/class 보통 "save", "pdf"
   console.log('[4/4] Crownix PDF export 시도...');
   const pdfBtnInfo = await detailPage.evaluate(() => {
-    // 가능한 PDF 버튼 selector
+
     const sels = [
       '[title*="PDF"]',
       '[title*="pdf"]',
@@ -169,7 +155,6 @@ async function main() {
   console.log(`     PDF 버튼 후보: ${pdfBtnInfo.length}`);
   pdfBtnInfo.forEach((b, i) => console.log(`       [${i}] ${b.sel} <${b.tag}> "${b.txt}" #${b.id} .${b.cls}`));
 
-  // viewer.exportFile 호출 시도
   const exported = await detailPage.evaluate(() => {
     if (typeof window.viewer !== 'undefined' && window.viewer) {
       const v = window.viewer;
@@ -182,7 +167,6 @@ async function main() {
   console.log(`     viewer methods: ${exported.methods ? exported.methods.length : 'null'}`);
   if (exported.methods) console.log(`       ${exported.methods.slice(0, 30).join(', ')}`);
 
-  // 우선 PDF 버튼 클릭 시도
   const downloadPromise2 = detailPage.waitForEvent('download', { timeout: 30000 }).catch(() => null);
   const clicked = await detailPage.evaluate(() => {
     const sels = ['[title*="PDF"]', '[aria-label*="PDF"]', '[class*="pdf"]', '[id*="pdf"]'];
@@ -199,7 +183,7 @@ async function main() {
 
   if (clicked) {
     await detailPage.waitForTimeout(3000);
-    // 다이얼로그가 떴을 수 있음 — 확인 버튼 클릭
+
     await detailPage.screenshot({ path: join(DOWNLOAD_DIR, 'step4_after_pdf_click.png'), fullPage: true }).catch(() => {});
     const okClicked = await detailPage.evaluate(() => {
       const buttons = [...document.querySelectorAll('button, a')];
@@ -260,7 +244,6 @@ async function main() {
     process.exit(4);
   }
 
-  // PDF > HWP > HWPX 우선
   const priority = [/\.pdf/i, /\.hwpx/i, /\.hwp/i];
   let chosen = null;
   for (const re of priority) {
@@ -270,7 +253,6 @@ async function main() {
   if (!chosen) chosen = dlLinks[0];
   console.log(`     선택: "${chosen.text}"`);
 
-  // 다운로드 시도 — onclick 우선, 실패시 href fetch
   const downloadPromise = detailPage.waitForEvent('download', { timeout: 30000 }).catch(() => null);
 
   if (chosen.onclick) {
@@ -282,7 +264,7 @@ async function main() {
     try {
       await detailPage.goto(chosen.href, { timeout: 15000 });
     } catch {
-      // download triggered, navigate fails — that's expected
+
     }
   }
 
@@ -295,7 +277,7 @@ async function main() {
     const stats = await stat(outFile);
     console.log(`     ✓ 저장: ${outFile} (${stats.size} bytes, original: ${suggestedName})`);
   } else {
-    // fetch fallback
+
     console.log('     download 이벤트 없음. fetch 시도...');
     if (chosen.href && chosen.href !== '#' && !chosen.href.startsWith('javascript:')) {
       const response = await context.request.get(chosen.href);

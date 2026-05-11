@@ -21,7 +21,7 @@ est_read_min: 32
 word_count_target: 8000
 tags: ["정처산기", "실기", "SQL", "기본SQL"]
 status: generated
-generated_by: claude-opus-4-7
+generated_by: llm
 generated_at: "2026-04-25"
 ---
 

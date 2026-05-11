@@ -6,7 +6,6 @@ from pydantic import ValidationError
 
 from schema import Catalog, SourceEntry, TopicCatalog, TopicMeta, load_catalog
 
-
 def test_source_entry_pdf_with_local_ref():
     s = SourceEntry(id="ostep_intro", type="pdf", ref="ref/ostep.pdf", pages="1-14")
     assert s.id == "ostep_intro"
@@ -14,7 +13,6 @@ def test_source_entry_pdf_with_local_ref():
     assert s.ref == "ref/ostep.pdf"
     assert s.pages == "1-14"
     assert s.url is None
-
 
 def test_source_entry_pdf_with_url():
     s = SourceEntry(
@@ -26,21 +24,17 @@ def test_source_entry_pdf_with_url():
     assert s.url.endswith(".pdf")
     assert s.ref is None
 
-
 def test_source_entry_rejects_unknown_type():
     with pytest.raises(ValidationError):
         SourceEntry(id="x", type="word")
-
 
 def test_source_entry_rfc():
     s = SourceEntry(id="rfc791", type="rfc", url="https://www.rfc-editor.org/rfc/rfc791.txt")
     assert s.type == "rfc"
 
-
 def test_source_entry_tta_uses_term():
     s = SourceEntry(id="tta_os", type="tta", term="운영체제")
     assert s.term == "운영체제"
-
 
 def test_load_catalog_from_yaml(tmp_path: Path):
     yaml_text = """
@@ -70,7 +64,6 @@ def test_load_catalog_from_yaml(tmp_path: Path):
     assert topic.sources[0].type == "pdf"
     assert topic.sources[2].term == "운영체제"
 
-
 def test_load_catalog_validation_error_on_bad_type(tmp_path: Path):
     yaml_text = """
 1_1_1_x:
@@ -87,18 +80,15 @@ def test_load_catalog_validation_error_on_bad_type(tmp_path: Path):
     with pytest.raises(ValidationError):
         load_catalog(p)
 
-
 def test_source_entry_rejects_unknown_field():
     """typo 보호: SourceEntry에 정의 안 된 필드는 ValidationError."""
     with pytest.raises(ValidationError):
-        SourceEntry(id="x", type="pdf", pgaes="1-14")  # typo: pgaes vs pages
-
+        SourceEntry(id="x", type="pdf", pgaes="1-14")
 
 def test_topic_meta_requires_primary_focus():
     """primary_focus 누락 시 ValidationError."""
     with pytest.raises(ValidationError):
         TopicMeta(depth_tier="L3")
-
 
 def test_topic_catalog_allows_empty_sources():
     """sources 빈 리스트 허용 (default_factory)."""

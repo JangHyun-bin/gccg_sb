@@ -11,7 +11,6 @@ import subprocess
 import sys
 from pathlib import Path
 
-
 def _is_windows_junction(path: Path) -> bool:
     """Return True if path is a Windows junction (reparse point).
 
@@ -25,12 +24,11 @@ def _is_windows_junction(path: Path) -> bool:
 
         FILE_ATTRIBUTE_REPARSE_POINT = 0x400
         attrs = ctypes.windll.kernel32.GetFileAttributesW(str(path))
-        if attrs == -1:  # INVALID_FILE_ATTRIBUTES
+        if attrs == -1:
             return False
         return bool(attrs & FILE_ATTRIBUTE_REPARSE_POINT)
     except Exception:
         return False
-
 
 def main() -> int:
     root = Path(__file__).resolve().parents[1]
@@ -42,7 +40,6 @@ def main() -> int:
         print(f"ERROR: docs/ not found at {docs}", file=sys.stderr)
         return 1
 
-    # Already correctly linked?
     if link.exists() or link.is_symlink():
         try:
             if link.resolve() == docs.resolve():
@@ -51,16 +48,13 @@ def main() -> int:
         except OSError:
             pass
 
-        # Stale link/dir — remove carefully
         if link.is_symlink() or link.is_file():
             link.unlink()
         elif os.name == "nt" and _is_windows_junction(link):
-            # Windows junction (reparse point) — remove the junction itself,
-            # NOT its contents. `os.rmdir` on a junction detaches it.
+
             os.rmdir(link)
         else:
-            # Real directory (copy fallback from previous run).
-            # Safety: refuse to rmtree anything that resolves outside viewer/.
+
             resolved = link.resolve()
             viewer_root = (root / "viewer").resolve()
             if viewer_root not in resolved.parents and resolved != viewer_root:
@@ -72,7 +66,7 @@ def main() -> int:
             shutil.rmtree(link)
 
     if os.name == "nt":
-        # Windows junction (no admin required)
+
         result = subprocess.run(
             ["cmd", "/c", "mklink", "/J", str(link), str(docs)],
             capture_output=True,
@@ -88,7 +82,6 @@ def main() -> int:
         link.symlink_to(docs.resolve(), target_is_directory=True)
         print(f"Symlink created: {link} -> {docs}")
     return 0
-
 
 if __name__ == "__main__":
     sys.exit(main())

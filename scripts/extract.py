@@ -15,7 +15,7 @@ import tempfile
 import warnings
 from pathlib import Path
 
-import fitz  # pymupdf
+import fitz
 import pdfplumber
 from bs4 import BeautifulSoup, XMLParsedAsHTMLWarning
 from ocrmac import ocrmac
@@ -28,9 +28,7 @@ REF = ROOT / "ref"
 OUT = ROOT / "work" / "raw"
 console = Console()
 
-# 정처산기 파일은 파일명 prefix로 식별
 JEONGCHEOSANGI_STEMS = {"1-20260414202530682"}
-
 
 def pdf_meta(pdf: Path) -> dict:
     proc = subprocess.run(
@@ -43,14 +41,12 @@ def pdf_meta(pdf: Path) -> dict:
             meta[k.strip()] = v.strip()
     return meta
 
-
 def extract_jeongcheosangi(pdf: Path, out_dir: Path) -> None:
     out_txt = out_dir / f"{pdf.stem}.txt"
     subprocess.run(
         ["pdftotext", "-layout", "-enc", "UTF-8", str(pdf), str(out_txt)],
         check=True,
     )
-
 
 def _ocr_page_to_blocks(fitz_page, tmp_png: Path, page_w: float, page_h: float) -> list[dict]:
     pix = fitz_page.get_pixmap(dpi=300)
@@ -77,7 +73,6 @@ def _ocr_page_to_blocks(fitz_page, tmp_png: Path, page_w: float, page_h: float) 
         )
     return blocks
 
-
 def _split_block_across_columns(block: dict, col_x_bounds: list[float]) -> list[dict]:
     """
     block.x 범위가 여러 컬럼 경계를 가로지르면 공백-토큰 기반으로 분할한다.
@@ -87,8 +82,7 @@ def _split_block_across_columns(block: dict, col_x_bounds: list[float]) -> list[
     bx1 = block["x"] + block["w"]
     text = block["text"]
 
-    # 이 블록이 가로지르는 컬럼 목록
-    col_ranges: list[tuple[float, float, int]] = []  # (x0, x1, col_index)
+    col_ranges: list[tuple[float, float, int]] = []
     for i in range(0, len(col_x_bounds), 2):
         x0, x1 = col_x_bounds[i], col_x_bounds[i + 1]
         if bx1 > x0 and bx0 < x1:
@@ -97,7 +91,6 @@ def _split_block_across_columns(block: dict, col_x_bounds: list[float]) -> list[
     if len(col_ranges) <= 1:
         return [block]
 
-    # 토큰별 x 추정(균등 분포 가정)
     tokens = text.split()
     if not tokens:
         return [block]
@@ -105,7 +98,7 @@ def _split_block_across_columns(block: dict, col_x_bounds: list[float]) -> list[
     buckets: dict[int, list[str]] = {}
     for idx, tok in enumerate(tokens):
         tok_cx = bx0 + (idx + 0.5) * token_width
-        # 어느 col에 속하는지
+
         chosen = col_ranges[0][2]
         for (x0, x1, c_idx) in col_ranges:
             if x0 <= tok_cx <= x1:
@@ -128,7 +121,6 @@ def _split_block_across_columns(block: dict, col_x_bounds: list[float]) -> list[
         )
     return out
 
-
 def _map_blocks_to_grid(
     blocks: list[dict], curriculum_cells: list[list[list[float] | None]]
 ) -> tuple[list[list[str]], list[dict]]:
@@ -142,14 +134,13 @@ def _map_blocks_to_grid(
     if not curriculum_cells:
         return [], blocks
 
-    # 첫 번째 row에서 컬럼 x 경계를 추출
     col_bounds_x: list[float] = []
     first_row = curriculum_cells[0]
     for cell in first_row:
         if cell is None:
             continue
         col_bounds_x.extend([cell[0], cell[2]])
-    # 중복 제거하면서 순서 유지
+
     seen = set()
     cols_xy: list[float] = []
     for x in col_bounds_x:
@@ -157,12 +148,11 @@ def _map_blocks_to_grid(
             seen.add(x)
             cols_xy.append(x)
     cols_xy.sort()
-    # [x0, x1, x2, x3] → col 0=[x0,x1], col 1=[x1,x2], col 2=[x2,x3]
+
     col_x_pairs: list[float] = []
     for i in range(len(cols_xy) - 1):
         col_x_pairs.extend([cols_xy[i], cols_xy[i + 1]])
 
-    # 테이블 전체 y 범위
     all_ys: list[float] = []
     for row in curriculum_cells:
         for cell in row:
@@ -173,7 +163,6 @@ def _map_blocks_to_grid(
     table_y_top = min(all_ys)
     table_y_bottom = max(all_ys)
 
-    # 블록을 컬럼 경계 가로지름에 따라 분할
     expanded: list[dict] = []
     for b in blocks:
         expanded.extend(_split_block_across_columns(b, col_x_pairs))
@@ -184,11 +173,11 @@ def _map_blocks_to_grid(
     for b in expanded:
         cx = b["x"] + b["w"] / 2
         cy = b["y"] + b["h"] / 2
-        # 테이블 영역 바깥이면 outside
+
         if cy < table_y_top or cy > table_y_bottom:
             outside.append(b)
             continue
-        # row 찾기
+
         placed = False
         for r_idx, row in enumerate(curriculum_cells):
             for c_idx, cell in enumerate(row):
@@ -209,7 +198,6 @@ def _map_blocks_to_grid(
     ]
     return text_grid, outside
 
-
 def extract_textbook_ocr(pdf: Path, out_dir: Path) -> None:
     """OCR + pdfplumber 테이블 셀 매핑으로 커리큘럼 grid를 복원한다."""
     doc = fitz.open(str(pdf))
@@ -226,9 +214,6 @@ def extract_textbook_ocr(pdf: Path, out_dir: Path) -> None:
                 fitz_page, tmp_dir / f"page_{i}.png", page_w, page_h
             )
 
-            # 모든 테이블에 대해 매핑 후, row 0 텍스트가 "대 영 역 / 중 영 역 / 소 영 역" 헤더인
-            # 테이블만 curriculum으로 채택. 헤더가 없는 테이블(예: 메타데이터 분야/과정/과목명 또는
-            # 시험 문제 박스)은 그 내용을 outside_blocks로 반환해 본문 파싱에서 활용.
             tables = pl_page.find_tables()
             grid_cells: list[list[list[float] | None]] = []
             grid_text: list[list[str]] = []
@@ -246,9 +231,7 @@ def extract_textbook_ocr(pdf: Path, out_dir: Path) -> None:
                 tg, _ = _map_blocks_to_grid(outside_pool, cell_rows)
                 if not tg:
                     continue
-                # 첫 행의 각 셀에 '대', '중', '소'가 하나씩 있는지로 판정.
-                # OCR이 '대 영 역', '대영역', '중영역', '소영 역' 등 공백을 다양하게 내보내므로
-                # 공백을 무시하고 '대' '중' '소' 문자만 확인.
+
                 def _squish(s: str) -> str:
                     return "".join(s.split())
                 row0 = [_squish(c) for c in tg[0]] if tg else []
@@ -261,9 +244,8 @@ def extract_textbook_ocr(pdf: Path, out_dir: Path) -> None:
                 if is_curriculum and not grid_text:
                     grid_cells = cell_rows
                     grid_text = tg
-                    # 이 테이블 안에 매핑된 블록은 outside_pool에서 제거
+
                     _, outside_pool = _map_blocks_to_grid(outside_pool, cell_rows)
-                # 비-커리큘럼 테이블은 테이블 자체로는 안 쓰지만, 블록은 여전히 outside_pool에 남아 있음
 
             outside = outside_pool
 
@@ -284,7 +266,6 @@ def extract_textbook_ocr(pdf: Path, out_dir: Path) -> None:
     out_json.write_text(
         json.dumps(pages_out, ensure_ascii=False, indent=2), encoding="utf-8"
     )
-
 
 def _grid_from_table(table) -> list[list[str]]:
     """Expand rowspan/colspan into a flat grid where every cell in a merged region
@@ -314,7 +295,6 @@ def _grid_from_table(table) -> list[list[str]]:
     width = max((len(r) for r in grid), default=0)
     return [[(c if c is not None else "") for c in (row + [None] * (width - len(row)))] for row in grid]
 
-
 def _collect_paragraphs_after(table) -> list[str]:
     """Grab paragraph text that appears after this table until the next table."""
     out: list[str] = []
@@ -328,7 +308,6 @@ def _collect_paragraphs_after(table) -> list[str]:
         if txt:
             out.append(txt)
     return out
-
 
 def extract_hwp(hwp: Path, out_dir: Path) -> None:
     tmp_dir = out_dir / f"_{hwp.stem}_hwp5html"
@@ -349,8 +328,6 @@ def extract_hwp(hwp: Path, out_dir: Path) -> None:
     meta_grid = _grid_from_table(tables[0]) if tables else []
     curriculum_grid = _grid_from_table(tables[1]) if len(tables) > 1 else []
 
-    # body = 순서가 보존된 p/table 시퀀스. 본문 테이블이 어느 문단 사이에 들어가는지 유지해야
-    # 시험 문제 5 (교착상태 표), 7 (사원 테이블) 같이 질문 중간에 표가 끼는 케이스가 정확히 복원된다.
     body: list[dict] = []
     if len(tables) > 1:
         curriculum_table = tables[1]
@@ -361,10 +338,9 @@ def extract_hwp(hwp: Path, out_dir: Path) -> None:
                 txt = node.get_text(" ", strip=True)
                 if txt:
                     body.append({"kind": "p", "text": txt})
-            else:  # table
+            else:
                 body.append({"kind": "table", "grid": _grid_from_table(node)})
 
-    # 이미지 이름 수집 (그림 placeholder용)
     images = [img.get("src", "") for img in soup.find_all("img")]
 
     out_json = out_dir / f"{hwp.stem}.hwp.json"
@@ -381,7 +357,6 @@ def extract_hwp(hwp: Path, out_dir: Path) -> None:
         ),
         encoding="utf-8",
     )
-
 
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
@@ -405,7 +380,6 @@ def main() -> None:
         json.dumps(meta_all, ensure_ascii=False, indent=2), encoding="utf-8"
     )
     console.print(f"[green]done[/] → {OUT}")
-
 
 if __name__ == "__main__":
     main()

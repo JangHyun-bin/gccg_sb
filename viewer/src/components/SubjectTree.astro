@@ -51,7 +51,7 @@ function urlFor(subject: string, track: string, slug: string): string {
                 <details class="tree__jung">
                   <summary>{jung.name}</summary>
                   {jung.세부 && jung.세부.length > 0 ? (
-                    /* 정처기 4단 — 세부 collapsible layer */
+
                     <ul class="tree__sebu-list">
                       {jung.세부.map((seBu) => {
                         const key = `${subj.subject}|${dae.name}|${jung.name}|${seBu.name}`;
@@ -75,7 +75,7 @@ function urlFor(subject: string, track: string, slug: string): string {
                       })}
                     </ul>
                   ) : (
-                    /* 정처산기 3단 — topics directly under 중영역 */
+
                     <ul>
                       {(jung.topics ?? []).map((tp) => (
                         <li class={tp.slug === currentSlug ? 'is-current' : ''}>
@@ -102,7 +102,7 @@ function urlFor(subject: string, track: string, slug: string): string {
     try {
       const raw = localStorage.getItem('gccg-tree-expanded');
       if (raw) state = JSON.parse(raw) as Record<string, boolean>;
-    } catch { /* ignore */ }
+    } catch {  }
 
     document.querySelectorAll<HTMLButtonElement>('.tree__sebu-toggle').forEach((btn) => {
       const key = btn.dataset.key!;
@@ -120,7 +120,7 @@ function urlFor(subject: string, track: string, slug: string): string {
 
       btn.addEventListener('click', () => {
         state[key] = !state[key];
-        try { localStorage.setItem('gccg-tree-expanded', JSON.stringify(state)); } catch { /* ignore */ }
+        try { localStorage.setItem('gccg-tree-expanded', JSON.stringify(state)); } catch {  }
         apply();
       });
     });
@@ -144,7 +144,7 @@ function urlFor(subject: string, track: string, slug: string): string {
   .tree .tree__track > summary { font-weight: 600; padding-left: 8px; }
   .tree .tree__dae > summary { padding-left: 16px; }
   .tree .tree__jung > summary { padding-left: 24px; color: var(--color-fg-muted); }
-  /* 세부 layer (정처기 4단) */
+
   .tree__sebu-list { list-style: none; padding-left: 32px; margin: 2px 0; }
   .tree__sebu-toggle {
     background: none;
@@ -164,9 +164,9 @@ function urlFor(subject: string, track: string, slug: string): string {
   }
   .tree__sebu-toggle:hover { background: var(--color-accent-bg); }
   .tree__caret { font-size: 10px; flex-shrink: 0; }
-  /* 3단 topic list */
+
   .tree ul { list-style: none; padding-left: 40px; margin: 2px 0; }
-  /* 세부 topic list (indented deeper) */
+
   .tree__sebu-topics { list-style: none; padding-left: 12px; margin: 2px 0; }
   .tree li { padding: 2px 0; }
   .tree li a { color: var(--color-fg); text-decoration: none; display: inline-block; padding: 2px 6px; border-radius: var(--radius-sm); }

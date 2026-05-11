@@ -45,7 +45,7 @@ describe('tree-builder (buildSubjectTree)', () => {
     expect(tree[0].subject).toBe('정처산기');
     const pilgi = tree[0].tracks.find((t) => t.track === '필기')!;
     expect(pilgi).toBeDefined();
-    expect(pilgi.대영역.length).toBe(2); // 대영역 1, 3
+    expect(pilgi.대영역.length).toBe(2);
   });
 
   it('대영역 숫자 순 정렬', () => {

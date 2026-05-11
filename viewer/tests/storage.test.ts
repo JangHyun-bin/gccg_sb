@@ -1,7 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { getStorage, STORAGE_VERSION } from '~/lib/storage';
 
-// localStorage mock
 class MemoryStorage {
   private m = new Map<string, string>();
   getItem(k: string) { return this.m.has(k) ? this.m.get(k)! : null; }

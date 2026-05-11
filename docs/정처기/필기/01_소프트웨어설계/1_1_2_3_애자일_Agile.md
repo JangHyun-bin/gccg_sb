@@ -18,7 +18,7 @@ prev: "1_1_2_2_UML"
 next: "1_1_3_1_모델링_기법"
 tags: ["정처기", "필기", "소프트웨어설계", "애자일", "스크럼", "XP", "칸반"]
 status: generated
-generated_by: claude-sonnet-4-6
+generated_by: llm
 generated_at: "2026-04-25"
 ---
 

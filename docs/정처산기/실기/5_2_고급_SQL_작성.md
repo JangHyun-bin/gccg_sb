@@ -21,7 +21,7 @@ est_read_min: 35
 word_count_target: 9000
 tags: ["정처산기", "실기", "SQL", "고급SQL", "JOIN", "인덱스"]
 status: generated
-generated_by: claude-opus-4-7
+generated_by: llm
 generated_at: "2026-04-25"
 ---
 

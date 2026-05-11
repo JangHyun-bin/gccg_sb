@@ -37,13 +37,11 @@ _USER_AGENT = (
     "Version/17.0 Safari/605.1.15"
 )
 
-
 def _strip_font(text_html: str) -> str:
     """<font color="#ff3300">강조</font> 태그 제거. 텍스트만 남김."""
     return re.sub(
         r"<font[^>]*>(.*?)</font>", r"\1", text_html, flags=re.DOTALL | re.IGNORECASE
     )
-
 
 def _extract_word_seq(html: str) -> str | None:
     """검색 결과 첫 li의 dt > a[href]에서 word_seq 추출."""
@@ -58,7 +56,6 @@ def _extract_word_seq(html: str) -> str | None:
     m = _WORD_SEQ_RE.search(href)
     return m.group(1) if m else None
 
-
 def _extract_search(html: str, term: str) -> str:
     """검색 결과 페이지에서 첫 li의 제목 + snippet + word_seq 추출."""
     tree = HTMLParser(html)
@@ -71,7 +68,6 @@ def _extract_search(html: str, term: str) -> str:
 
     parts: list[str] = []
 
-    # 제목 (font 강조 제거)
     title_node = dl.css_first("dt > a > b")
     if title_node is not None:
         title_html = title_node.html or ""
@@ -80,14 +76,12 @@ def _extract_search(html: str, term: str) -> str:
         if title_text:
             parts.append(f"# {title_text}")
 
-    # snippet
     dd = dl.css_first("dd")
     if dd is not None:
         snippet = dd.text(separator=" ", strip=True)
         if snippet:
             parts.append(snippet)
 
-    # word_seq (detail page follow 가능)
     seq = _extract_word_seq(html)
     if seq:
         parts.append(f"\nword_seq: {seq}")
@@ -95,23 +89,19 @@ def _extract_search(html: str, term: str) -> str:
     parts.append("\n— TTA 정보통신용어사전 (terms.tta.or.kr)")
     return "\n\n".join(parts).strip() + "\n"
 
-
 def _extract_view(html: str) -> str:
     """detail page에서 본 정의 추출."""
     tree = HTMLParser(html)
     parts: list[str] = []
 
-    # 카테고리 badge
     badge = tree.css_first("span.header_bigdiv")
     if badge:
         parts.append(f"[분류: {badge.text(strip=True)}]")
 
-    # 제목
     title = tree.css_first("div#cont > dl > dt")
     if title:
         parts.append(f"# {title.text(strip=True)}")
 
-    # 본 정의
     body = tree.css_first("div#cont > dl > dd > div.no_css")
     if body:
         parts.append(body.text(separator="\n", strip=True))
@@ -119,16 +109,14 @@ def _extract_view(html: str) -> str:
     parts.append("\n— TTA 정보통신용어사전 (terms.tta.or.kr)")
     return "\n\n".join(parts).strip() + "\n"
 
-
 def parse(entry: SourceEntry, root: Path) -> str:
     if not entry.term:
         raise ValueError(f"TTA entry {entry.id}: term 필요")
 
     with httpx.Client(timeout=30.0, follow_redirects=True) as client:
-        # Step 1: cookie 획득
+
         client.get(TTA_HOME, headers={"User-Agent": _USER_AGENT})
 
-        # Step 2: search (용어사전 탭 강제: div_big_cd=51)
         form = {
             "searchTerm": entry.term,
             "div_big_cd": "51",
@@ -156,7 +144,6 @@ def parse(entry: SourceEntry, root: Path) -> str:
         search_resp.raise_for_status()
         search_html = search_resp.text
 
-        # Step 3 (선택): detail page follow
         seq = _extract_word_seq(search_html)
         if seq:
             view_resp = client.get(
@@ -165,7 +152,7 @@ def parse(entry: SourceEntry, root: Path) -> str:
                 headers={"User-Agent": _USER_AGENT, "Referer": TTA_HOME},
             )
             if view_resp.status_code == 200:
-                # 검색 결과 + 본 정의 둘 다 합치기
+
                 return (
                     _extract_search(search_html, entry.term)
                     + "\n---\n\n"

@@ -15,7 +15,6 @@ from schema import (
     resolve_catalog,
 )
 
-
 def test_source_library_loads_from_yaml(tmp_path: Path):
     """library yaml → SourceLibrary 로드."""
     yaml_text = """
@@ -34,7 +33,6 @@ linux_man_standards:
     assert lib.sources["ostep_intro"].type == "pdf"
     assert lib.sources["linux_man_standards"].url.startswith("https://man7.org")
 
-
 def test_catalog_source_ref_string_form():
     """use: ['ostep_intro'] 같은 문자열 ref."""
     ref = CatalogSourceRef.model_validate("ostep_intro")
@@ -42,13 +40,11 @@ def test_catalog_source_ref_string_form():
     assert ref.pages is None
     assert ref.term is None
 
-
 def test_catalog_source_ref_dict_form():
     """use: [{ref: 'tta_template', term: '운영체제'}] 같은 dict ref."""
     ref = CatalogSourceRef.model_validate({"ref": "tta_template", "term": "운영체제"})
     assert ref.ref == "tta_template"
     assert ref.term == "운영체제"
-
 
 def test_resolve_catalog_expands_refs(tmp_path: Path):
     """ref → 실제 SourceEntry expand."""
@@ -73,10 +69,9 @@ def test_resolve_catalog_expands_refs(tmp_path: Path):
     expanded = resolve_catalog(topic, library)
     assert len(expanded) == 2
     assert expanded[0].id == "ostep_intro"
-    assert expanded[0].pages == "1-14"  # library 기본값 유지
+    assert expanded[0].pages == "1-14"
     assert expanded[1].id == "tta_template"
-    assert expanded[1].term == "운영체제"  # override 적용
-
+    assert expanded[1].term == "운영체제"
 
 def test_resolve_catalog_pages_override():
     """ref + pages override → library 기본값 무시."""
@@ -94,7 +89,6 @@ def test_resolve_catalog_pages_override():
     expanded = resolve_catalog(topic, library)
     assert expanded[0].pages == "5-10"
 
-
 def test_resolve_catalog_unknown_ref_raises():
     library = SourceLibrary(sources={})
     topic = TopicCatalog(
@@ -103,7 +97,6 @@ def test_resolve_catalog_unknown_ref_raises():
     )
     with pytest.raises(KeyError, match="nonexistent"):
         resolve_catalog(topic, library)
-
 
 def test_topic_catalog_loads_string_refs_from_yaml(tmp_path: Path):
     """C1 회귀: YAML 안 bare-string use 항목이 load_catalog 경로에서 작동."""
@@ -125,7 +118,6 @@ def test_topic_catalog_loads_string_refs_from_yaml(tmp_path: Path):
     assert refs[1].ref == "tta_template"
     assert refs[1].term == "커널"
 
-
 def test_topic_catalog_rejects_both_sources_and_use():
     """I2: sources와 use 동시 populated → ValidationError."""
     with pytest.raises(ValidationError, match="동시 사용 금지"):
@@ -134,7 +126,6 @@ def test_topic_catalog_rejects_both_sources_and_use():
             sources=[SourceEntry(id="a", type="pdf", url="https://x")],
             use=[CatalogSourceRef(ref="b")],
         )
-
 
 def test_load_library_rejects_id_in_body(tmp_path: Path):
     """I1: yaml body 에 id 필드 있으면 명시적 ValueError."""

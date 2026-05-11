@@ -9,7 +9,6 @@ import pdfplumber
 
 from schema import SourceEntry
 
-
 def _parse_pages(spec: str | None) -> list[int] | None:
     """'1-14' / '5,7,9-12' / '5' / None → page index 리스트.
 
@@ -36,7 +35,6 @@ def _parse_pages(spec: str | None) -> list[int] | None:
             pages.append(n)
     return pages
 
-
 def _extract(pdf_path: Path, pages: list[int] | None) -> str:
     out: list[str] = []
     with pdfplumber.open(str(pdf_path)) as doc:
@@ -55,7 +53,6 @@ def _extract(pdf_path: Path, pages: list[int] | None) -> str:
             txt = page.extract_text() or ""
             out.append(f"\n[--- page {n} ---]\n{txt}")
     return "\n".join(out).strip() + "\n"
-
 
 def parse(entry: SourceEntry, root: Path) -> str:
     """SourceEntry → 추출 텍스트.

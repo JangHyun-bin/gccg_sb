@@ -25,7 +25,7 @@ const { title, description } = Astro.props;
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <script is:inline>
-      // FOUC 방지: 테마를 HTML 파싱 전 주입
+
       (function () {
         try {
           const stored = localStorage.getItem('gccg:theme');
@@ -90,7 +90,7 @@ const { title, description } = Astro.props;
         }
         .shell__sidebar { grid-area: sidebar; display: block; border-right: 1px solid var(--color-border);
           background: var(--color-sidebar-bg); overflow-y: auto; }
-        .shell__bottom { display: none; } /* 태블릿 이상은 하단 바 없음 */
+        .shell__bottom { display: none; }
       }
 
       @media (min-width: 1024px) {

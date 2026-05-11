@@ -8,7 +8,6 @@
     let state: ChromeState = 'visible';
     let ticking = false;
 
-    // 초기값 설정
     document.body.dataset.chrome = 'visible';
 
     function handle() {
@@ -16,7 +15,6 @@
       const dy = y - lastY;
       lastY = y;
 
-      // 시트/모달 열려있으면 잠금
       if (document.body.dataset.chromeLock === '1') {
         ticking = false;
         return;

@@ -14,9 +14,6 @@ normalize:
 render-jeongcheosangi:
 	$(PY) scripts/render_jeongcheosangi.py
 
-# 독학사 render-hwp / render-textbook 은 archive/로 분리됨 (2026-05-11).
-# 필요 시 archive/README.md 참고하여 복귀 가능.
-
 render: render-jeongcheosangi
 
 index:
@@ -36,8 +33,6 @@ all: extract normalize render index verify
 
 clean:
 	rm -rf work/raw work/normalized
-
-# -- Viewer (Astro PWA) --
 
 viewer-install:
 	cd viewer && pnpm install

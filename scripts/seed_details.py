@@ -39,24 +39,20 @@ WORK = ROOT / "work" / "details"
 DOCS = ROOT / "docs" / "정처산기" / "필기"
 console = Console()
 
-
 SUBJECT_MAP = {
     "01_정보시스템기반기술": (1, "정보시스템 기반 기술"),
     "02_프로그래밍언어활용": (2, "프로그래밍언어 활용"),
     "03_데이터베이스활용": (3, "데이터베이스 활용"),
 }
 
-
 def _slugify(text: str) -> str:
     """제목 → 파일명 슬러그. 괄호·구분자를 공백으로 치환한 뒤 `_` 로 압축."""
     s = unicodedata.normalize("NFC", text.strip())
-    # 괄호·구분자를 공백으로 (제거가 아님 — 인접 토큰이 붙어버리지 않도록)
+
     s = re.sub(r"[()\[\]{}\"'.!?,/:;·]", " ", s)
-    # 하이픈은 유지
-    # 중복 공백 압축 후 '_'
+
     s = re.sub(r"\s+", "_", s).strip("_")
     return s
-
 
 def parse_outline(md_text: str) -> list[dict]:
     """outline .md 에서 세세항목 리스트 추출."""
@@ -91,13 +87,12 @@ def parse_outline(md_text: str) -> list[dict]:
             )
     return items
 
-
 def main() -> None:
     WORK.mkdir(parents=True, exist_ok=True)
     all_tasks: list[dict] = []
 
     for dir_name_nfc, (subj_no, subj_name) in SUBJECT_MAP.items():
-        # macOS 파일시스템은 때때로 NFD를 쓰고 때때로 NFC. 양쪽 정규화 후 비교.
+
         dir_path = None
         for p in STATIC.iterdir():
             if unicodedata.normalize("NFC", p.name) == unicodedata.normalize(
@@ -122,7 +117,7 @@ def main() -> None:
             slug = f"{it['대영역번호']}_{it['중영역번호']}_{it['세세번호']}_{_slugify(it['title'])}"
             output_rel = f"docs/정처산기/필기/{dir_name_nfc}/{slug}.md"
             output_path_nfc = ROOT / output_rel
-            # macOS FS는 NFD지만 Path.exists()는 양쪽 정규화 다 잡는다
+
             exists = output_path_nfc.exists()
 
             task = {
@@ -141,7 +136,6 @@ def main() -> None:
             }
             subject_tasks.append(task)
 
-        # prev/next 링크: 같은 과목 안에서 순차
         for i, t in enumerate(subject_tasks):
             t["prev_id"] = subject_tasks[i - 1]["id"] if i > 0 else None
             t["next_id"] = (
@@ -161,7 +155,6 @@ def main() -> None:
     console.print(
         f"[green]✓[/] {out.relative_to(ROOT)} — 총 {len(all_tasks)}개, pending {pending}"
     )
-
 
 if __name__ == "__main__":
     main()

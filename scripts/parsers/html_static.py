@@ -11,11 +11,9 @@ import httpx
 from parsers._html_extract import extract as _html_extract_text
 from schema import SourceEntry
 
-
 def _extract(html: str) -> str:
     """기존 시그니처 유지 (테스트 호환). 실제 동작은 _html_extract.extract."""
     return _html_extract_text(html)
-
 
 def parse(entry: SourceEntry, root: Path) -> str:
     if not entry.url:

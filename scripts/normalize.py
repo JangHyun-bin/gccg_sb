@@ -19,7 +19,6 @@ RAW = ROOT / "work" / "raw"
 OUT = ROOT / "work" / "normalized"
 console = Console()
 
-# OCR 결과에서 반복되는 오타 — 각 교재에 공통으로 등장하므로 여기서 한 번에 수정.
 OCR_FIXES: dict[str, str] = {
     "녹력추정": "노력추정",
     "녹력 추정": "노력 추정",
@@ -36,19 +35,16 @@ OCR_FIXES: dict[str, str] = {
     "소프트웨어 프 로젝트": "소프트웨어 프로젝트",
 }
 
-
 def apply_ocr_fixes(s: str) -> str:
     for bad, good in OCR_FIXES.items():
         s = s.replace(bad, good)
     return s
-
 
 def _clean_cell(s: str) -> str:
     s = s.replace("\u00a0", " ").replace("\u200b", "")
     s = re.sub(r"\s+", " ", s).strip()
     s = apply_ocr_fixes(s)
     return s
-
 
 def normalize_ocr(json_path: Path) -> list[dict]:
     pages = json.loads(json_path.read_text(encoding="utf-8"))
@@ -71,10 +67,9 @@ def normalize_ocr(json_path: Path) -> list[dict]:
         )
     return out
 
-
 def normalize_jeongcheosangi(txt_path: Path) -> str:
     raw = txt_path.read_text(encoding="utf-8")
-    # trailing spaces 제거, 빈 줄 3연속 이상은 2줄로 압축
+
     lines = [ln.rstrip() for ln in raw.splitlines()]
     out: list[str] = []
     blank = 0
@@ -88,12 +83,10 @@ def normalize_jeongcheosangi(txt_path: Path) -> str:
         out.append(ln)
     return "\n".join(out) + "\n"
 
-
 def _clean_text(s: str) -> str:
     s = s.replace("\u00a0", " ").replace("\u200b", "")
     s = re.sub(r"\s+", " ", s).strip()
     return s
-
 
 def normalize_hwp_json(jp: Path) -> dict:
     data = json.loads(jp.read_text(encoding="utf-8"))
@@ -110,11 +103,9 @@ def normalize_hwp_json(jp: Path) -> dict:
     data["body"] = body_out
     return data
 
-
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
 
-    # 정처산기 txt
     for txt in RAW.glob("*.txt"):
         if "ocr" in txt.stem:
             continue
@@ -122,7 +113,6 @@ def main() -> None:
         clean = normalize_jeongcheosangi(txt)
         (OUT / txt.name).write_text(clean, encoding="utf-8")
 
-    # 교재 OCR json
     for jp in sorted(RAW.iterdir()):
         if not jp.name.endswith(".ocr.json"):
             continue
@@ -133,7 +123,6 @@ def main() -> None:
             json.dumps(pages, ensure_ascii=False, indent=2), encoding="utf-8"
         )
 
-    # HWP structured json
     for jp in sorted(RAW.glob("*.hwp.json")):
         console.print(f"[magenta]HWP[/] {jp.name}")
         clean = normalize_hwp_json(jp)
@@ -142,7 +131,6 @@ def main() -> None:
         )
 
     console.print(f"[green]done[/] → {OUT}")
-
 
 if __name__ == "__main__":
     main()

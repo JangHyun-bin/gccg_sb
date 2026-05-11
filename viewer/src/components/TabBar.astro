@@ -1,7 +1,5 @@
 ---
-// 폰 전용 하단 탭바. 4개 탭: 목록 / 검색 / 북마크 / 설정.
-// 현재 URL과 매칭되는 탭을 active로 표시.
-// 검색 탭은 라우트가 없고 window 커스텀 이벤트 'gccg:open-search'를 디스패치하여 SearchModal을 연다.
+
 import { Library, Search, Bookmark, Settings } from '@lucide/svelte';
 
 interface TabDef {
@@ -22,7 +20,7 @@ const current = Astro.url.pathname;
 function isActive(t: TabDef): boolean {
   if (!t.href) return false;
   if (t.href === '/') {
-    // 홈 탭은 홈(/) + 모든 topic 페이지(/jeongcheosangi/...) 에서 active
+
     return current === '/' || current.startsWith('/jeongcheosangi/') || current.startsWith('/dokhaksa/');
   }
   return current === t.href || current.startsWith(t.href + '/');
@@ -54,7 +52,7 @@ function isActive(t: TabDef): boolean {
   )}
 </nav>
 <script is:inline>
-  // 검색 탭 버튼 → 커스텀 이벤트 디스패치 (SearchModal 이 리스닝)
+
   document.querySelectorAll('button.tabbar__item[data-tab-action="search"]').forEach((btn) => {
     btn.addEventListener('click', () => {
       window.dispatchEvent(new CustomEvent('gccg:open-search'));

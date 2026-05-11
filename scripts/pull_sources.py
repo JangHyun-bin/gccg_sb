@@ -21,12 +21,10 @@ DEFAULT_CATALOG = ROOT / "work" / "sources_catalog.yaml"
 DEFAULT_LIBRARY = ROOT / "work" / "sources_library.yaml"
 DEFAULT_OUT = ROOT / "work" / "raw_sources"
 
-
 def _header(entry: SourceEntry) -> str:
     target = entry.ref or entry.url or entry.term or "?"
     fetched = datetime.now(timezone.utc).isoformat(timespec="seconds")
     return f"# {entry.id} | {entry.type} | {target} | {fetched}\n"
-
 
 def pull(
     topic_key: str,
@@ -84,9 +82,7 @@ def pull(
             )
             console.print(f"[red]✗[/] {entry.id}: {type(e).__name__}: {e}")
 
-
 app = typer.Typer(add_completion=False)
-
 
 @app.command()
 def main(
@@ -96,7 +92,6 @@ def main(
     out: Path = typer.Option(DEFAULT_OUT, help="출력 디렉토리"),
 ) -> None:
     pull(topic, catalog, out, root=ROOT, library_path=library)
-
 
 if __name__ == "__main__":
     app()

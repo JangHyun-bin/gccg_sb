@@ -21,7 +21,7 @@ est_read_min: 27
 word_count_target: 9500
 tags: ["정처산기", "필기", "프로그래밍언어활용", "HTML", "CSS", "JavaScript", "웹프론트엔드"]
 status: generated
-generated_by: claude-opus-4-6
+generated_by: llm
 generated_at: "2026-04-14"
 ---
 

@@ -18,8 +18,7 @@ import PageActionBar from '~/components/PageActionBar.astro';
 
 export async function getStaticPaths() {
   const all: CollectionEntry<'docs'>[] = await getCollection('docs');
-  // Scope: 정처산기 필기 + 실기, 정처기 필기 (generated only).
-  // 독학사는 archive/로 분리됨 (2026-05-11). 신규 자격 추가 시 path-mapping.ts·config.ts 확장.
+
   return all
     .filter((e) =>
       (e.data.subject === '정처산기' && (e.data.track === '필기' || e.data.track === '실기')) ||
@@ -95,7 +94,7 @@ const nextUrl = slugToUrl(fm.next);
   } catch (e) {}
 </script>
 <script is:inline>
-  // 코드블록 복사 버튼: 각 .reader <pre>에 "복사" 버튼 주입. Mermaid 블록(.mermaid)은 제외.
+
   (function () {
     const pres = document.querySelectorAll('.reader pre:not(.mermaid):not(.mermaid-error)');
     pres.forEach((pre) => {

@@ -14,22 +14,21 @@
       updateSW = mod.registerSW({
         onNeedRefresh() { show = true; },
         onOfflineReady() {
-          // 첫 방문 시 오프라인 준비 완료. 조용히 성공 — 별도 토스트 안 띄움.
+
         },
       });
     } catch (e) {
-      // dev 모드 또는 SW 미지원 환경 — 조용히 무시
+
       console.debug('PWA register unavailable:', e);
     }
 
-    // 마지막으로 사용자가 본 업데이트 시점에서 7일 경과 시 강제 모드
     try {
       const lastSeenRaw = localStorage.getItem('gccg:last-update-seen');
       const lastSeen = lastSeenRaw ? parseInt(lastSeenRaw, 10) : Date.now();
       if (!lastSeenRaw) {
         localStorage.setItem('gccg:last-update-seen', String(Date.now()));
       } else if (Date.now() - lastSeen > 7 * 24 * 60 * 60 * 1000) {
-        // 7일 경과했으면 다음 필요 새 버전 알림이 뜰 때 강제 모드
+
         force = true;
       }
     } catch {}

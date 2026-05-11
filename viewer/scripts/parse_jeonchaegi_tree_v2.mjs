@@ -1,10 +1,5 @@
-// 정처기 출제기준 raw.json → 4단 트리 (순서 기반 정확 분류)
-// Note: raw.json stores all text per page in one node (all x=112, not per-column).
-// Strategy:
-//   Two-pass approach using double-1 lookahead depth heuristic.
-//   Pass 1: track major/minor state page-by-page (fullDepth) to build
-//           per-subject cleaned streams (page-context repeats removed).
-//   Pass 2: parse cleaned streams with double-1 lookahead for accurate depth.
+
+
 import { readFile, writeFile } from 'node:fs/promises';
 
 const REF = 'D:/HB/gccg_bible/gccg_sb/ref';
@@ -34,7 +29,6 @@ const isSkip = (t) =>
 function getNum(t) { const m = t?.match(/^(\d+)/); return m ? parseInt(m[1]) : null; }
 function getName(t) { const m = t?.match(/^\d+[.\s]\s*(.*)/); return m ? m[1].trim() : null; }
 
-// Extract page items, merging continuation lines
 function getPageBlocks(page) {
   const pageItems = [];
   for (const rawLine of (page.texts[0]?.text || '').split('\n')) {
@@ -53,7 +47,6 @@ function getPageBlocks(page) {
   return blocks;
 }
 
-// Full depth determination with double-1 lookahead (used in both Pass 1 and Pass 2)
 function fullDepth(num, curDepth, lastNum, nextNum, nextNextNum) {
   if (curDepth === null) return 'major';
   const nextIsOne = nextNum === 1;
@@ -62,14 +55,13 @@ function fullDepth(num, curDepth, lastNum, nextNum, nextNextNum) {
   if (num === 1) {
     if (curDepth === 'major') return 'minor';
     if (curDepth === 'minor') return 'sub';
-    // curDepth === 'sub': num=1 at sub level
-    // If next item is also 1. → this is a new minor (not sub), e.g. "1. 시스템카탈로그와 뷰" → "1. 데이터모델링 및 설계"
+
     if (nextIsOne) return 'minor';
     return 'sub';
   }
   if (curDepth === 'sub' || curDepth === 'minor') {
     if (nextIsOne) {
-      // doubleOne (next=1, nextNext=1) is a strong signal for MAJOR only when num confirms it
+
       if (doubleOne && lastNum.major + 1 === num) return 'major';
       if (curDepth === 'sub') {
         if (lastNum.minor + 1 === num && !(lastNum.major + 1 === num && lastNum.minor === 0)) return 'minor';
@@ -96,13 +88,8 @@ function fullDepth(num, curDepth, lastNum, nextNum, nextNextNum) {
 
 console.log('파싱 시작 (순서 기반, double-1 lookahead, two-pass)');
 
-// PASS 1: Process page by page, tracking major/minor state.
-// At each new page block for the same subject, skip items that match curMajor/curMinor.
-// Build per-subject cleaned item lists.
-// Uses fullDepth (double-1 lookahead) so cMajor/cMinor are tracked accurately.
-
-const subjState = {}; // subjectName → {cMajor, cMinor, cDepth, cLast}
-const subjClean = {}; // subjectName → [clean item texts]
+const subjState = {};
+const subjClean = {};
 
 for (const page of FILGI_PAGES) {
   for (const block of getPageBlocks(page)) {
@@ -114,15 +101,12 @@ for (const page of FILGI_PAGES) {
     const state = subjState[subj];
     const clean = subjClean[subj];
 
-    // At page start (not first time we see this subject), skip context repeats:
-    // Skip the first item if it matches state.cMajor,
-    // and the second item if it matches state.cMinor.
     let itemOffset = 0;
-    if (state.cMajor !== null) { // not first page for this subject
+    if (state.cMajor !== null) {
       if (items.length > 0 && getName(items[0]) === state.cMajor) {
-        itemOffset = 1; // skip major repeat
+        itemOffset = 1;
         if (items.length > 1 && state.cMinor && getName(items[1]) === state.cMinor) {
-          itemOffset = 2; // skip minor repeat too
+          itemOffset = 2;
         }
       }
     }
@@ -153,7 +137,6 @@ for (const page of FILGI_PAGES) {
   }
 }
 
-// PASS 2: Parse each subject's cleaned stream with double-1 lookahead.
 const tree = {};
 for (const subj of SUBJECTS) {
   const items = subjClean[subj] || [];
@@ -187,7 +170,6 @@ for (const subj of SUBJECTS) {
   }
 }
 
-// Dump results
 const lines = [];
 let totMajor = 0, totMinor = 0, totSub = 0;
 for (const subj of SUBJECTS) {

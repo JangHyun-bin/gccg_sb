@@ -16,7 +16,7 @@
     const el = document.getElementById(slug);
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      // Update URL hash for shareable links (no jump since smooth scroll)
+
       history.replaceState(null, '', '#' + slug);
     }
   }
@@ -43,8 +43,8 @@
 </button>
 
 {#if open}
-  <!-- svelte-ignore a11y_click_events_have_key_events -->
-  <!-- svelte-ignore a11y_no_static_element_interactions -->
+  
+  
   <div class="tsh__backdrop" onclick={close}></div>
   <div class="tsh" role="dialog" aria-modal="true">
     <div class="tsh__head">

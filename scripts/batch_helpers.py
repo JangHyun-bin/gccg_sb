@@ -14,7 +14,6 @@ from itertools import zip_longest
 DomainName = Literal["system", "network", "development", "database"]
 DOMAINS: tuple[DomainName, ...] = ("system", "network", "development", "database")
 
-
 def interleaved_order(subj_topics: dict[int, list[str]]) -> list[str]:
     """과목별 topic list → round-robin 인터리브 단일 list.
 
@@ -28,13 +27,11 @@ def interleaved_order(subj_topics: dict[int, list[str]]) -> list[str]:
                 out.append(cell)
     return out
 
-
 def make_batches(topics: list[str], size: int = 10) -> list[list[str]]:
     """topics → size 개 단위 batch list."""
     if size <= 0:
         raise ValueError(f"size 는 1 이상: got {size}")
     return [topics[i : i + size] for i in range(0, len(topics), size)]
-
 
 def classify_domain(catalog_key: str) -> DomainName:
     """Catalog key → 도메인.
@@ -65,21 +62,17 @@ def classify_domain(catalog_key: str) -> DomainName:
     dae = int(parts[0])
     jung = int(parts[1])
 
-    # 과목 3 전체 = database
     if subj == 3:
         return "database"
 
-    # 과목 1 분기 (대영역 1 + 중영역으로 system/network 구분)
     if subj == 1:
         if dae == 1 and jung == 1:
-            return "system"  # 1_1_* (운영체제)
+            return "system"
         if dae == 1 and jung == 2:
-            return "network"  # 1_2_* (네트워크)
-        return "development"  # 1_3_* (개발환경), 2_* (설계/OOP), 3_* (테스트/UI/배포)
+            return "network"
+        return "development"
 
-    # 과목 2 = 모두 development
     return "development"
-
 
 def slug_to_subject_dir(subject: int) -> str:
     """과목 번호 → docs 디렉토리 이름."""
@@ -88,7 +81,6 @@ def slug_to_subject_dir(subject: int) -> str:
         2: "02_프로그래밍언어활용",
         3: "03_데이터베이스활용",
     }[subject]
-
 
 def parse_catalog_key(catalog_key: str) -> tuple[int, str]:
     """'s1/1_1_1_운영체제_개념' → (1, '1_1_1_운영체제_개념')."""

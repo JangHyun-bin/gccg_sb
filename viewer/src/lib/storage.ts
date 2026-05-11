@@ -21,7 +21,7 @@ function write<T>(key: string, value: T): void {
     localStorage.setItem(key, JSON.stringify(value));
     localStorage.setItem('gccg:storage-version', String(STORAGE_VERSION));
   } catch {
-    // 쿼터 초과 등 — recent를 축소 후 재시도
+
     try {
       const recent = read<RecentItem[]>('gccg:recent', []);
       if (recent.length > 0) {
@@ -29,7 +29,7 @@ function write<T>(key: string, value: T): void {
         localStorage.setItem(key, JSON.stringify(value));
       }
     } catch {
-      // 조용히 포기
+
     }
   }
 }

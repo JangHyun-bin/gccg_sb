@@ -19,7 +19,7 @@ export interface SearchMeta {
   track: string;
   과목?: string;
   snippet?: string;
-  // url은 postbuild 스크립트에서 path-mapping 적용 후 채움
+
   url?: string;
 }
 
@@ -64,7 +64,6 @@ export function buildSearchIndex(docs: SearchDoc[]): {
     };
   });
 
-  // 직렬화 (빌드시 dist/search-index.json 쓰기용)
   const serialized: Record<string, string> = {};
   (index as any).export((key: string, data: string) => {
     serialized[key] = data;

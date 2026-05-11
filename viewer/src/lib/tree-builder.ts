@@ -1,6 +1,4 @@
-// ──────────────────────────────────────────────
-// buildSubjectTree — structured tree (Spec E)
-// ──────────────────────────────────────────────
+
 
 export interface TopicNode {
   번호: number;
@@ -37,19 +35,16 @@ export interface SubjectNode {
   tracks: TrackNode[];
 }
 
-/** Entry shape as produced by Astro content collections (slug + data).
- *  Field names match the actual content schema (대영역, 중영역, not 대영역명/중영역명).
- */
 export interface CollectionEntry {
   slug: string;
   data: {
     subject: string;
     track: string;
     대영역번호?: number;
-    /** 대영역 label (schema field: 대영역) */
+
     대영역?: string;
     중영역번호?: number;
-    /** 중영역 label (schema field: 중영역) */
+
     중영역?: string;
     세부번호?: number;
     세부명?: string;
@@ -93,7 +88,7 @@ export function buildSubjectTree(entries: CollectionEntry[]): SubjectNode[] {
     const has세부 = subject === '정처기' && 세부번호 != null;
 
     if (has세부) {
-      // 4-level: push into 세부 layer
+
       if (!jungEntry.sebuMap.has(세부번호!)) {
         const sebuNode: SeBuNode = { 번호: 세부번호!, name: 세부명, topics: [] };
         if (!jungNode.세부) jungNode.세부 = [];
@@ -102,7 +97,7 @@ export function buildSubjectTree(entries: CollectionEntry[]): SubjectNode[] {
       }
       jungEntry.sebuMap.get(세부번호!)!.topics.push(topic);
     } else {
-      // 3-level: push directly into 중영역.topics
+
       if (!jungNode.topics) jungNode.topics = [];
       jungNode.topics.push(topic);
     }

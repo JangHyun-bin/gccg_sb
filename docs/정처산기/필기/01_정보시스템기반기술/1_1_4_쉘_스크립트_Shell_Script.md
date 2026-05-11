@@ -21,7 +21,7 @@ est_read_min: 26
 word_count_target: 9000
 tags: ["정처산기", "필기", "정보시스템기반기술", "쉘스크립트"]
 status: generated
-generated_by: claude-opus-4-6
+generated_by: llm
 generated_at: "2026-04-14"
 ---
 

@@ -1,26 +1,38 @@
-# Source materials (out of source-control to avoid distributing copyrighted PDFs/HWPs).
-# History was rewritten on 2026-05-11 to remove ref/ from prior commits.
-# Recover from local backup bundle if needed.
-ref/
+.env
+.env.*
+*.env
+*.env.local
+*.env.development.local
+*.env.test.local
+*.env.production.local
+secrets/
+secrets.*
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+*.crt
+*.cer
 
 .venv/
 __pycache__/
 *.pyc
 *.pyo
-.DS_Store
+.ruff_cache/
+.pytest_cache/
+uv.lock
+
+ref/
+
 work/*
-!work/review/
 !work/sources_catalog.yaml
 !work/sources_library.yaml
 !work/silgi_topics.yaml
 !work/jeongcheogi_topics.yaml
 !work/jeongcheogi_cross_link_map.yaml
 !work/jeongcheosangi_v3_backlog.md
-.env
-.ruff_cache/
-.pytest_cache/
-uv.lock
-.superpowers/
+
 viewer/node_modules/
 viewer/dist/
 viewer/.astro/
@@ -28,3 +40,12 @@ viewer/.mermaid-cache/
 viewer/.vercel/
 viewer/pnpm-debug.log*
 viewer/src/content/docs
+
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+
+.superpowers/

@@ -20,7 +20,7 @@ est_read_min: 25
 word_count_target: 8000
 tags: ["정처산기", "필기", "정보시스템기반기술", "UI", "UX", "사용성"]
 status: generated
-generated_by: claude-opus-4-6
+generated_by: llm
 generated_at: "2026-04-14"
 ---
 

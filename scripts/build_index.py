@@ -39,7 +39,6 @@ ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
 console = Console()
 
-
 def parse_frontmatter(path: Path) -> dict:
     raw = path.read_text(encoding="utf-8")
     if not raw.startswith("---"):
@@ -49,10 +48,8 @@ def parse_frontmatter(path: Path) -> dict:
         return {}
     return yaml.safe_load(raw[3:end]) or {}
 
-
 def nfc(s: str) -> str:
     return unicodedata.normalize("NFC", s)
-
 
 def scan_documents(base_dir: Path) -> list[dict]:
     """base_dir 하위의 모든 .md 파일(단, README.md와 _outline.md 는 제외)을 찾아 메타 반환.
@@ -83,7 +80,6 @@ def scan_documents(base_dir: Path) -> list[dict]:
         entry = {k: v for k, v in entry.items() if v is not None}
         docs.append(entry)
     return docs
-
 
 def _group_details_by_area(docs: list[dict]) -> list[dict]:
     """세세항목 리스트를 대/중 영역으로 묶는다. frontmatter에 영역번호가 없는 항목은 '기타'로."""
@@ -120,7 +116,6 @@ def _group_details_by_area(docs: list[dict]) -> list[dict]:
         result.append({"대영역번호": 0, "대영역": "기타", "중영역": [{"중영역번호": 0, "중영역": "", "documents": misc}]})
     return result
 
-
 def build_subject_tree(subject_dir: Path) -> dict:
     """정처산기 같은 경우: 필기·실기 트랙별로 구성. 필기 하위는 과목 디렉토리로 중첩."""
     tracks: list[dict] = []
@@ -129,7 +124,6 @@ def build_subject_tree(subject_dir: Path) -> dict:
             continue
         track_name = nfc(child.name)
 
-        # 필기 트랙: 자식 디렉토리가 과목. 각 과목의 세세항목 .md 들을 대/중영역으로 그룹.
         subject_subdirs = [c for c in sorted(child.iterdir()) if c.is_dir()]
         if subject_subdirs:
             subjects_in_track: list[dict] = []
@@ -174,7 +168,6 @@ def build_subject_tree(subject_dir: Path) -> dict:
             )
     return {"tracks": tracks}
 
-
 def _discover_subjects() -> list[tuple[str, dict]]:
     """docs/ 의 1차 하위 디렉토리 중 _meta.json 이 있는 것 = 자격 컬렉션.
 
@@ -191,7 +184,6 @@ def _discover_subjects() -> list[tuple[str, dict]]:
         meta = json.loads(meta_path.read_text(encoding="utf-8"))
         out.append((nfc(s_dir.name), meta))
     return out
-
 
 def main() -> None:
     subjects: list[dict] = []
@@ -216,11 +208,10 @@ def main() -> None:
     out = DOCS / "index.json"
     out.write_text(json.dumps(index, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    # README.md: 상위 네비게이션
     readme_lines = [
         "# 시험 자료 컬렉션",
         "",
-        "정보처리기사·정보처리산업기사 학습 자료를 LLM(Claude Sonnet 4.6)으로 생성·구조화한 결과.",
+        "정보처리기사·정보처리산업기사 학습 자료를 LLM으로 생성·구조화한 결과.",
         "",
         "- 파이프라인: `../scripts/` (extract → normalize → render → build_index → verify)",
         "- 뷰어 진입점: `index.json`",
@@ -271,7 +262,6 @@ def main() -> None:
     console.print(
         f"[green]✓[/] docs/index.json + README.md 생성 · 문서 {total_docs}개"
     )
-
 
 if __name__ == "__main__":
     main()

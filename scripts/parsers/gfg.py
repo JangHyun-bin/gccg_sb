@@ -17,7 +17,6 @@ import httpx
 from parsers._html_extract import extract as _html_extract_text
 from schema import SourceEntry
 
-# GfG 특화 노이즈 (광고·코멘트·three_dot_menu 등)
 _GFG_NOISE_SELECTORS = (
     "[class*='GFG_AD']",
     "[class*='ad-']",
@@ -28,16 +27,13 @@ _GFG_NOISE_SELECTORS = (
     ".article_bottom_text_container",
 )
 
-# GfG 컨테이너 우선순위
 _GFG_CONTAINER_SELECTORS = (
     "article.article-content",
     "article",
     "body",
 )
 
-# Rate limit (GFG_RATE_LIMIT_SECONDS env로 override 가능. Task 11 selector 디버깅 시 0)
 RATE_LIMIT_SECONDS = float(os.environ.get("GFG_RATE_LIMIT_SECONDS", "2.0"))
-
 
 def _extract(html: str) -> str:
     return _html_extract_text(
@@ -45,7 +41,6 @@ def _extract(html: str) -> str:
         container_selectors=_GFG_CONTAINER_SELECTORS,
         extra_noise_selectors=_GFG_NOISE_SELECTORS,
     )
-
 
 def parse(entry: SourceEntry, root: Path) -> str:
     if not entry.url:
@@ -56,7 +51,7 @@ def parse(entry: SourceEntry, root: Path) -> str:
         resp = client.get(
             entry.url,
             headers={
-                # Cloudflare 통과 위해 일반 Chrome UA만 사용 (gccg-sb 마커는 의도적으로 제외)
+
                 "User-Agent": (
                     "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) "
                     "AppleWebKit/605.1.15 (KHTML, like Gecko) "

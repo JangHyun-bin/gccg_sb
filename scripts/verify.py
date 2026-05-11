@@ -36,7 +36,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
 console = Console()
 
-WARN_SIZE = 500 * 1024  # soft warn (POC: 80KB 하드캡 폐기)
+WARN_SIZE = 500 * 1024
 MIN_DETAIL_CHARS = 6000
 TARGET_DETAIL_MIN = 8000
 
@@ -54,7 +54,6 @@ REQUIRED_DETAIL_KEYS = (
 )
 
 ASCII_BOX_CHARS = ("┌", "┐", "└", "┘", "├", "┤", "┬", "┴", "┼", "─", "│")
-
 
 def _parse_frontmatter(raw: str) -> tuple[dict, str, list[str]]:
     """frontmatter 파싱 후 (fm_dict, body, issues) 반환"""
@@ -75,14 +74,13 @@ def _parse_frontmatter(raw: str) -> tuple[dict, str, list[str]]:
         issues.append("frontmatter: 시작 --- 없음")
     return fm, body, issues
 
-
 def _check_common(fm: dict, body: str, path: Path, kind: str) -> list[str]:
     issues: list[str] = []
 
     for key in REQUIRED_COMMON_KEYS:
         if not fm.get(key):
             issues.append(f"frontmatter 필수 키 누락: {key}")
-    # detail 파일은 outline_path가 source 역할.
+
     if kind == "detail":
         if not isinstance(fm.get("outline_path"), (str, dict)):
             issues.append("detail frontmatter outline_path 없음 또는 잘못된 타입")
@@ -90,7 +88,6 @@ def _check_common(fm: dict, body: str, path: Path, kind: str) -> list[str]:
         if not isinstance(fm.get("source"), (dict, str)):
             issues.append("frontmatter source 없음 또는 잘못된 타입")
 
-    # heading depth
     for line in body.splitlines():
         m = re.match(r"^(#+)\s", line)
         if m:
@@ -99,11 +96,9 @@ def _check_common(fm: dict, body: str, path: Path, kind: str) -> list[str]:
                 issues.append(f"heading depth > 4: {line.strip()}")
                 break
 
-    # fenced code block
     if body.count("```") % 2 != 0:
         issues.append("fenced code block 짝이 맞지 않음")
 
-    # KaTeX display math $$...$$ 짝만 체크 (inline $는 본문의 shell 변수 등 false positive 다수)
     stripped = re.sub(r"```.*?```", "", body, flags=re.DOTALL)
     stripped = re.sub(r"`[^`\n]+`", "", stripped)
     if stripped.count("$$") % 2 != 0:
@@ -111,16 +106,13 @@ def _check_common(fm: dict, body: str, path: Path, kind: str) -> list[str]:
 
     return issues
 
-
 def _check_detail(fm: dict, body: str) -> list[str]:
     issues: list[str] = []
 
-    # 필수 detail frontmatter 키
     for key in REQUIRED_DETAIL_KEYS:
         if fm.get(key) is None:
             issues.append(f"detail frontmatter 필수 키 누락: {key}")
 
-    # 본문 최소 글자 수
     plain_text = re.sub(r"```.*?```", "", body, flags=re.DOTALL)
     plain_text = re.sub(r"`[^`\n]+`", "", plain_text)
     char_count = len(re.sub(r"\s", "", plain_text))
@@ -129,7 +121,6 @@ def _check_detail(fm: dict, body: str) -> list[str]:
             f"본문 글자 수 부족: {char_count} < 최소 {MIN_DETAIL_CHARS} (목표 ≥{TARGET_DETAIL_MIN})"
         )
 
-    # 필수 섹션 — 유연한 정규식 (숫자 prefix 허용)
     def has_section(pattern: str) -> bool:
         return bool(re.search(pattern, body, re.MULTILINE))
 
@@ -140,8 +131,6 @@ def _check_detail(fm: dict, body: str) -> list[str]:
     if not has_section(r"^##\s*\d*\.?\s*연습\s*문제"):
         issues.append("필수 섹션 누락: ## 연습 문제")
 
-    # ASCII 박스 체크: 코드블록 밖에서 **연속 3개 이상** 박스 문자가 **5번 이상** 등장한 경우만 실제 다이어그램으로 판정.
-    # 표기법 설명·Crow's Foot 기호(`│` 1~2개) 같은 경우는 false positive라 허용.
     no_code = re.sub(r"```.*?```", "", body, flags=re.DOTALL)
     box_class = "".join(re.escape(c) for c in ASCII_BOX_CHARS)
     long_runs = re.findall(f"[{box_class}]{{3,}}", no_code)
@@ -151,7 +140,6 @@ def _check_detail(fm: dict, body: str) -> list[str]:
         )
 
     return issues
-
 
 def check_file(path: Path) -> tuple[list[str], str, list[str]]:
     """파일 검증. (issues, kind, warnings) 반환. kind ∈ {'outline','detail','other'}.
@@ -180,7 +168,6 @@ def check_file(path: Path) -> tuple[list[str], str, list[str]]:
 
     return issues, kind, warnings
 
-
 def main() -> int:
     total = 0
     failed = 0
@@ -188,7 +175,7 @@ def main() -> int:
     for md in sorted(DOCS.rglob("*.md")):
         if md.name == "README.md":
             continue
-        # 메타·설계 문서는 학습 콘텐츠 검사 대상 아님
+
         if "superpowers" in md.parts:
             continue
         total += 1
@@ -211,7 +198,6 @@ def main() -> int:
         f", other {by_kind.get('other', 0)}) — 실패 {failed}"
     )
     return 1 if failed > 0 else 0
-
 
 if __name__ == "__main__":
     sys.exit(main())

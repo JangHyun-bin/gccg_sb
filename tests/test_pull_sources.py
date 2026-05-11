@@ -7,7 +7,6 @@ import pytest
 import pull_sources
 from schema import SourceEntry
 
-
 def _make_catalog(tmp_root: Path, sources: list[SourceEntry]) -> Path:
     """카탈로그 yaml을 임시 위치에 작성."""
     cat_path = tmp_root / "cat.yaml"
@@ -18,7 +17,6 @@ def _make_catalog(tmp_root: Path, sources: list[SourceEntry]) -> Path:
             body += f"      url: {s.url}\n"
     cat_path.write_text(body, encoding="utf-8")
     return cat_path
-
 
 def test_pull_writes_one_file_per_source(tmp_path: Path):
     cat_path = _make_catalog(
@@ -42,9 +40,8 @@ def test_pull_writes_one_file_per_source(tmp_path: Path):
     assert (topic_dir / "src_b.txt").exists()
     a_text = (topic_dir / "src_a.txt").read_text(encoding="utf-8")
     assert "FAKE_RFC_TEXT for src_a" in a_text
-    # 첫 줄에 메타 헤더
-    assert a_text.startswith("# src_a |")
 
+    assert a_text.startswith("# src_a |")
 
 def test_pull_records_error_for_failing_parser(tmp_path: Path):
     cat_path = _make_catalog(
@@ -69,10 +66,9 @@ def test_pull_records_error_for_failing_parser(tmp_path: Path):
     bad_text = (out_dir / "test_topic" / "bad_src.txt").read_text(encoding="utf-8")
     assert "<ERROR:" in bad_text
     assert "network down" in bad_text
-    # ok 소스는 정상 작성되었는지
+
     ok_text = (out_dir / "test_topic" / "ok_src.txt").read_text(encoding="utf-8")
     assert "OK" in ok_text
-
 
 def test_pull_unknown_topic_raises(tmp_path: Path):
     cat_path = _make_catalog(tmp_path, [SourceEntry(id="x", type="rfc", url="https://x")])

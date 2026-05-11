@@ -18,7 +18,6 @@ const generated = all.filter(
   (e) => e.data.subject === '정처산기' && e.data.track === '필기' && e.data.status === 'generated' && !!e.data.slug,
 );
 
-// 통계
 const countBySubject = new Map<number, { 과목: string; count: number }>();
 for (const e of generated) {
   const no = e.data.과목번호 ?? 0;
@@ -31,14 +30,13 @@ const subjectStats = [...countBySubject.entries()]
   .sort(([a], [b]) => a - b)
   .map(([no, v]) => ({ no, ...v }));
 
-// 각 과목의 첫 topic (빠른 진입)
 const firstTopicByGwa = new Map<number, { slug: string; title: string }>();
 for (const e of generated) {
   const no = e.data.과목번호 ?? 0;
   if (!firstTopicByGwa.has(no)) {
     firstTopicByGwa.set(no, { slug: e.data.slug!, title: e.data.title });
   } else {
-    // 더 낮은 대영역/중영역/세세번호 순으로 교체
+
     const cur = firstTopicByGwa.get(no)!;
     const curEntry = generated.find((x) => x.data.slug === cur.slug);
     if (!curEntry) continue;
@@ -50,7 +48,6 @@ for (const e of generated) {
   }
 }
 
-// tree + url map (홈 인라인 트리)
 const tree = buildSubjectTree(
   generated.map((e) => ({
     slug: e.data.slug!,
@@ -78,7 +75,7 @@ for (const e of all) {
   try {
     urlMap[e.data.slug] = '/' + toUrlPath(e.data.subject, e.data.track, e.data.slug);
   } catch {
-    // skip
+
   }
 }
 
@@ -146,7 +143,7 @@ const subjectUrlFor = (gwaNo: number) => {
                     <details>
                       <summary>{jung.name}</summary>
                       {jung.세부 && jung.세부.length > 0 ? (
-                        /* 정처기 4단 — 세부 layer */
+
                         jung.세부.map((seBu) => (
                           <details>
                             <summary>{seBu.name}</summary>
@@ -158,7 +155,7 @@ const subjectUrlFor = (gwaNo: number) => {
                           </details>
                         ))
                       ) : (
-                        /* 정처산기 3단 */
+
                         <ul>
                           {(jung.topics ?? []).map((tp) => (
                             <li><a href={urlMap[tp.slug] ?? '#'}>{tp.name}</a></li>
