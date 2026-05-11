@@ -3,10 +3,8 @@
 > 한국 **정보처리기사**(필기 187 토픽)와 **정보처리산업기사**(필기 70 + 실기 21 토픽)를
 > 단일 학습 자료로 묶은 무료·오픈소스 스터디 프로젝트.
 
-[![CI](https://github.com/JangHyun-bin/gccg_sb/actions/workflows/ci.yml/badge.svg)](https://github.com/JangHyun-bin/gccg_sb/actions/workflows/ci.yml)
-[![CodeQL](https://github.com/JangHyun-bin/gccg_sb/actions/workflows/codeql.yml/badge.svg)](https://github.com/JangHyun-bin/gccg_sb/actions/workflows/codeql.yml)
 [![Code License: MIT](https://img.shields.io/badge/code-MIT-blue.svg)](LICENSE)
-[![Content License: CC BY-NC-SA 4.0](https://img.shields.io/badge/content-CC%20BY--NC--SA%204.0-orange.svg)](LICENSE-CONTENT)
+[![Content License: CC BY-NC-SA 4.0](https://img.shields.io/badge/content-CC%20BY--NC--SA%204.0-orange.svg)](CONTENT_LICENSE.md)
 
 🌐 **웹 뷰어**: <https://gccg-sb.vercel.app> · PWA · 오프라인 지원 · 모바일/데스크톱
 
@@ -139,7 +137,7 @@ archive/             분리된 콘텐츠 (독학사 등)
 | 대상 | 라이선스 |
 |---|---|
 | **코드** (`scripts/`, `viewer/`, `tests/`) | [MIT](LICENSE) |
-| **콘텐츠** (`docs/`) | [CC BY-NC-SA 4.0](LICENSE-CONTENT) — 출처표기·비상업·동일조건 |
+| **콘텐츠** (`docs/`) | [CC BY-NC-SA 4.0](CONTENT_LICENSE.md) — 출처표기·비상업·동일조건 |
 
 콘텐츠 재배포·변형 시 다음 출처 표기 필요:
 
@@ -170,6 +168,4 @@ archive/             분리된 콘텐츠 (독학사 등)
 
 ---
 
-## ⭐ 별 한 번 눌러주시면
-
-이 자료가 도움이 되셨다면 GitHub Star로 응원해주세요. 사용자가 늘어날수록 콘텐츠 오류 제보·개선이 활발해져서 모두에게 이득입니다.
+이 자료가 도움이 되셨다면 GitHub Star로 응원해주세요.

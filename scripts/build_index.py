@@ -216,7 +216,7 @@ def main() -> None:
         "- 파이프라인: `../scripts/` (extract → normalize → render → build_index → verify)",
         "- 뷰어 진입점: `index.json`",
         "- 웹 뷰어: <https://gccg-sb.vercel.app>",
-        "- 라이선스: [CC BY-NC-SA 4.0](../LICENSE-CONTENT) — LLM 생성 학습 보조 자료",
+        "- 라이선스: [CC BY-NC-SA 4.0](../CONTENT_LICENSE.md) — LLM 생성 학습 보조 자료",
         "",
         "## 수록 현황",
         "",
