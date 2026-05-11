@@ -1,3 +1,8 @@
+# Source materials (out of source-control to avoid distributing copyrighted PDFs/HWPs).
+# History was rewritten on 2026-05-11 to remove ref/ from prior commits.
+# Recover from local backup bundle if needed.
+ref/
+
 .venv/
 __pycache__/
 *.pyc
