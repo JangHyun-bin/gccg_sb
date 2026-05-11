@@ -1,6 +1,6 @@
 ---
 // 폰 전용 헤더: 뒤로 + 페이지 제목.
-// 홈(/)에서는 뒤로 버튼 대신 로고 'GCCG'.
+// 홈(/)에서는 뒤로 버튼 대신 로고.
 import { ArrowLeft } from '@lucide/svelte';
 
 interface Props {
@@ -11,7 +11,7 @@ const { title, isHome = false } = Astro.props;
 ---
 <header class="mhdr" aria-label="페이지 헤더">
   {isHome ? (
-    <a href="/" class="mhdr__logo">GCCG</a>
+    <a href="/" class="mhdr__logo">정처기·산기</a>
   ) : (
     <button class="mhdr__back" onclick="if (history.length > 1) history.back(); else location.href = '/';" aria-label="뒤로"><ArrowLeft size={24} strokeWidth={2} /></button>
   )}

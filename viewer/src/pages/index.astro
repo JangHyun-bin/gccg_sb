@@ -88,7 +88,7 @@ const subjectUrlFor = (gwaNo: number) => {
 };
 ---
 <ShellLayout title="홈">
-  <MobileHeader title="GCCG Study Viewer" isHome={true} />
+  <MobileHeader title="정보처리기사·산업기사 스터디" isHome={true} />
   <Header slot="header">
     <div slot="actions" style="display:flex;gap:8px;align-items:center">
       <SearchModal client:idle />
@@ -97,8 +97,8 @@ const subjectUrlFor = (gwaNo: number) => {
   </Header>
   <div slot="sidebar"><SubjectTree /></div>
   <article class="reader home">
-    <h1>GCCG Study Viewer</h1>
-    <p class="home__lead">정보처리산업기사 필기 {generated.length}개 세세항목을 L3 깊이로 정리한 학습 자료입니다. 오프라인으로 읽히며 폰·태블릿·데스크톱 모두에서 동일한 콘텐츠를 제공합니다.</p>
+    <h1>정보처리기사·산업기사 스터디</h1>
+    <p class="home__lead">정보처리기사 필기와 정보처리산업기사 필기·실기를 단일 학습 자료로 정리. 오프라인 PWA로 폰·태블릿·데스크톱 모두에서 동일한 콘텐츠를 제공합니다.</p>
 
     <section class="home__stats">
       <a class="home__stat" href="/bookmarks">

@@ -1,7 +1,7 @@
 [project]
-name = "gccg-sb"
+name = "jeongcheogi-sanupgisa-study"
 version = "0.1.0"
-description = "정처산기·독학사 컴공 시험 자료 파싱 → 구조화된 Markdown 파이프라인"
+description = "정보처리기사·산업기사 시험 자료 파싱 → 구조화된 Markdown 파이프라인"
 requires-python = ">=3.11"
 dependencies = [
     "pdfplumber>=0.11.0",

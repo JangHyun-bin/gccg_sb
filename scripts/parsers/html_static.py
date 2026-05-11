@@ -23,7 +23,7 @@ def parse(entry: SourceEntry, root: Path) -> str:
     with httpx.Client(timeout=30.0, follow_redirects=True) as client:
         resp = client.get(
             entry.url,
-            headers={"User-Agent": "gccg-sb/0.1 (study; https://github.com/local)"},
+            headers={"User-Agent": "jeongcheogi-sanupgisa-study/0.1 (https://github.com/JangHyun-bin/gccg_sb)"},
         )
         resp.raise_for_status()
     return _extract(resp.text)

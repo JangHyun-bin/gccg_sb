@@ -1,7 +1,7 @@
 {
-  "name": "GCCG Study Viewer",
-  "short_name": "GCCG",
-  "description": "정처산기 필기 L3 학습 뷰어",
+  "name": "정보처리기사·산업기사 스터디",
+  "short_name": "정처기·산기",
+  "description": "정보처리기사 필기 187 토픽 + 정보처리산업기사 필기 70 + 실기 21 토픽 학습 뷰어",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
