@@ -21,7 +21,7 @@
     "@shikijs/rehype": "^4.0.2",
     "@vite-pwa/astro": "^0.5.0",
     "astro": "^5.0.0",
-    "flexsearch": "^0.7.43",
+    "flexsearch": "^0.8.212",
     "mermaid": "^11.14.0",
     "rehype-mermaid": "^3.0.0",
     "svelte": "^5.0.0",
