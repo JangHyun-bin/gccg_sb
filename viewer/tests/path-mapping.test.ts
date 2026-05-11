@@ -10,16 +10,8 @@ describe('path-mapping', () => {
     expect(toUrlPath('정처산기', '실기', 'silgi-slug')).toBe('jeongcheosangi/silgi/silgi-slug');
   });
 
-  it('toUrlPath: 독학사/전공심화(3과정) → dokhaksa/3dangye (actual frontmatter value)', () => {
-    expect(toUrlPath('독학사', '전공심화(3과정)', 'slug-x')).toBe('dokhaksa/3dangye/slug-x');
-  });
-
-  it('toUrlPath: 독학사/학위취득종합(4과정) → dokhaksa/4dangye (actual frontmatter value)', () => {
-    expect(toUrlPath('독학사', '학위취득종합(4과정)', 'slug-y')).toBe('dokhaksa/4dangye/slug-y');
-  });
-
-  it('toUrlPath: 독학사/3단계 → dokhaksa/3dangye (backward compat)', () => {
-    expect(toUrlPath('독학사', '3단계', 'slug-z')).toBe('dokhaksa/3dangye/slug-z');
+  it('toUrlPath: 정처기/필기/slug → jeongcheogi/pilgi/slug', () => {
+    expect(toUrlPath('정처기', '필기', '1_1_1_1_플랫폼')).toBe('jeongcheogi/pilgi/1_1_1_1_플랫폼');
   });
 
   it('toUrlPath: 알 수 없는 subject/track이면 throw', () => {
@@ -34,10 +26,10 @@ describe('path-mapping', () => {
     });
   });
 
-  it('fromUrlPath: dokhaksa/3dangye → 독학사/3단계 (canonical reverse)', () => {
-    expect(fromUrlPath('dokhaksa', '3dangye')).toEqual({
-      subject: '독학사',
-      track: '3단계',
+  it('fromUrlPath: jeongcheogi/pilgi → 정처기/필기', () => {
+    expect(fromUrlPath('jeongcheogi', 'pilgi')).toEqual({
+      subject: '정처기',
+      track: '필기',
     });
   });
 
@@ -48,7 +40,8 @@ describe('path-mapping', () => {
 
   it('SUBJECT_MAP + TRACK_MAP 키 타입 확인', () => {
     expect(SUBJECT_MAP['정처산기']).toBe('jeongcheosangi');
+    expect(SUBJECT_MAP['정처기']).toBe('jeongcheogi');
     expect(TRACK_MAP['필기']).toBe('pilgi');
-    expect(TRACK_MAP['전공심화(3과정)']).toBe('3dangye');
+    expect(TRACK_MAP['실기']).toBe('silgi');
   });
 });

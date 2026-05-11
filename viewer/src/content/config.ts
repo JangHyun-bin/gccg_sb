@@ -3,20 +3,13 @@ import { glob } from 'astro/loaders';
 
 const docsCollection = defineCollection({
   loader: glob({
-    pattern: ['정처산기/**/*.md', '독학사/**/*.md'],
+    pattern: ['정처산기/**/*.md', '정처기/**/*.md'],
     base: './src/content/docs',
   }),
   schema: z.object({
     title: z.string(),
-    subject: z.enum(['정처산기', '독학사']),
-    track: z.enum([
-      '필기',
-      '실기',
-      '3단계',
-      '4단계',
-      '전공심화(3과정)',
-      '학위취득종합(4과정)',
-    ]),
+    subject: z.enum(['정처산기', '정처기']),
+    track: z.enum(['필기', '실기']),
     과목: z.string().optional(),
     과목번호: z.number().optional(),
     대영역: z.string().optional(),
@@ -40,9 +33,6 @@ const docsCollection = defineCollection({
     status: z.enum(['generated', 'outline', 'draft']).optional(),
     generated_by: z.string().optional(),
     generated_at: z.string().optional(),
-    // 독학사 출제기준 files
-    level: z.string().optional(),
-    major: z.string().optional(),
     source: z
       .object({
         file: z.string(),

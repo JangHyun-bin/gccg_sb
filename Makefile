@@ -1,4 +1,4 @@
-.PHONY: setup extract normalize render-hwp render-textbook render-jeongcheosangi render index verify all clean test pull-sources viewer-install viewer-link-docs viewer-dev viewer-build viewer-preview viewer-check viewer-test
+.PHONY: setup extract normalize render-jeongcheosangi render index verify all clean test pull-sources viewer-install viewer-link-docs viewer-dev viewer-build viewer-preview viewer-check viewer-test
 
 PY := uv run python
 
@@ -11,16 +11,13 @@ extract:
 normalize:
 	$(PY) scripts/normalize.py
 
-render-hwp:
-	$(PY) scripts/render_hwp.py
-
-render-textbook:
-	$(PY) scripts/render_textbook.py
-
 render-jeongcheosangi:
 	$(PY) scripts/render_jeongcheosangi.py
 
-render: render-jeongcheosangi render-hwp render-textbook
+# 독학사 render-hwp / render-textbook 은 archive/로 분리됨 (2026-05-11).
+# 필요 시 archive/README.md 참고하여 복귀 가능.
+
+render: render-jeongcheosangi
 
 index:
 	$(PY) scripts/build_index.py
