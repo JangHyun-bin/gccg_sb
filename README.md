@@ -10,7 +10,7 @@
 
 ---
 
-## ⚠️ 디스클레이머 (먼저 읽어주세요)
+## ⚠️ DISCLAIMER
 
 본 자료는 **LLM(대규모 언어모델)으로 생성·구조화된 학습 보조 자료**입니다.
 
@@ -24,12 +24,9 @@
 ## ✨ 특징
 
 - 📚 **278개 토픽** — 7섹션 표준 구조(학습목표·개념·심화·실무·오개념·기출변형·출제트렌드)
-- 🔗 **정처기 ↔ 정처산기 cross-link** — 동일 개념을 두 자격에서 비교 학습
 - 📈 **Mermaid 다이어그램** 700+개로 시각화
 - 🔍 **클라이언트 전문 검색** (FlexSearch)
-- 📴 **오프라인 PWA** — 한 번 로드 후 비행기 모드에서도 학습 가능
 - 🎨 **다크/라이트 테마** · 폰트 크기 조절 · 북마크 · 최근 방문 기록
-- 🌐 **확장성** — `_meta.json` 매니페스트만 추가하면 새 자격 통합 가능
 
 ---
 
@@ -105,33 +102,6 @@ archive/             분리된 콘텐츠 (독학사 등)
 
 ---
 
-## 🤝 기여 방법
-
-| 종류 | 채널 |
-|---|---|
-| 🐛 콘텐츠 오류·오타 | GitHub Issue (`content` 라벨) |
-| 💡 새 기능 제안 | GitHub Issue (`enhancement` 라벨) |
-| 🎓 새 자격 통합 (예: SQLD, 정보보안기사) | Issue로 사전 협의 후 PR |
-| 🔧 코드 PR | Issue로 의도 공유 → PR (CI 통과 필수) |
-| 🔒 보안 취약점 | [.github/SECURITY.md](.github/SECURITY.md) 의 비공개 채널 |
-
-### PR 가이드라인
-
-1. `main` 에서 기능 브랜치 분기 (`feat/...`, `fix/...`, `content/...`)
-2. 코드 변경 시 `make viewer-check && make viewer-test && uv run pytest` 통과
-3. 콘텐츠 변경 시 7섹션 구조 유지 (`docs/superpowers/specs/` 참고)
-4. commit message에 외부 도구 광고 멘션 포함하지 않기
-
-### 새 자격 추가 절차 (확장성)
-
-1. `docs/<자격명>/_meta.json` 작성 (`docs/정처기/_meta.json` 참고)
-2. `docs/<자격명>/` 하위에 토픽 마크다운 추가 (frontmatter 규약 준수)
-3. `viewer/src/content/config.ts` `subject` enum 에 자격명 추가
-4. `viewer/src/lib/path-mapping.ts` 에 영문 슬러그 매핑 추가
-5. `make index && make viewer-build` 로 통합 확인
-
----
-
 ## 📜 라이선스 (이중)
 
 | 대상 | 라이선스 |
@@ -150,8 +120,7 @@ archive/             분리된 콘텐츠 (독학사 등)
 
 | 항목 | 정보 |
 |---|---|
-| **저자** | Hyunbin Jang |
-| **소속** | Rhizome |
+| **OWNER** | Hyunbin Jang |
 | **이메일** | <narnia0981@gmail.com> |
 | **저장소** | <https://github.com/JangHyun-bin/gccg_sb> |
 | **배포** | <https://gccg-sb.vercel.app> |
@@ -168,4 +137,3 @@ archive/             분리된 콘텐츠 (독학사 등)
 
 ---
 
-이 자료가 도움이 되셨다면 GitHub Star로 응원해주세요.
