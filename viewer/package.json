@@ -14,13 +14,13 @@
     "verify": "astro sync && pnpm check && pnpm test && pnpm build"
   },
   "dependencies": {
-    "@astrojs/check": "^0.9.0",
-    "@astrojs/svelte": "^7.0.0",
+    "@astrojs/check": "^0.9.9",
+    "@astrojs/svelte": "^8.1.1",
     "@fontsource/pretendard": "^5.0.0",
     "@lucide/svelte": "^1.9.0",
     "@shikijs/rehype": "^4.0.2",
-    "@vite-pwa/astro": "^0.5.0",
-    "astro": "^5.0.0",
+    "@vite-pwa/astro": "^1.2.0",
+    "astro": "^6.3.3",
     "flexsearch": "^0.7.43",
     "mermaid": "^11.14.0",
     "rehype-mermaid": "^3.0.0",
